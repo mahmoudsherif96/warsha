@@ -29,6 +29,12 @@ const GPU_NAME = (() => {
 })();
 const LITE = /swiftshader|software|basic render|llvmpipe/i.test(GPU_NAME) || (navigator.hardwareConcurrency || 4) < 4;
 const USE_BLOOM = !LITE;
+/* تكوين عمودي (موبايل): نبعّد الكاميرا، نصغّر الشمس وهالتها، ونقرّب المدارات */
+const PORTRAIT = () => (window.innerWidth / Math.max(1, window.innerHeight)) < 1.05;
+const PORT0 = PORTRAIT();
+let FIT = PORT0 ? 0.62 : 1;      // مضاعف نصف قطر المدارات
+const CAM_R = PORT0 ? 40 : 24;     // بعد الكاميرا في الدوران
+const CAM_Y = PORT0 ? 8.5 : 5.5;
 let stars, starGeo, starPos, starN = 1600;
 if (LITE) starN = 300;
 let sun, sunGlow, worlds = [], holos = [], dust, dustPos, nebulas = [], shooters = [], belt;
@@ -57,7 +63,7 @@ function build() {
   if (!LITE) scene.fog = new THREE.FogExp2('#0a0a24', 0.0035);
 
   camera = new THREE.PerspectiveCamera(58, 1, 0.1, 600);
-  camera.position.set(0, 3, 58);
+  camera.position.set(0, PORT0 ? 4 : 3, PORT0 ? 74 : 58);
   camera.lookAt(0, 0, 0);
 
   scene.add(new THREE.AmbientLight('#8fa8e8', 1.15));
@@ -94,18 +100,21 @@ function build() {
   });
 
   /* ---------- الشمس ---------- */
-  sun = new THREE.Mesh(new THREE.SphereGeometry(2.8, 48, 48), new THREE.MeshBasicMaterial({ color: '#fff6d8' }));
+  sun = new THREE.Mesh(new THREE.SphereGeometry(PORT0 ? 2.0 : 2.8, 48, 48), new THREE.MeshBasicMaterial({ color: '#fff6d8' }));
   scene.add(sun);
   sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex('rgba(255,235,180,.95)', 'rgba(255,170,60,.35)'), transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
-  sunGlow.scale.set(14, 14, 1); scene.add(sunGlow);
+  const GLOW = PORT0 ? 8.5 : 14;
+sunGlow.scale.set(GLOW, GLOW, 1); scene.add(sunGlow);
   const corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex('rgba(255,190,90,.55)', 'rgba(255,120,40,.12)'), transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
-  corona.scale.set(26, 26, 1); scene.add(corona);
-  const halo = new THREE.Mesh(new THREE.TorusGeometry(9.5, 0.055, 8, 128), new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending }));
+  const CORONA = PORT0 ? 15 : 26;
+corona.scale.set(CORONA, CORONA, 1); scene.add(corona);
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(PORT0 ? 6.4 : 9.5, 0.055, 8, 128), new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending }));
   halo.rotation.x = Math.PI / 2.35; scene.add(halo);
 
   /* ---------- عوالم الأقسام ---------- */
   SECTIONS.forEach((s, i) => {
-    const radius = 13.5 + i * 2.7;
+    const baseRadius = 13.5 + i * 2.7;
+    const radius = baseRadius * FIT;
     const tilt = (i % 2 ? 1 : -1) * (0.18 + (i % 3) * 0.1);
     const g = new THREE.Group(); scene.add(g);
     const size = 1.15 + (i % 3) * 0.35;
@@ -128,7 +137,7 @@ function build() {
     el.addEventListener('click', (e) => { e.stopPropagation(); select(s.id); });
     el.addEventListener('mouseenter', () => { hovered = w; });
     layer.appendChild(el);
-    const w = { id: s.id, group: g, planet, el, radius, tilt, angle: (i / SECTIONS.length) * Math.PI * 2, speed: 0.06 + (i % 4) * 0.012, size };
+    const w = { id: s.id, group: g, planet, el, radius, baseRadius, tilt, angle: (i / SECTIONS.length) * Math.PI * 2, speed: 0.06 + (i % 4) * 0.012, size };
     worlds.push(w); holos.push(w);
   });
 
@@ -189,6 +198,11 @@ function resize() {
   if (composer) composer.setSize(r.width, r.height);
   camera.aspect = r.width / r.height;
   camera.updateProjectionMatrix();
+  const wantFit = (r.width / r.height) < 1.05 ? 0.62 : 1;
+  if (Math.abs(wantFit - FIT) > 0.01) {
+    FIT = wantFit;
+    worlds.forEach(w => { w.radius = w.baseRadius * FIT; });
+  }
 }
 
 function onMove(e) {
@@ -225,14 +239,14 @@ export function reset() {
   selected = null;
   if (layer) layer.style.opacity = '1';
   worlds.forEach(w => w.el.classList.remove('on'));
-  camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, 6, 26), lookFrom: camera.position.clone(), lookTo: new THREE.Vector3(0, 0, 0), t: 0 };
+  camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, PORT0 ? 7 : 6, PORT0 ? 34 : 26), lookFrom: camera.position.clone(), lookTo: new THREE.Vector3(0, 0, 0), t: 0 };
   setTimeout(() => window.Warsha && window.Warsha.onBack(), 60);
 }
 
 export function enter() {
   intro = true; warp = 0.0001;
-  camera.position.set(0, 2, 96);
-  camTween = { from: new THREE.Vector3(0, 2, 96), to: new THREE.Vector3(0, 6, 24), lookFrom: new THREE.Vector3(0, 2, 0), lookTo: new THREE.Vector3(0, 0, 0), t: 0 };
+  camera.position.set(0, 2, PORT0 ? 132 : 96);
+  camTween = { from: new THREE.Vector3(0, 2, PORT0 ? 132 : 96), to: new THREE.Vector3(0, PORT0 ? 8 : 6, CAM_R), lookFrom: new THREE.Vector3(0, 2, 0), lookTo: new THREE.Vector3(0, 0, 0), t: 0 };
 }
 
 const tmp = new THREE.Vector3();
@@ -270,7 +284,7 @@ function animate() {
   nebulas.forEach((n, i) => { n.material.opacity = 0.8 + 0.16 * Math.sin(t * 0.25 + i); n.material.rotation += 0.0004; });
 
   sun.rotation.y += dt * 0.08;
-  sunGlow.scale.setScalar(14 + Math.sin(t * 1.4) * 1.2);
+  sunGlow.scale.setScalar(GLOW + Math.sin(t * 1.4) * (PORT0 ? 0.7 : 1.2));
   belt.rotation.y += dt * 0.05;
 
   worlds.forEach(w => {
@@ -285,7 +299,7 @@ function animate() {
     w.planet.rotation.y += dt * 0.5;
     w.planet.getWorldPosition(tmp);
     const d = tmp.distanceTo(camera.position);
-    const sc = Math.max(0.55, Math.min(1.0, 13 / Math.max(6, d)));
+    const sc = Math.max(0.55, Math.min(1.0, (PORT0 ? 11 : 13) / Math.max(6, d)));
     const p = tmp.clone().project(camera);
     if (p.z > 1) { w.el.style.opacity = '0'; return; }
     const W = canvas.clientWidth, H = canvas.clientHeight;
@@ -328,7 +342,7 @@ function animate() {
     if (camTween.t >= 1) camTween = null;
   } else if (intro && !selected) {
     const a = t * 0.075;
-    camera.position.set(Math.sin(a) * 24, 5.5 + Math.sin(t * 0.22) * 2.4, Math.cos(a) * 24);
+    camera.position.set(Math.sin(a) * CAM_R, CAM_Y + Math.sin(t * 0.22) * 2.4, Math.cos(a) * CAM_R);
     camera.lookAt(0, 0, 0);
   }
 
