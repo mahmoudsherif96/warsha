@@ -178,16 +178,30 @@
       if (cur) out.push(cur);
       return out;
     }
+    async function ttsPart(part) {
+      const target = 'https://translate.google.com/translate_tts?ie=UTF-8&q=' +
+        encodeURIComponent(part) + '&tl=ar&client=tw-ob&ttsspeed=1';
+      const url = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(target);
+      let last = 'فشل';
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const ac = new AbortController();
+          const to = setTimeout(() => ac.abort(), 12000);
+          const r = await fetch(url, { cache: 'no-store', signal: ac.signal });
+          clearTimeout(to);
+          if (!r.ok) { last = 'HTTP ' + r.status; continue; }
+          const b = new Uint8Array(await r.arrayBuffer());
+          if (b.length < 900) { last = 'ملف فاضي'; continue; }
+          return b;
+        } catch (e) { last = e.name === 'AbortError' ? 'المهلة خلصت' : e.message; }
+      }
+      throw new Error(last);
+    }
     async function ttsFetch(text) {
       const parts = ttsChunks(text), bufs = [];
-      for (const part of parts) {
-        const target = 'https://translate.google.com/translate_tts?ie=UTF-8&q=' +
-          encodeURIComponent(part) + '&tl=ar&client=tw-ob&ttsspeed=1';
-        const r = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(target), { cache: 'no-store' });
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        const b = new Uint8Array(await r.arrayBuffer());
-        if (b.length < 900) throw new Error('ملف فاضي');
-        bufs.push(b);
+      for (let i = 0; i < parts.length; i += 2) {
+        const group = await Promise.all(parts.slice(i, i + 2).map(ttsPart));
+        bufs.push(...group);
       }
       const total = bufs.reduce((n, b) => n + b.length, 0);
       const all = new Uint8Array(total); let o = 0;
@@ -459,7 +473,11 @@
       try {
         stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       } catch (err) {
-        st.textContent = 'مفيش إذن مايك — المتصفح رفض (' + (err.name || 'NotAllowedError') + '). اسمح بالمايك من أيقونة القفل جنب العنوان وجرّب تاني.';
+        const n = err.name || 'NotAllowedError';
+        st.textContent =
+          (n === 'NotFoundError' || n === 'OverconstrainedError') ? 'مفيش مايك على الجهاز ده — التعرّف على الكلام محتاج مايك. اكتب السطر بإيدك أو وصّل مايك وجرّب تاني.' :
+          (n === 'NotReadableError') ? 'المايك مشغول في برنامج تاني — اقفله وجرّب تاني.' :
+          'مفيش إذن مايك — المتصفح رفض (' + n + '). اسمح بالمايك من أيقونة القفل جنب العنوان وجرّب تاني.';
         btn.disabled = false;
         return;
       }
