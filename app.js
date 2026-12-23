@@ -76,11 +76,14 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeDrawer(); closePanel(); closeFeats(); }
 });
 
-/* أول مرة في الجلسة: الدخول سينمائي تلقائي (نجوم بسرعة الضوء ← وميض ← الشبكة بتتكوّن) */
+/* أول مرة في الجلسة: الدخول سينمائي تلقائي (نجوم بسرعة الضوء ← وميض ← الشبكة بتتكوّن)
+   بيبدأ لحظة ما المشهد يبقى جاهز — مفيش انتظار ثابت */
 if (!INTRO_SEEN) {
   const b = $('#boot');
-  b.classList.add('boot-auto', 'gone');
-  setTimeout(() => enter(false), 220);
+  b.classList.add('boot-auto');
+  const go = () => { if (!b.classList.contains('gone')) enter(false); };
+  if (window.WarshaRoom) go();
+  else window.addEventListener('warsha:ready', go, { once: true });
 }
 
 document.addEventListener('mousemove', e => {
