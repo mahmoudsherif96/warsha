@@ -1,5 +1,5 @@
 /* ورشة — service worker */
-const V = 'warsha-v3';
+const V = 'warsha-v4';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './room.js', './studios.js',
   './catalog.json', './features.json', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png',
@@ -45,7 +45,7 @@ self.addEventListener('fetch', e => {
     e.respondWith((async () => {
       try {
         const r = await fetch(req);
-        const c = await caches.open(V); c.put(req, r.clone());
+        if (r && r.ok) { const c = await caches.open(V); c.put(req, r.clone()); }   // الأخطاء مش بتتخزن
         return r;
       } catch (err) {
         return (await caches.match(req)) || Response.error();
@@ -56,7 +56,10 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const hit = await caches.match(req);
     if (hit) return hit;
-    try { const r = await fetch(req); const c = await caches.open(V); c.put(req, r.clone()); return r; }
-    catch (err) { return Response.error(); }
+    try {
+      const r = await fetch(req);
+      if (r && r.ok) { const c = await caches.open(V); c.put(req, r.clone()); }   // مش بنخزّن رد خطأ (كان بيقفل الوسيط)
+      return r;
+    } catch (err) { return Response.error(); }
   })());
 });
