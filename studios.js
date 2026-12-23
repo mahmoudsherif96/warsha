@@ -9,7 +9,8 @@
       { id: 'image', t: 'توليد صور' }, { id: 'bg', t: 'تفريغ الخلفية' },
       { id: 'upscale', t: 'رفع الجودة' }, { id: 'inpaint', t: 'تعديل عنصر' } ] },
     video: { name: 'استوديو الفيديو', ico: '▶', tools: [
-      { id: 'video', t: 'صورة لفيديو' }, { id: 't2v', t: 'نص لفيديو' }, { id: 'social', t: 'فيديو سوشيال' } ] },
+      { id: 'video', t: 'صورة لفيديو' }, { id: 't2v', t: 'صورة متحركة من نص' },
+      { id: 'ltx', t: 'توليد فيديو AI (Hugging Face)' }, { id: 'social', t: 'فيديو سوشيال' } ] },
     edit: { name: 'استوديو المونتاج', ico: '✂', tools: [
       { id: 'edit', t: 'قص ودمج' }, { id: 'caption', t: 'ترجمة تلقائية' },
       { id: 'lut', t: 'فلاتر وLUT' }, { id: 'trans', t: 'انتقالات' } ] },
@@ -32,6 +33,7 @@
     $$('#studioTools .st-chip').forEach(x => x.classList.toggle('active', x.dataset.tool === id));
     let paneId = id;
     if (id === 'lut' || id === 'trans') paneId = 'edit';
+    if (id === 'ltx') paneId = 'ltx';
     $$('.pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + paneId));
     if (id === 'lut') { const l = $('#luts'); if (l) { l.scrollIntoView({ block: 'center', behavior: 'smooth' }); l.classList.add('flash'); setTimeout(() => l.classList.remove('flash'), 1200); } }
     if (id === 'trans') { const s = $('#eTrans'); if (s) { s.scrollIntoView({ block: 'center', behavior: 'smooth' }); s.classList.add('flash'); setTimeout(() => s.classList.remove('flash'), 1200); } }
@@ -165,6 +167,54 @@
       $('#ttsStatus').textContent = 'بيتكلم…';
     };
     $('#ttsStop').onclick = () => { if (window.speechSynthesis) speechSynthesis.cancel(); $('#ttsStatus').textContent = 'وقفت.'; };
+
+    /* ملف MP3 للمونتاج: خدمة نطق جوجل المجانية عن طريق وسيط عام (CORS) — من غير حساب */
+    function ttsChunks(txt, max = 170) {
+      const out = []; let cur = '';
+      for (const w of txt.split(/\s+/)) {
+        if ((cur + ' ' + w).trim().length > max) { if (cur) out.push(cur); cur = w; }
+        else cur = (cur + ' ' + w).trim();
+      }
+      if (cur) out.push(cur);
+      return out;
+    }
+    async function ttsFetch(text) {
+      const parts = ttsChunks(text), bufs = [];
+      for (const part of parts) {
+        const target = 'https://translate.google.com/translate_tts?ie=UTF-8&q=' +
+          encodeURIComponent(part) + '&tl=ar&client=tw-ob&ttsspeed=1';
+        const r = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(target), { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const b = new Uint8Array(await r.arrayBuffer());
+        if (b.length < 900) throw new Error('ملف فاضي');
+        bufs.push(b);
+      }
+      const total = bufs.reduce((n, b) => n + b.length, 0);
+      const all = new Uint8Array(total); let o = 0;
+      for (const b of bufs) { all.set(b, o); o += b.length; }
+      return { blob: new Blob([all], { type: 'audio/mpeg' }), parts: parts.length };
+    }
+    $('#ttsMp3').onclick = async () => {
+      const txt = $('#ttsText').value.trim();
+      const st = $('#ttsFileStatus'), btn = $('#ttsMp3');
+      if (!txt) { st.textContent = 'اكتب النص الأول فوق.'; return; }
+      btn.disabled = true;
+      st.textContent = 'بيتولّد الملف… ثواني (لو النص طويل بيتقسم لمقاطع).';
+      try {
+        const { blob, parts } = await ttsFetch(txt);
+        const url = URL.createObjectURL(blob);
+        const a = $('#ttsDl');
+        a.href = url; a.hidden = false;
+        a.setAttribute('download', 'warsha-voice-' + Date.now().toString().slice(-5) + '.mp3');
+        const au = $('#ttsAudio');
+        au.src = url; au.hidden = false;
+        const em = $('#ttsEmpty'); if (em) em.style.display = 'none';
+        st.textContent = `جاهز — MP3 بحجم ${Math.round(blob.size / 1024)} كيلوبايت في ${parts} مقطع. اضغط «تنزيل MP3» وحطه في المونتاج.`;
+      } catch (e) {
+        st.textContent = 'الوسيط المجاني مردّش دلوقتي (' + e.message + '). استخدم «اتكلم» واسمع الصوت، أو نزّل من TTSMaker من اللينك تحت — مجاني برضه.';
+      }
+      btn.disabled = false;
+    };
 
     /* ---------- عزل ضوضاء ---------- */
     let dnBuf = null, dnName = 'warsha-clean.wav';
@@ -397,27 +447,81 @@
       a.href = URL.createObjectURL(blob); a.download = 'warsha-captions.srt'; a.click();
       $('#capStatus').textContent = 'اتنزّل SRT.';
     };
-    $('#capMic').onclick = () => {
+    $('#capMic').onclick = async () => {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { $('#capStatus').textContent = 'المتصفح ده مش بيدعم تعرّف الكلام — استخدم كروم.'; return; }
+      const st = $('#capStatus');
+      if (!SR) { st.textContent = 'المتصفح ده مش بيدعم تعرّف الكلام — استخدم كروم على الكمبيوتر.'; return; }
+      const btn = $('#capMic');
+      btn.disabled = true;
+      st.textContent = 'بنطلب إذن المايك…';
+      /* إذن صريح الأول: من غير إذن مفيش تسجيل ومفيش رسالة نجاح */
+      let stream = null;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (err) {
+        st.textContent = 'مفيش إذن مايك — المتصفح رفض (' + (err.name || 'NotAllowedError') + '). اسمح بالمايك من أيقونة القفل جنب العنوان وجرّب تاني.';
+        btn.disabled = false;
+        return;
+      }
+      /* نقيس مستوى الصوت: لو المايك شغال بس مفيش كلام مسموع نقولها صريح */
+      let ac = null, peak = 0, timer = null;
+      try {
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+        const an = ac.createAnalyser(); an.fftSize = 512;
+        ac.createMediaStreamSource(stream).connect(an);
+        const data = new Uint8Array(an.frequencyBinCount);
+        timer = setInterval(() => {
+          an.getByteFrequencyData(data);
+          const m = data.reduce((a, b) => (b > a ? b : a), 0);
+          if (m > peak) peak = m;
+        }, 100);
+      } catch (e) { /* لو التحليل مش متاح، منعتمدش عليه */ }
+      const finish = msg => {
+        if (timer) clearInterval(timer);
+        if (stream) stream.getTracks().forEach(t => t.stop());
+        if (ac) ac.close().catch(() => {});
+        st.textContent = msg;
+        btn.disabled = false;
+      };
       const r = new SR();
       r.lang = 'ar-EG'; r.continuous = true; r.interimResults = true;
       const t0 = Date.now();
       const fmt = ms => { const s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') + ',' + String(ms % 1000).padStart(3, '0'); };
-      let start = Date.now();
+      let start = Date.now(), finals = 0, heard = 0, failed = null;
       r.onresult = e => {
         for (let i = e.resultIndex; i < e.results.length; i++) {
+          heard++;
           if (e.results[i].isFinal) {
             const now = Date.now();
-            const line = `${fmt(start - t0)} --> ${fmt(now - t0)}\n${e.results[i][0].transcript.trim()}\n`;
+            const txt = e.results[i][0].transcript.trim();
+            if (!txt) continue;
+            finals++;
+            const line = `${fmt(start - t0)} --> ${fmt(now - t0)}\n${txt}\n`;
             $('#capText').value += ($('#capText').value ? '\n' : '') + line;
             start = now;
           }
         }
       };
-      r.onerror = () => { $('#capStatus').textContent = 'المايك مش متاح أو الإذن مرفوض.'; };
-      r.onend = () => { $('#capStatus').textContent = 'خلص التسجيل — راجع الأسطر ونزّل SRT.'; };
-      try { r.start(); $('#capStatus').textContent = 'بيسمع… اتكلم.'; } catch (e) { $('#capStatus').textContent = 'مش قادر أبدأ التسجيل.'; }
+      r.onerror = ev => {
+        const c = ev.error || '';
+        failed = c;
+        if (c === 'not-allowed' || c === 'service-not-allowed') finish('مفيش إذن مايك — التعرّف محتاج إذن من المتصفح.');
+        else if (c === 'no-speech') finish('مفيش صوت مسموع — مسمعناش كلام. قرّب من المايك وجرّب تاني.');
+        else if (c === 'audio-capture') finish('مفيش مايك متاح على الجهاز ده.');
+        else if (c === 'network') finish('التعرّف على الكلام محتاج نت — النت قطع.');
+      };
+      r.onend = () => {
+        if (failed) return;
+        if (finals > 0) finish('خلص — اتسجل ' + finals + ' سطر. راجع التوقيتات ونزّل SRT.');
+        else if (peak < 8) finish('مفيش صوت مسموع — المايك مفتوح بس مسمعناش حاجة. اتأكد إن المايك مش مكتوم وجرّب تاني.');
+        else finish('سمعنا صوت بس مفهمناش كلام عربي واضح — قرّب من المايك واتكلم أهدى، أو اكتب السطر بإيدك.');
+      };
+      try {
+        r.start();
+        st.textContent = 'بيسمع… اتكلم (بيتسجل من المايك بس).';
+      } catch (e) {
+        finish('مش قادر أبدأ التسجيل — جرّب تقفل الصفحة وتفتحها تاني.');
+      }
     };
 
     /* ---------- مؤثرات صوتية مولّدة ---------- */
@@ -451,5 +555,8 @@
     });
   }
 
-  try { if (document.readyState !== 'loading') init(); else document.addEventListener('DOMContentLoaded', init); } catch (e) { console.warn(e); }
+  const boot = () => {
+    try { init(); } catch (e) { if (window.__warshaErr) window.__warshaErr('studios: ' + e.message); }
+  };
+  if (document.readyState !== 'loading') boot(); else document.addEventListener('DOMContentLoaded', boot);
 })();
