@@ -16,6 +16,24 @@ function opts(tpl) {
   return Object.assign(o, store.get(tpl.id));
 }
 
+/* ---------- thumbnails: skip text too small to read at card size ---------- */
+let __origText = null;
+function setThumbMode(on) {
+  if (on) {
+    if (!__origText) __origText = text;
+    const orig = __origText;
+    window.text = function (ctx, str, x, y, o) {
+      const opt = o || {};
+      const size = opt.size || 64;
+      const m = Math.min(ctx.canvas.width, ctx.canvas.height);
+      if (size < m * 0.055) return;
+      return orig(ctx, str, x, y, opt);
+    };
+  } else if (__origText) {
+    window.text = __origText;
+  }
+}
+
 /* ---------- gallery ---------- */
 const CATMAP = { 'افتتاحيات': 'إنترو', 'نهاية': 'أوترو', 'عناوين': 'كارت عنوان', 'لوغو': 'لوجو' };
 const ORDER = ['إنترو', 'أوترو', 'كارت عنوان', 'ريلز', 'ستوري', 'سكوير', 'سوشيال', 'يوتيوب', 'ثامبنيل',
@@ -73,9 +91,9 @@ function renderGrid() {
     card.className = 'card';
     const cv = document.createElement('canvas');
     const asp = aspectOf(tpl);
-    if (asp === '9:16') { cv.width = 270; cv.height = 480; card.classList.add('v'); }
-    else if (asp === '1:1') { cv.width = 380; cv.height = 380; card.classList.add('sq'); }
-    else { cv.width = 480; cv.height = 270; }
+    if (asp === '9:16') { cv.width = 360; cv.height = 640; card.classList.add('v'); }
+    else if (asp === '1:1') { cv.width = 480; cv.height = 480; card.classList.add('sq'); }
+    else { cv.width = 640; cv.height = 360; }
     const meta = document.createElement('div');
     meta.className = 'meta';
     meta.innerHTML = `<b>${tpl.name}</b><span>${tpl.ar}</span><i class="dur">${tpl.tag ? tpl.tag + ' · ' : ''}${ARN(tpl.dur)} ثانية</i>`;
@@ -97,7 +115,9 @@ function loop(now) {
       const r = el.getBoundingClientRect();
       if (r.bottom < -80 || r.top > innerHeight + 80) return;
       const p = ((now - c.t0) / 1000 % c.tpl.dur) / c.tpl.dur;
+      setThumbMode(true);
       drawFrame(c.ctx, el.width, el.height, c.tpl, p, c.o);
+      setThumbMode(false);
     });
   }
   requestAnimationFrame(loop);
@@ -147,7 +167,7 @@ function buildFields() {
     inp.oninput = () => {
       ed.o[f.k] = inp.value;
       store.set(ed.tpl.id, ed.o);
-      if (!ed.playing) { drawFrame($('#edCanvas').getContext('2d'), $('#edCanvas').width, $('#edCanvas').height, ed.tpl, ed.fixedP ?? .7, ed.o); }
+      if (!ed.playing) { setThumbMode(false); drawFrame($('#edCanvas').getContext('2d'), $('#edCanvas').width, $('#edCanvas').height, ed.tpl, ed.fixedP ?? .7, ed.o); }
     };
     box.appendChild(inp);
   });
@@ -157,6 +177,7 @@ function edLoop() {
   if (ed.playing) {
     const p = ((performance.now() - ed.t0) / 1000 % ed.tpl.dur) / ed.tpl.dur;
     ed.fixedP = null;
+    setThumbMode(false);
     drawFrame(ctx, cv.width, cv.height, ed.tpl, p, ed.o);
   }
   ed.raf = requestAnimationFrame(edLoop);
