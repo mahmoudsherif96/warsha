@@ -339,9 +339,9 @@ function animate() {
   } else if (!revealAll && intro && it >= 1.02) {
     if (flashT === 0) { flashT = 1; if (flashEl) { flashEl.style.opacity = '1'; setTimeout(() => { flashEl.style.opacity = '0'; }, 140); } }
     const arr = starGeo.attributes.position.array;
-    for (let i = 0; i < starN; i++) arr[i * 6 + 5] = arr[i * 6 + 2] + 0.35;
+    for (let i = 0; i < starN; i++) arr[i * 6 + 5] = arr[i * 6 + 2] + 0.2;
     starGeo.attributes.position.needsUpdate = true;
-    stars.material.opacity = 0.55;
+    stars.material.opacity = 0.34;
   }
 
   /* انقباض مجال الرؤية = إحساس الاندفاع */
@@ -390,7 +390,7 @@ function animate() {
       /* تكوّن الكروت واحد ورا التاني */
       let rv = 1;
       if (intro && !revealAll) {
-        rv = Math.max(0, Math.min(1, (it - (revealStart + idx * 0.055)) / 0.30));
+        rv = Math.max(0, Math.min(1, (it - (revealStart + idx * 0.035)) / 0.24));
         if (rv > 0 && !w.spawned) {
           w.spawned = true;
           w.el.classList.add('spawn');
