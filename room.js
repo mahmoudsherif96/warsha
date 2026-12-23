@@ -94,18 +94,18 @@ function build() {
   });
 
   /* ---------- الشمس ---------- */
-  sun = new THREE.Mesh(new THREE.SphereGeometry(3.5, 48, 48), new THREE.MeshBasicMaterial({ color: '#fff6d8' }));
+  sun = new THREE.Mesh(new THREE.SphereGeometry(2.8, 48, 48), new THREE.MeshBasicMaterial({ color: '#fff6d8' }));
   scene.add(sun);
   sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex('rgba(255,235,180,.95)', 'rgba(255,170,60,.35)'), transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
-  sunGlow.scale.set(30, 30, 1); scene.add(sunGlow);
+  sunGlow.scale.set(17, 17, 1); scene.add(sunGlow);
   const corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex('rgba(255,190,90,.75)', 'rgba(255,120,40,.18)'), transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
-  corona.scale.set(58, 58, 1); scene.add(corona);
+  corona.scale.set(34, 34, 1); scene.add(corona);
   const halo = new THREE.Mesh(new THREE.TorusGeometry(9.5, 0.055, 8, 128), new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending }));
   halo.rotation.x = Math.PI / 2.35; scene.add(halo);
 
   /* ---------- عوالم الأقسام ---------- */
   SECTIONS.forEach((s, i) => {
-    const radius = 8.5 + i * 2.5;
+    const radius = 12 + i * 3.1;
     const tilt = (i % 2 ? 1 : -1) * (0.18 + (i % 3) * 0.1);
     const g = new THREE.Group(); scene.add(g);
     const size = 1.15 + (i % 3) * 0.35;
@@ -270,7 +270,7 @@ function animate() {
   nebulas.forEach((n, i) => { n.material.opacity = 0.8 + 0.16 * Math.sin(t * 0.25 + i); n.material.rotation += 0.0004; });
 
   sun.rotation.y += dt * 0.08;
-  sunGlow.scale.setScalar(30 + Math.sin(t * 1.4) * 2.2);
+  sunGlow.scale.setScalar(17 + Math.sin(t * 1.4) * 1.4);
   belt.rotation.y += dt * 0.05;
 
   worlds.forEach(w => {
@@ -285,7 +285,7 @@ function animate() {
     w.planet.rotation.y += dt * 0.5;
     w.planet.getWorldPosition(tmp);
     const d = tmp.distanceTo(camera.position);
-    const sc = Math.max(0.6, Math.min(1.25, 15 / Math.max(6, d)));
+    const sc = Math.max(0.55, Math.min(1.0, 13 / Math.max(6, d)));
     const p = tmp.clone().project(camera);
     if (p.z > 1) { w.el.style.opacity = '0'; return; }
     const W = canvas.clientWidth, H = canvas.clientHeight;
