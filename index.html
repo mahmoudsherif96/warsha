@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="ورشة">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="styles.css?v=32">
+<link rel="stylesheet" href="styles.css?v=33">
 </head>
 <body>
 
@@ -396,7 +396,7 @@
 </script>
 <script src="app.js?v=10"></script>
 <script src="studios.js?v=1"></script>
-<script type="module" src="room.js?v=37"></script>
+<script type="module" src="room.js?v=38"></script>
 <div id="iosHint" class="ios-hint" hidden>
   <b>ثبّت ورشة على الآيفون</b>
   <span>اضغط زر المشاركة في سفاري، وبعدين «إضافة إلى الشاشة الرئيسية».</span>
@@ -418,7 +418,9 @@
   var x = document.getElementById('iosHintX');
   if (x) x.addEventListener('click', function(){ document.getElementById('iosHint').hidden = true; });
   addEventListener('appinstalled', function(){ if (btn) btn.hidden = true; });
-  if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone && btn) btn.hidden = false;
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  var isTouch = matchMedia('(pointer:coarse)').matches || innerWidth < 820;
+  if (isIOS && isTouch && !navigator.standalone && btn) btn.hidden = false;
 })();
 </script>
 </body>
