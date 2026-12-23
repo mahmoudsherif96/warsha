@@ -106,8 +106,8 @@ function build() {
 
   // الهولوجرامات في ممر
   const spots = [
-    [-4.2, 2.2, 11], [4.2, 1.6, 8.5], [-4.4, 0.6, 5.5], [4.3, 2.3, 2.5],
-    [-4.2, 1.2, -0.8], [4.4, 0.5, -4.2], [-4.3, 2.1, -7.8], [4.2, 1.3, -11.4], [0, 1.8, -15.6],
+    [-4.6, 2.2, 8.0], [4.6, 1.7, 5.4], [-4.7, 0.7, 2.6], [4.6, 2.3, -0.2],
+    [-4.6, 1.2, -3.2], [4.7, 0.6, -6.4], [-4.6, 2.1, -9.8], [4.6, 1.4, -13.2], [0, 1.9, -17.0],
   ];
   SECTIONS.forEach((s, i) => {
     const [px, py, pz] = spots[i];
@@ -161,7 +161,13 @@ function onMove(e) {
   }
 }
 
-function onUp() { if (intro && !selected && hovered) select(hovered.userData.id); }
+function onUp() {
+  if (!intro || selected) return;
+  raycaster.setFromCamera(pointer, camera);
+  const hit = raycaster.intersectObjects(plaques)[0];
+  const id = hit ? hit.object.userData.id : (hovered && hovered.userData.id);
+  if (id) select(id);
+}
 
 export function select(id) {
   const m = plaques.find(p => p.userData.id === id);
