@@ -385,11 +385,6 @@ function animate() {
       const ry = Math.sin(t * 0.55 + idx * 1.1) * 7;                // ميل في العمق
       const rx = Math.cos(t * 0.45 + idx * 0.9) * 4.5;
       const lift = isNear ? 46 : 0;
-      w.el.style.transform =
-        `translate3d(${gx.toFixed(1)}px, ${(gy + fl).toFixed(1)}px, 0) ` +
-        `translate(-50%,-50%) perspective(1100px) ` +
-        `rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) translateZ(${lift}px) ` +
-        `scale(${(sc2 * (isNear ? 1.10 : 1) * (0.35 + 0.65 * ez)).toFixed(3)})`;
       /* تكوّن الكروت واحد ورا التاني */
       let rv = 1;
       if (intro && !revealAll) {
@@ -401,6 +396,11 @@ function animate() {
         }
       }
       const ez = 1 - Math.pow(1 - rv, 3);
+      w.el.style.transform =
+        `translate3d(${gx.toFixed(1)}px, ${(gy + fl).toFixed(1)}px, 0) ` +
+        `translate(-50%,-50%) perspective(1100px) ` +
+        `rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) translateZ(${lift}px) ` +
+        `scale(${(sc2 * (isNear ? 1.10 : 1) * (0.35 + 0.65 * ez)).toFixed(3)})`;
       w.el.style.opacity = rv >= 0.995 ? '1' : rv.toFixed(2);
       w.el.style.zIndex = String(200 + idx + (isNear ? 100 : 0));
       w.planet.visible = false;
@@ -495,7 +495,8 @@ function animate() {
 const NOGL = new URLSearchParams(location.search).get('nogl') === '1';
 function safeBuild() {
   if (NOGL) return;
-  try { build(); } catch (e) { console.warn('3D off', e); }
+  try { build(); } catch (e) { console.warn('3D off', e); return; }
+  window.dispatchEvent(new Event('warsha:ready'));
 }
 window.WarshaRoom = { select, reset, enter, setCounts, build: safeBuild };
 if (document.readyState !== 'loading') safeBuild(); else window.addEventListener('DOMContentLoaded', safeBuild);
