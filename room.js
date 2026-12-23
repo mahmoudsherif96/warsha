@@ -289,6 +289,8 @@ function animate() {
     camera.lookAt(0, 0, 0);
   }
 
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  if (Math.abs(canvas.width - Math.round(canvas.clientWidth * dpr)) > 2 || Math.abs(canvas.height - Math.round(canvas.clientHeight * dpr)) > 2) resize();
   renderer.render(scene, camera);
 }
 
