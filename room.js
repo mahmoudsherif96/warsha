@@ -7,19 +7,19 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 const SECTIONS = [
   { id: 'image-gen', ar: 'توليد صور', n: 51, ico: '✦', col: '#7fe3ff' },
   { id: 'video-gen', ar: 'توليد فيديو', n: 37, ico: '▶', col: '#ffb86b' },
-  { id: 'video-edit', ar: 'مونتاج', n: 79, ico: '✂', col: '#c9a25c' },
+  { id: 'video-edit', ar: 'مونتاج', n: 73, ico: '✂', col: '#c9a25c' },
   { id: 'image-edit', ar: 'تعديل صور', n: 63, ico: '◐', col: '#9b8cff' },
-  { id: 'upscale', ar: 'رفع جودة', n: 14, ico: '⤢', col: '#6bffd2' },
-  { id: 'audio', ar: 'صوت', n: 84, ico: '♪', col: '#ff9de0' },
-  { id: 'design', ar: 'تصميم', n: 48, ico: '◈', col: '#ffd166' },
-  { id: 'animation', ar: 'أنيميشن', n: 43, ico: '◉', col: '#8affc1' },
-  { id: 'stock', ar: 'مكتبات مجانية', n: 57, ico: '▦', col: '#a8d8ff' },
-  { id: 'chroma', ar: 'كروما وخلفية', n: 25, ico: '▣', col: '#66ffc9' },
-  { id: 'transcribe', ar: 'تفريغ وكابشن', n: 39, ico: '❝', col: '#c0b3ff' },
+  { id: 'upscale', ar: 'رفع جودة', n: 12, ico: '⤢', col: '#6bffd2' },
+  { id: 'audio', ar: 'صوت', n: 83, ico: '♪', col: '#ff9de0' },
+  { id: 'design', ar: 'تصميم', n: 46, ico: '◈', col: '#ffd166' },
+  { id: 'animation', ar: 'أنيميشن', n: 41, ico: '◉', col: '#8affc1' },
+  { id: 'stock', ar: 'مكتبات مجانية', n: 50, ico: '▦', col: '#a8d8ff' },
+  { id: 'chroma', ar: 'كروما وخلفية', n: 14, ico: '▣', col: '#66ffc9' },
+  { id: 'transcribe', ar: 'تفريغ وكابشن', n: 34, ico: '❝', col: '#c0b3ff' },
   { id: 'script', ar: 'كتابة وسكربت', n: 24, ico: '✎', col: '#ffe08a' },
   { id: 'social', ar: 'سوشيال', n: 6, ico: '◎', col: '#ff9fb0' },
   { id: '3d', ar: 'ثري دي', n: 25, ico: '⬢', col: '#8ad4ff' },
-  { id: 'avatar', ar: 'أفاتار', n: 13, ico: '☺', col: '#ffb0e8' },
+  { id: 'avatar', ar: 'أفاتار', n: 11, ico: '☺', col: '#ffb0e8' },
 ];
 
 const canvas = document.getElementById('room3d');
@@ -499,6 +499,7 @@ const NOGL = new URLSearchParams(location.search).get('nogl') === '1';
 function safeBuild() {
   if (NOGL) return;
   try { build(); } catch (e) { console.warn('3D off', e); return; }
+  window.WarshaRoom.ok = true;          // التطبيق بيعرف إن المشهد اشتغل فعلًا
   window.dispatchEvent(new Event('warsha:ready'));
 }
 window.WarshaRoom = { select, reset, enter, setCounts, build: safeBuild };
