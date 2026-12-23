@@ -1,4 +1,4 @@
-/* ورشة — الأوضة ثلاثية الأبعاد */
+/* ورشة — قاعة مدارية: هولوجرامات طايرة في الفراغ */
 import * as THREE from 'three';
 
 const SECTIONS = [
@@ -14,33 +14,40 @@ const SECTIONS = [
 ];
 
 const canvas = document.getElementById('room3d');
-let renderer, scene, camera, light, target, plaques = [], raycaster, pointer = new THREE.Vector2(-10, -10);
-let hovered = null, selected = null, clock, introT = 0, intro = false, camTween = null;
+let renderer, scene, camera, plaques = [], raycaster, pointer = new THREE.Vector2(0, 0);
+let hovered = null, selected = null, clock, intro = false, camTween = null, dust, dustPos, neon = [];
 const tmpV = new THREE.Vector3();
 
-function labelTexture(s) {
-  const W = 512, H = 340, c = document.createElement('canvas');
+/* ---------- هولوجرام ---------- */
+function holoTexture(s) {
+  const W = 640, H = 380, c = document.createElement('canvas');
   c.width = W; c.height = H;
   const x = c.getContext('2d');
-  const g = x.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#20242e'); g.addColorStop(0.55, '#12151c'); g.addColorStop(1, '#0a0c11');
+  x.clearRect(0, 0, W, H);
+  // لوح زجاجي
+  const g = x.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, 'rgba(20,52,86,.55)');
+  g.addColorStop(.5, 'rgba(9,22,40,.35)');
+  g.addColorStop(1, 'rgba(28,70,104,.5)');
   x.fillStyle = g; x.fillRect(0, 0, W, H);
-  // brass edge
-  const e = x.createLinearGradient(0, 0, W, H);
-  e.addColorStop(0, 'rgba(201,162,92,.75)'); e.addColorStop(.5, 'rgba(201,162,92,.15)'); e.addColorStop(1, 'rgba(201,162,92,.6)');
-  x.strokeStyle = e; x.lineWidth = 3; x.strokeRect(6, 6, W - 12, H - 12);
-  // top hanger
-  x.fillStyle = 'rgba(201,162,92,.55)'; x.fillRect(W / 2 - 34, 16, 68, 4);
-  // icon
-  x.fillStyle = 'rgba(242,223,180,.9)'; x.font = '600 40px Tajawal, system-ui, sans-serif';
-  x.textAlign = 'center'; x.fillText(s.ico, W / 2, 100);
-  // title
-  x.fillStyle = '#f2eee4'; x.font = '800 58px Tajawal, system-ui, sans-serif';
+  // إطار نيون
+  x.strokeStyle = 'rgba(120,225,255,.95)'; x.lineWidth = 4; x.strokeRect(3, 3, W - 6, H - 6);
+  x.strokeStyle = 'rgba(120,225,255,.28)'; x.lineWidth = 1;
+  for (let i = 1; i < 5; i++) { x.beginPath(); x.moveTo(0, (H / 5) * i); x.lineTo(W, (H / 5) * i); x.stroke(); }
+  // شرائح زاوية
+  x.strokeStyle = 'rgba(201,162,92,.9)'; x.lineWidth = 6;
+  [[0,0,1,1],[W,0,-1,1],[0,H,1,-1],[W,H,-1,-1]].forEach(([px,py,dx,dy]) => {
+    x.beginPath(); x.moveTo(px + dx*46, py); x.lineTo(px, py); x.lineTo(px, py + dy*46); x.stroke();
+  });
   x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillText(s.ar, W / 2, 190);
-  // count
-  x.fillStyle = 'rgba(201,162,92,.95)'; x.font = '600 34px Tajawal, system-ui, sans-serif';
-  x.fillText(s.n + ' أداة', W / 2, 262);
+  x.shadowColor = 'rgba(120,225,255,.95)'; x.shadowBlur = 26;
+  x.fillStyle = '#eafaff'; x.font = '700 62px Tajawal, system-ui, sans-serif';
+  x.fillText(s.ico, W / 2, 96);
+  x.fillStyle = '#ffffff'; x.font = '800 74px Tajawal, system-ui, sans-serif';
+  x.fillText(s.ar, W / 2, 200);
+  x.shadowBlur = 16; x.shadowColor = 'rgba(201,162,92,.9)';
+  x.fillStyle = '#f0d9a8'; x.font = '700 42px Tajawal, system-ui, sans-serif';
+  x.fillText(s.n + ' أداة', W / 2, 292);
   const t = new THREE.CanvasTexture(c);
   t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace;
   return t;
@@ -50,80 +57,89 @@ function build() {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.22;
+  renderer.toneMappingExposure = 1.15;
 
   scene = new THREE.Scene();
-  scene.add(new THREE.AmbientLight('#8ea0c4', 0.55));
-  scene.add(new THREE.HemisphereLight('#a8bde0', '#241a10', 0.75));
-  scene.background = new THREE.Color('#05060a');
-  scene.fog = new THREE.Fog('#05060a', 8, 22);
+  scene.background = new THREE.Color('#03040a');
+  scene.fog = new THREE.Fog('#03040a', 14, 46);
+  scene.add(new THREE.AmbientLight('#6f8fd0', 0.7));
+  scene.add(new THREE.HemisphereLight('#9ec8ff', '#0a0f1c', 0.9));
 
-  camera = new THREE.PerspectiveCamera(48, 1, 0.1, 60);
-  camera.position.set(0, 1.8, 11);
-  camera.lookAt(0, 1.6, 0);
+  camera = new THREE.PerspectiveCamera(52, 1, 0.1, 120);
+  camera.position.set(0, 2.6, 17);
 
-  // wall + floor
-  const wallMat = new THREE.MeshStandardMaterial({ color: '#0b0d13', roughness: 0.92, metalness: 0.15 });
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(30, 16), wallMat);
-  wall.position.set(0, 2, -0.35);
-  scene.add(wall);
+  // أرضية عاكسة
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(90, 140),
+    new THREE.MeshStandardMaterial({ color: '#070a14', metalness: 0.96, roughness: 0.22 })
+  );
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -1.6; scene.add(floor);
 
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 16),
-    new THREE.MeshStandardMaterial({ color: '#080a0f', roughness: 0.55, metalness: 0.5 }));
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.set(0, -0.6, 3);
-  scene.add(floor);
+  // شبكة الأرضية
+  const grid = new THREE.GridHelper(90, 60, '#1d3f66', '#122238');
+  grid.position.y = -1.58; grid.material.transparent = true; grid.material.opacity = 0.55; scene.add(grid);
 
-  // lights
-  scene.add(new THREE.AmbientLight('#33405a', 0.85));
-  const rim = new THREE.DirectionalLight('#7f9ec4', 0.35);
-  rim.position.set(-5, 6, 6);
-  scene.add(rim);
-  const fill = new THREE.PointLight('#ffcf96', 18, 18, 2);
-  fill.position.set(0, 2.4, 5.2);
-  scene.add(fill);
+  // أعمدة نيون طولية
+  for (let i = 0; i < 14; i++) {
+    const side = i % 2 ? 1 : -1, z = 14 - Math.floor(i / 2) * 6;
+    const bar = new THREE.Mesh(
+      new THREE.BoxGeometry(0.09, 7.5, 0.09),
+      new THREE.MeshBasicMaterial({ color: i % 4 < 2 ? '#57d8ff' : '#c9a25c', transparent: true, opacity: 0.85 })
+    );
+    bar.position.set(side * 6.4, 2.2, z); scene.add(bar); neon.push(bar);
+    const pl = new THREE.PointLight(i % 4 < 2 ? '#3fb8e8' : '#e0b46a', 6, 14, 2);
+    pl.position.set(side * 6.4, 2.4, z); scene.add(pl);
+  }
 
-  light = new THREE.SpotLight('#ffd9a0', 70, 26, 0.5, 0.7, 1.5);
-  light.position.set(0, 5.2, 4.6);
-  scene.add(light);
-  target = new THREE.Object3D();
-  target.position.set(0, 2, 0);
-  scene.add(target);
-  light.target = target;
+  // جزيئات طايرة
+  const N = 1400;
+  dustPos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    dustPos[i * 3] = (Math.random() - 0.5) * 26;
+    dustPos[i * 3 + 1] = Math.random() * 12 - 1.4;
+    dustPos[i * 3 + 2] = 18 - Math.random() * 62;
+  }
+  const dg = new THREE.BufferGeometry();
+  dg.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+  dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: '#9fe6ff', size: 0.045, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false }));
+  scene.add(dust);
 
-  // plaques
-  const cols = [-2.75, 0, 2.75], rows = [2.75, 1.5, 0.25];
+  // الهولوجرامات في ممر
+  const spots = [
+    [-3.1, 1.9, 9], [3.1, 1.4, 7], [-3.3, 0.3, 3.6], [3.2, 2.2, 1.2],
+    [-3.0, 1.0, -2.6], [3.1, 0.2, -5], [-3.2, 2.0, -8.4], [3.0, 1.2, -11.6], [0, 1.7, -15.4],
+  ];
   SECTIONS.forEach((s, i) => {
-    const geo = new THREE.BoxGeometry(2.3, 1.46, 0.09);
-    const mat = new THREE.MeshStandardMaterial({
-      map: labelTexture(s), color: '#ffffff', metalness: 0.34, roughness: 0.52,
-      emissive: new THREE.Color('#c9a25c'), emissiveIntensity: 0.0,
+    const [px, py, pz] = spots[i];
+    const mat = new THREE.MeshBasicMaterial({
+      map: holoTexture(s), transparent: true, opacity: 0.96,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
     });
-    const m = new THREE.Mesh(geo, mat);
-    const px = cols[i % 3], py = rows[Math.floor(i / 3)];
-    m.position.set(px, py, 0);
-    m.userData = { id: s.id, base: new THREE.Vector3(px, py, 0), s };
-    scene.add(m);
-    plaques.push(m);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 1.72), mat);
+    m.position.set(px, py, pz);
+    m.userData = { id: s.id, base: new THREE.Vector3(px, py, pz), s, ph: i * 1.7 };
+    scene.add(m); plaques.push(m);
+    // هالة خلفية
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 2.3), new THREE.MeshBasicMaterial({
+      color: '#4fc9ff', transparent: true, opacity: 0.10, blending: THREE.AdditiveBlending, depthWrite: false,
+    }));
+    halo.position.copy(m.position); halo.position.z -= 0.05;
+    m.userData.halo = halo; scene.add(halo);
   });
 
   raycaster = new THREE.Raycaster();
   clock = new THREE.Clock();
-
-  // entrance: fade the light in
-  light.intensity = 0;
   animate();
-
   window.addEventListener('resize', resize);
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerdown', onMove);
   canvas.addEventListener('pointerup', onUp);
-  canvas.addEventListener('pointerleave', () => { pointer.set(-10, -10); });
   resize();
 }
 
 function resize() {
   const r = canvas.parentElement.getBoundingClientRect();
+  if (!r.width || !r.height) return;
   renderer.setSize(r.width, r.height, false);
   camera.aspect = r.width / r.height;
   camera.updateProjectionMatrix();
@@ -133,92 +149,99 @@ function onMove(e) {
   const r = canvas.getBoundingClientRect();
   pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
   pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
-  if (!intro) return;
+  if (!intro || selected) return;
   raycaster.setFromCamera(pointer, camera);
   const hit = raycaster.intersectObjects(plaques)[0];
-  if (hit && hit.object !== hovered) {
+  const obj = hit ? hit.object : null;
+  if (obj !== hovered) {
     if (hovered) hovered.userData.hover = false;
-    hovered = hit.object;
-    hovered.userData.hover = true;
-    canvas.style.cursor = 'pointer';
-  } else if (!hit && hovered) {
-    hovered.userData.hover = false; hovered = null; canvas.style.cursor = 'default';
+    hovered = obj;
+    if (hovered) hovered.userData.hover = true;
+    canvas.style.cursor = hovered ? 'pointer' : 'default';
   }
 }
 
-function onUp(e) {
-  if (!intro || selected) return;
-  if (hovered) select(hovered.userData.id);
-}
+function onUp() { if (intro && !selected && hovered) select(hovered.userData.id); }
 
 export function select(id) {
   const m = plaques.find(p => p.userData.id === id);
   if (!m || selected) return;
   selected = m;
   plaques.forEach(p => { if (p !== m) p.userData.recede = true; });
-  const to = new THREE.Vector3(m.position.x * 0.55 - 1.05, m.position.y + 0.12, 6.2);
-  camTween = { from: camera.position.clone(), to, lookFrom: new THREE.Vector3(0, 1.6, 0), lookTo: m.position.clone(), t: 0 };
-  setTimeout(() => window.Warsha && window.Warsha.onSection(id), 950);
+  const dir = new THREE.Vector3().subVectors(camera.position, m.position).normalize();
+  const to = m.position.clone().add(dir.multiplyScalar(4.6)).add(new THREE.Vector3(-0.9, 0.05, 0));
+  camTween = { from: camera.position.clone(), to, lookFrom: new THREE.Vector3(0, 1.6, camera.position.z - 10), lookTo: m.position.clone(), t: 0 };
+  setTimeout(() => window.Warsha && window.Warsha.onSection(id), 1050);
 }
 
 export function reset() {
   if (!selected) return;
   selected = null;
   plaques.forEach(p => { p.userData.recede = false; });
-  camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, 1.8, 8.7), lookFrom: camera.position.clone().setZ(0), lookTo: new THREE.Vector3(0, 1.6, 0), t: 0 };
+  camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, 2.4, 15), lookFrom: camera.position.clone(), lookTo: new THREE.Vector3(0, 1.6, 0), t: 0 };
   setTimeout(() => window.Warsha && window.Warsha.onBack(), 60);
 }
 
 export function enter() {
   intro = true;
-  camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, 1.8, 8.7), lookFrom: new THREE.Vector3(0, 1.6, 0), lookTo: new THREE.Vector3(0, 1.6, 0), t: 0 };
+  camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, 2.0, 11.5), lookFrom: new THREE.Vector3(0, 2.6, 0), lookTo: new THREE.Vector3(0, 1.5, -6), t: 0 };
 }
 
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
 
-  // light follows pointer on the wall plane
-  if (intro) {
-    tmpV.set(pointer.x * 4.2, 1.6 + pointer.y * 2.2, 0);
-    target.position.lerp(tmpV, 1 - Math.pow(0.001, dt));
-    light.intensity += (78 - light.intensity) * (1 - Math.pow(0.02, dt));
-    light.position.x += (target.position.x * 0.55 - light.position.x) * (1 - Math.pow(0.05, dt));
+  // جزيئات
+  if (dustPos) {
+    for (let i = 0; i < dustPos.length; i += 3) {
+      dustPos[i + 1] += dt * 0.14;
+      dustPos[i] += Math.sin(t * 0.3 + i) * dt * 0.05;
+      if (dustPos[i + 1] > 10.5) dustPos[i + 1] = -1.4;
+    }
+    dust.geometry.attributes.position.needsUpdate = true;
   }
+  neon.forEach((b, i) => { b.material.opacity = 0.6 + 0.35 * Math.sin(t * 1.6 + i); });
 
-  // camera tween
   if (camTween) {
-    camTween.t = Math.min(1, camTween.t + dt * 1.35);
+    camTween.t = Math.min(1, camTween.t + dt * 1.1);
     const e = camTween.t < 0.5 ? 2 * camTween.t * camTween.t : 1 - Math.pow(-2 * camTween.t + 2, 2) / 2;
     camera.position.lerpVectors(camTween.from, camTween.to, e);
-    const look = new THREE.Vector3().lerpVectors(camTween.lookFrom, camTween.lookTo, e);
-    camera.lookAt(look);
+    camera.lookAt(new THREE.Vector3().lerpVectors(camTween.lookFrom, camTween.lookTo, e));
     if (camTween.t >= 1) camTween = null;
+  } else if (intro && !selected) {
+    // نظرة تتبع الماوس
+    const lx = camera.position.x * 0.2 + pointer.x * 1.6;
+    const ly = 1.5 + pointer.y * 1.1;
+    camera.lookAt(lx, ly, camera.position.z - 8);
   }
 
-  // plaques: hover glow, proximity glow, recede
   plaques.forEach(p => {
-    const d = p.position.distanceTo(target.position);
-    const near = Math.max(0, 1 - d / 3.4);
-    let want = 0.16 + near * 0.26;
-    if (p.userData.hover) want = 0.6;
-    if (p === selected) want = 0.40;
-    p.material.emissiveIntensity += (want - p.material.emissiveIntensity) * (1 - Math.pow(0.02, dt));
-    const s = p.userData.hover || p === selected ? 1.02 : 1;
-    p.scale.lerp(new THREE.Vector3(s, s, 1), 1 - Math.pow(0.01, dt));
-    const zWant = p === selected ? 0.42 : (p.userData.recede ? -0.75 : 0);
-    p.position.z += (zWant - p.position.z) * (1 - Math.pow(0.02, dt));
-    const yWant = p === selected ? p.userData.base.y : p.userData.base.y + (p.userData.recede ? -0.05 : 0);
-    p.position.y += (yWant - p.position.y) * (1 - Math.pow(0.05, dt));
+    const u = p.userData;
+    const bob = Math.sin(t * 0.8 + u.ph) * 0.09;
+    const d = p.position.distanceTo(camera.position);
+    const near = Math.max(0, 1 - d / 9);
+    let op = 0.55 + near * 0.45;
+    let sc = 1 + near * 0.14;
+    if (u.hover) { op = 1; sc = 1.2; }
+    if (p === selected) { op = 1; sc = 1.1; }
+    p.material.opacity += (op - p.material.opacity) * (1 - Math.pow(0.02, dt));
+    p.scale.lerp(new THREE.Vector3(sc, sc, 1), 1 - Math.pow(0.02, dt));
+    const zOff = p === selected ? 0 : (u.recede ? -1.6 : 0);
+    p.position.z += ((u.base.z + zOff) - p.position.z) * (1 - Math.pow(0.03, dt));
+    p.position.y += ((u.base.y + bob + (u.recede ? -0.25 : 0)) - p.position.y) * (1 - Math.pow(0.03, dt));
+    if (p !== selected) p.lookAt(camera.position.x, p.position.y, camera.position.z);
+    if (u.halo) {
+      u.halo.position.copy(p.position);
+      u.halo.position.z -= 0.06;
+      u.halo.lookAt(camera.position);
+      u.halo.scale.copy(p.scale);
+      u.halo.material.opacity = 0.05 + (u.hover ? 0.22 : 0) + near * 0.1;
+    }
   });
 
   renderer.render(scene, camera);
 }
 
-build();
-if (document.fonts && document.fonts.ready) {
-  document.fonts.ready.then(() => {
-    plaques.forEach(p => { p.material.map.dispose(); p.material.map = labelTexture(p.userData.s); p.material.needsUpdate = true; });
-  });
-}
-window.WarshaRoom = { select, reset, enter };
+window.WarshaRoom = { select, reset, enter, build };
+if (document.readyState !== 'loading') build(); else window.addEventListener('DOMContentLoaded', build);
