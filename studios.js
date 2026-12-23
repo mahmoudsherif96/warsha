@@ -322,7 +322,7 @@
       const wav = toWav(buf);
       const url = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
       $('#sfxDl').href = url; $('#sfxDl').setAttribute('download', 'warsha-' + b.dataset.kind + '.wav'); $('#sfxDl').hidden = false;
-      const a = new Audio(url); a.play();
+      const a = new Audio(url); a.play().catch(()=>{});
       $('#sfxStatus').textContent = 'جاهز — نزّله واستخدمه في المونتاج.';
     });
   }
