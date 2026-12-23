@@ -114,11 +114,12 @@ document.addEventListener('mousemove', e => {
 /* ---------- load ---------- */
 async function loadData() {
   try {
-    CAT = await (await fetch('catalog.json?v=17')).json();
+    /* no-store: من غير كاش المتصفح، عشان الكتالوج الجديد يوصل فورًا */
+    CAT = await (await fetch('catalog.json?v=18', { cache: 'no-store' })).json();
   } catch (e) { CAT = []; }
   pushCounts();
   try {
-    const r = await fetch('features.json?v=17');
+    const r = await fetch('features.json?v=18', { cache: 'no-store' });
     FEATS = r.ok ? await r.json() : [];
   } catch (e) { FEATS = []; }
   CAT = CAT.filter(t => t && t.name && t.url && !/[|\u201c\u201d"]/.test(t.name));
