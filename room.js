@@ -50,9 +50,11 @@ function build() {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.22;
 
   scene = new THREE.Scene();
+  scene.add(new THREE.AmbientLight('#8ea0c4', 0.55));
+  scene.add(new THREE.HemisphereLight('#a8bde0', '#241a10', 0.75));
   scene.background = new THREE.Color('#05060a');
   scene.fog = new THREE.Fog('#05060a', 8, 22);
 
@@ -154,7 +156,7 @@ export function select(id) {
   if (!m || selected) return;
   selected = m;
   plaques.forEach(p => { if (p !== m) p.userData.recede = true; });
-  const to = new THREE.Vector3(m.position.x * 0.5, m.position.y + 0.05, 3.6);
+  const to = new THREE.Vector3(m.position.x * 0.55 - 1.05, m.position.y + 0.12, 6.2);
   camTween = { from: camera.position.clone(), to, lookFrom: new THREE.Vector3(0, 1.6, 0), lookTo: m.position.clone(), t: 0 };
   setTimeout(() => window.Warsha && window.Warsha.onSection(id), 950);
 }
@@ -180,7 +182,7 @@ function animate() {
   if (intro) {
     tmpV.set(pointer.x * 4.2, 1.6 + pointer.y * 2.2, 0);
     target.position.lerp(tmpV, 1 - Math.pow(0.001, dt));
-    light.intensity += (46 - light.intensity) * (1 - Math.pow(0.02, dt));
+    light.intensity += (78 - light.intensity) * (1 - Math.pow(0.02, dt));
     light.position.x += (target.position.x * 0.55 - light.position.x) * (1 - Math.pow(0.05, dt));
   }
 
@@ -198,13 +200,13 @@ function animate() {
   plaques.forEach(p => {
     const d = p.position.distanceTo(target.position);
     const near = Math.max(0, 1 - d / 3.4);
-    let want = near * 0.26;
+    let want = 0.16 + near * 0.26;
     if (p.userData.hover) want = 0.6;
-    if (p === selected) want = 0.42;
+    if (p === selected) want = 0.40;
     p.material.emissiveIntensity += (want - p.material.emissiveIntensity) * (1 - Math.pow(0.02, dt));
-    const s = p.userData.hover || p === selected ? 1.06 : 1;
+    const s = p.userData.hover || p === selected ? 1.02 : 1;
     p.scale.lerp(new THREE.Vector3(s, s, 1), 1 - Math.pow(0.01, dt));
-    const zWant = p === selected ? 0.55 : (p.userData.recede ? -0.75 : 0);
+    const zWant = p === selected ? 0.42 : (p.userData.recede ? -0.75 : 0);
     p.position.z += (zWant - p.position.z) * (1 - Math.pow(0.02, dt));
     const yWant = p === selected ? p.userData.base.y : p.userData.base.y + (p.userData.recede ? -0.05 : 0);
     p.position.y += (yWant - p.position.y) * (1 - Math.pow(0.05, dt));
