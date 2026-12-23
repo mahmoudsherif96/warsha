@@ -91,6 +91,8 @@ a{color:inherit;text-decoration:none}
 
 /* ---------------- STAGE ---------------- */
 .stage{position:relative;z-index:4;flex:1;display:flex;gap:22px;padding:6px 26px 0;min-height:0}
+.stage::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(201,162,92,.28),transparent)}
 .rail{width:190px;display:flex;flex-direction:column;gap:6px;padding-top:14px;overflow:auto;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
 .rail button{position:relative;text-align:right;padding:13px 16px;border-radius:12px;border:1px solid transparent;
@@ -105,11 +107,13 @@ a{color:inherit;text-decoration:none}
 
 .wall-wrap{flex:1;min-width:0;perspective:1500px;perspective-origin:50% 40%;overflow:auto;padding:14px 6px 30px;
   scrollbar-width:thin;scrollbar-color:rgba(201,162,92,.35) transparent}
-.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;
-  transform-style:preserve-3d;transform:rotateX(4deg)}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;align-content:start;
+  transform-style:preserve-3d;transform:rotateX(5deg) scale(.985);transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.app.on .wall{transform:rotateX(3deg) scale(1)}
 
 /* section plaques (home) */
-.plaque{position:relative;border-radius:var(--r);padding:22px 20px 18px;cursor:pointer;overflow:hidden;
+.plaque{position:relative;border-radius:var(--r);padding:26px 22px 22px;min-height:158px;display:flex;
+  flex-direction:column;justify-content:flex-end;cursor:pointer;overflow:hidden;
   background:linear-gradient(165deg,rgba(38,42,52,.95),rgba(14,16,22,.98));
   border:1px solid rgba(255,255,255,.07);
   box-shadow:0 22px 44px -26px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.10),
@@ -167,9 +171,8 @@ a{color:inherit;text-decoration:none}
 .drawer-bg{position:absolute;inset:0;background:rgba(3,4,8,.66);backdrop-filter:blur(6px);opacity:0;transition:.4s}
 .drawer-card{position:absolute;top:0;bottom:0;inset-inline-start:0;width:min(460px,92vw);padding:34px 30px;
   background:linear-gradient(160deg,#12151c,#080a0f 70%);border-inline-end:1px solid rgba(201,162,92,.28);
-  transform:translateX(-102%);transition:transform .55s cubic-bezier(.2,.8,.2,1);overflow:auto;
-  box-shadow:40px 0 80px -40px #000}
-[dir="rtl"] .drawer-card{transform:translateX(-102%)}
+  transform:translateX(102%);transition:transform .6s cubic-bezier(.2,.8,.2,1);overflow:auto;
+  box-shadow:-40px 0 80px -40px #000}
 .drawer.on{pointer-events:auto}
 .drawer.on .drawer-bg{opacity:1}
 .drawer.on .drawer-card{transform:none}
