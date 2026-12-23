@@ -304,8 +304,9 @@ input[type=color]{width:38px;height:30px;border:1px solid var(--line);border-rad
 @media (max-width:900px){ #room3d{min-height:52vh} .sec-panel .wall{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))} }
 
 /* ---------- هولوجرامات DOM فوق الكانفس ---------- */
+#flash{position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;transition:opacity .7s ease;background:radial-gradient(circle at 50% 50%,#ffffff,#cfe8ff 35%,rgba(120,180,255,0) 72%)}
 #holoLayer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2;transition:opacity .45s ease}
-.holo{position:absolute;left:0;top:0;width:216px;height:130px;pointer-events:auto;cursor:pointer;
+.holo{position:absolute;left:0;top:0;width:248px;height:150px;pointer-events:auto;cursor:pointer;
   transform-origin:50% 50%;border-radius:12px;
   background:linear-gradient(135deg,rgba(24,62,102,.62),rgba(8,20,38,.42) 55%,rgba(30,78,116,.55));
   border:1px solid rgba(120,225,255,.55);
@@ -316,9 +317,9 @@ input[type=color]{width:38px;height:30px;border:1px solid var(--line);border-rad
   background:repeating-linear-gradient(0deg,rgba(170,240,255,.16) 0 1px,transparent 1px 4px);
   animation:scanmove 6s linear infinite}
 @keyframes scanmove{from{background-position-y:0}to{background-position-y:64px}}
-.holo .ico{font-size:20px;color:#bfeeff;text-shadow:0 0 12px rgba(120,225,255,.9)}
-.holo .ttl{font-size:17px;font-weight:800;color:#fff;text-shadow:0 0 14px rgba(120,225,255,.75);direction:rtl}
-.holo .cnt{font-size:11px;color:#f0d9a8;letter-spacing:.3px}
+.holo .ico{font-size:24px;color:#bfeeff;text-shadow:0 0 12px rgba(120,225,255,.9)}
+.holo .ttl{font-size:21px;font-weight:800;color:#fff;text-shadow:0 0 14px rgba(120,225,255,.75);direction:rtl}
+.holo .cnt{font-size:12.5px;color:#f0d9a8;letter-spacing:.3px}
 .holo .cnr{position:absolute;width:14px;height:14px;border:2px solid rgba(201,162,92,.9)}
 .holo .cnr.tl{top:-1px;right:-1px;border-left:0;border-bottom:0}
 .holo .cnr.br{bottom:-1px;left:-1px;border-right:0;border-top:0}
@@ -328,9 +329,9 @@ input[type=color]{width:38px;height:30px;border:1px solid var(--line);border-rad
 /* ---------- مجرة ---------- */
 .galaxy-title{position:absolute;left:0;top:0;pointer-events:none;text-align:center;transition:opacity .6s ease;
   filter:drop-shadow(0 0 26px rgba(255,210,140,.75))}
-.galaxy-title b{display:block;font-size:44px;font-weight:900;letter-spacing:.02em;color:#fff8e6;
+.galaxy-title b{display:block;font-size:56px;font-weight:900;letter-spacing:.02em;color:#fff8e6;
   text-shadow:0 0 18px rgba(255,200,120,.9),0 0 46px rgba(255,150,60,.55)}
-.galaxy-title span{display:block;margin-top:2px;font-size:10px;letter-spacing:.42em;color:rgba(255,225,175,.8)}
+.galaxy-title span{display:block;margin-top:2px;font-size:11px;letter-spacing:.42em;color:rgba(255,225,175,.8)}
 .holo.near{border-color:rgba(180,245,255,1);
   box-shadow:0 0 46px rgba(130,225,255,.75), inset 0 0 36px rgba(110,210,255,.35);transform-origin:50% 50%}
 .holo.near .ttl{color:#fff;text-shadow:0 0 18px rgba(150,235,255,1)}
