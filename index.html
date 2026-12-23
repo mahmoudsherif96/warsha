@@ -83,14 +83,12 @@
     </section>
   </main>
 
-  <div class="bench" id="bench">
-    <div class="bench-title"><span>المِشغل</span><i>أدوات شغّالة جوه التطبيق</i></div>
-    <div class="bench-tools">
-      <button class="bench-tool" data-tool="image"><b>مولّد الصور</b><span>من وصف نصي — مجاني</span></button>
-      <button class="bench-tool" data-tool="video"><b>مولّد الفيديو</b><span>من صورة أو وصف — مجاني</span></button>
-      <button class="bench-tool" data-tool="edit"><b>المونتاج</b><span>قص · دمج · كروما · سرعة</span></button>
-    </div>
-  </div>
+  <nav class="studios" id="studios">
+    <button class="st-btn" data-studio="image"><i>✦</i><b>الصور</b><span>توليد · تفريغ · رفع جودة</span></button>
+    <button class="st-btn" data-studio="video"><i>▶</i><b>الفيديو</b><span>نص · صورة · سوشيال</span></button>
+    <button class="st-btn" data-studio="edit"><i>✂</i><b>المونتاج</b><span>قص · ترجمة · LUT</span></button>
+    <button class="st-btn" data-studio="audio"><i>♪</i><b>الصوت</b><span>نطق · تنقية · مؤثرات</span></button>
+  </nav>
 </div>
 
 <!-- ================= TOOL DRAWER ================= -->
@@ -111,11 +109,8 @@
 <div id="panel" class="panel" aria-hidden="true">
   <div class="panel-head">
     <button class="panel-x" id="panelX">✕</button>
-    <div class="panel-tabs">
-      <button class="pt active" data-panel="image">مولّد الصور</button>
-      <button class="pt" data-panel="video">مولّد الفيديو</button>
-      <button class="pt" data-panel="edit">المونتاج</button>
-    </div>
+    <div class="studio-head"><span id="studioIco">✦</span><h3 id="studioName">استوديو الصور</h3></div>
+    <div class="st-chips" id="studioTools"></div>
   </div>
 
   <div class="panel-body">
@@ -185,6 +180,159 @@
       </div>
     </section>
 
+
+    <!-- BG REMOVAL -->
+    <section class="pane" id="pane-bg">
+      <div class="pane-grid">
+        <div class="pane-form">
+          <label>الصورة</label>
+          <label class="drop sm"><input type="file" id="bgFile" accept="image/*" hidden><b>ارفع صورة</b><span>أفضل نتيجة مع خلفية سادة</span></label>
+          <label>الحساسية: <b id="bgTolLbl">60</b></label>
+          <input type="range" id="bgTol" min="20" max="160" value="60" oninput="document.getElementById('bgTolLbl').textContent=this.value">
+          <button class="cta wide" id="bgGo">شيل الخلفية</button>
+          <div class="hint" id="bgStatus">بيشتغل محلي في المتصفح — مجاني وبلا حدود. الخلفيات المعقدة (شعر، حواف) محتاجة خدمة زي remove.bg (٥ صور مجانية شهريًا) أو rembg مفتوح المصدر.</div>
+        </div>
+        <div class="pane-out">
+          <div class="frame" id="bgFrame"><canvas id="bgOut"></canvas></div>
+          <div class="row"><a id="bgDl" class="ghost" hidden download="warsha-cutout.png">تنزيل PNG</a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- UPSCALE -->
+    <section class="pane" id="pane-upscale">
+      <div class="pane-grid">
+        <div class="pane-form">
+          <label>الصورة</label>
+          <label class="drop sm"><input type="file" id="upFile" accept="image/*" hidden><b>ارفع صورة</b><span>PNG أو JPG</span></label>
+          <label>التكبير</label>
+          <div class="chips" id="upFactorBox">
+            <select id="upFactor"><option value="2">×2</option><option value="3">×3</option><option value="4">×4</option></select>
+          </div>
+          <label>الحِدّة: <b id="upSharpLbl">45</b>%</label>
+          <input type="range" id="upSharp" min="0" max="100" value="45" oninput="document.getElementById('upSharpLbl').textContent=this.value">
+          <button class="cta wide" id="upGo">كبّر</button>
+          <div class="hint" id="upStatus">تكبير حقيقي + unsharp mask في المتصفح — مجاني بلا حدود. مش ذكاء اصطناعي؛ لو عايز تفاصيل مستعادة بالـAI: Upscayl (مفتوح ومجاني) أو SuperImage.</div>
+        </div>
+        <div class="pane-out">
+          <div class="frame"><canvas id="upOut"></canvas></div>
+          <div class="row"><a id="upDl" class="ghost" hidden download="warsha-upscaled.png">تنزيل</a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INPAINT (honest) -->
+    <section class="pane" id="pane-inpaint">
+      <div class="pane-grid">
+        <div class="pane-form">
+          <label>تعديل عنصر جوه الصورة</label>
+          <p class="hint">تعديل عنصر (inpainting) محتاج موديل ذكاء اصطناعي — مش ممكن يشتغل جوّه المتصفح مجانًا من غير تحميل موديل ضخم. دي أحسن الطرق المجانية الحقيقية:</p>
+          <div class="free-list">
+            <a href="https://www.krea.ai" target="_blank" rel="noopener"><b>Krea</b><span>تعديل بالفرشاة مجانًا يوميًا</span></a>
+            <a href="https://leonardo.ai" target="_blank" rel="noopener"><b>Leonardo AI</b><span>رصيد يومي مجاني + Canvas</span></a>
+            <a href="https://www.fotor.com/features/ai-eraser/" target="_blank" rel="noopener"><b>Fotor</b><span>ممحاة AI مجانية بحد يومي</span></a>
+            <a href="https://cleanup.pictures" target="_blank" rel="noopener"><b>Cleanup.pictures</b><span>شيل عنصر من الصورة — مجاني</span></a>
+          </div>
+          <div class="hint">البديل المفتوح: ComfyUI أو Automatic1111 على جهازك مع موديل inpainting — مجاني تمامًا بلا حدود، بس محتاج كارت شاشة.</div>
+        </div>
+        <div class="pane-out"><div class="frame"><div class="frame-empty">الأدوات دي بتفتح في تاب جديد — مفيش رفع لصورك عندنا</div></div></div>
+      </div>
+    </section>
+
+    <!-- TEXT TO VIDEO -->
+    <section class="pane" id="pane-t2v">
+      <div class="pane-grid">
+        <div class="pane-form">
+          <label>الوصف</label>
+          <textarea id="t2vPrompt" rows="3" placeholder="مثال: pyramid at sunrise, cinematic drone shot"></textarea>
+          <label>المدة: <b id="t2vDurLbl">5</b> ثانية</label>
+          <input type="range" id="t2vDur" min="2" max="10" value="5" oninput="document.getElementById('t2vDurLbl').textContent=this.value">
+          <button class="cta wide" id="t2vGo">ولّد الفيديو</button>
+          <div class="hint" id="t2vStatus">بيولّد صورة من وصفك بموديل مجاني، وبعدين يعمل منها فيديو بحركة كاميرا — كله مجاني وبلا حدود. الفيديو الحقيقي بالـAI (Kling/PixVerse/Runway) محتاج رصيد يومي وموجود في الكتالوج.</div>
+        </div>
+        <div class="pane-out">
+          <div class="frame" id="t2vFrame"><div class="frame-empty">الفيديو هيظهر هنا</div><video id="t2vOut" controls playsinline hidden></video></div>
+          <div class="row"><a id="t2vDl" class="ghost" hidden download="warsha-t2v.webm">تنزيل</a><span class="hint" id="t2vProg"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAPTIONS -->
+    <section class="pane" id="pane-caption">
+      <div class="pane-grid">
+        <div class="pane-form">
+          <label>الترجمة / الكابشن</label>
+          <textarea id="capText" rows="8" placeholder="00:00:01,000 --> 00:00:03,500&#10;أول سطر كلام&#10;&#10;00:00:04,000 --> 00:00:06,000&#10;تاني سطر"></textarea>
+          <div class="row">
+            <button class="cta" id="capSrt">نزّل SRT</button>
+            <button class="ghost" id="capMic">اسمع من المايك</button>
+          </div>
+          <div class="hint" id="capStatus">SRT بصيغة قياسية تفتح في أي برنامج مونتاج. «اسمع من المايك» بيستخدم تعرّف الكلام العربي في كروم — من المايك بس، مش من صوت فيديو مرفوع.</div>
+        </div>
+        <div class="pane-out">
+          <div class="frame"><div class="frame-empty">اكتب أو اسمع — والناتج SRT جاهز للتنزيل</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TTS -->
+    <section class="pane" id="pane-tts">
+      <div class="pane-grid">
+        <div class="pane-form">
+          <label>النص</label>
+          <textarea id="ttsText" rows="4" placeholder="اكتب اللي عايز تسمعه… بلهجتك"></textarea>
+          <label>الصوت</label>
+          <select id="ttsVoice"></select>
+          <label>السرعة: <b id="ttsRateLbl">1</b>× · النبرة: <b id="ttsPitchLbl">1</b></label>
+          <input type="range" id="ttsRate" min="0.6" max="1.6" step="0.05" value="1" oninput="document.getElementById('ttsRateLbl').textContent=this.value">
+          <input type="range" id="ttsPitch" min="0.6" max="1.6" step="0.05" value="1" oninput="document.getElementById('ttsPitchLbl').textContent=this.value">
+          <div class="row"><button class="cta" id="ttsGo">اتكلم</button><button class="ghost" id="ttsStop">وقف</button></div>
+          <div class="hint" id="ttsStatus">أصوات الجهاز العربية — مجانية بلا حدود وبلا نت. لو جهازك مفيهوش صوت عربي، نزّل حزمة الصوت العربي من إعدادات النظام.</div>
+        </div>
+        <div class="pane-out"><div class="frame"><div class="frame-empty">الصوت بيطلع من سماعاتك مباشرة</div></div></div>
+      </div>
+    </section>
+
+    <!-- DENOISE -->
+    <section class="pane" id="pane-denoise">
+      <div class="pane-grid">
+        <div class="pane-form">
+          <label>ملف صوت أو فيديو</label>
+          <label class="drop sm"><input type="file" id="dnFile" accept="audio/*,video/*" hidden><b>ارفع ملف</b><span>MP3 · WAV · MP4</span></label>
+          <label>قص الترددات الواطية: <b id="dnHighLbl">90</b>Hz</label>
+          <input type="range" id="dnHigh" min="40" max="300" value="90" oninput="document.getElementById('dnHighLbl').textContent=this.value">
+          <label>قوة البوابة: <b id="dnGateLbl">50</b>%</label>
+          <input type="range" id="dnGate" min="0" max="100" value="50" oninput="document.getElementById('dnGateLbl').textContent=this.value">
+          <button class="cta wide" id="dnGo">نضّف الصوت</button>
+          <div class="hint" id="dnStatus">فلتر + كومبريسور في المتصفح — مجاني بلا حدود. عزل الكلام من ضوضاء شديدة محتاج موديل: Adobe Podcast (مجاني) أو Demucs مفتوح المصدر.</div>
+        </div>
+        <div class="pane-out">
+          <div class="frame"><div class="frame-empty">الناتج WAV جاهز للتنزيل</div></div>
+          <div class="row"><a id="dnDl" class="ghost" hidden download="warsha-clean.wav">تنزيل WAV</a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SFX -->
+    <section class="pane" id="pane-sfx">
+      <div class="pane-grid">
+        <div class="pane-form">
+          <label>مؤثرات مولّدة</label>
+          <div class="chips" id="sfxList">
+            <button class="chip sfx-btn" data-kind="whoosh">هبّة هواء</button>
+            <button class="chip sfx-btn" data-kind="impact">ضربة/إمباكت</button>
+          </div>
+          <div class="hint" id="sfxStatus">مولّدة بالكود جوّه المتصفح — مجانية وبلا حقوق. مكتبات أكبر مجانية: Freesound و Pixabay Audio و Mixkit.</div>
+          <div class="free-list">
+            <a href="https://freesound.org" target="_blank" rel="noopener"><b>Freesound</b><span>مؤثرات بترخيص CC</span></a>
+            <a href="https://pixabay.com/sound-effects/" target="_blank" rel="noopener"><b>Pixabay Audio</b><span>مؤثرات وموسيقى مجانية</span></a>
+            <a href="https://mixkit.co/free-sound-effects/" target="_blank" rel="noopener"><b>Mixkit</b><span>مؤثرات مجانية للفيديو</span></a>
+          </div>
+        </div>
+        <div class="pane-out"><div class="row"><a id="sfxDl" class="ghost" hidden download="warsha-sfx.wav">تنزيل WAV</a></div></div>
+      </div>
+    </section>
+
     <!-- EDITOR -->
     <section class="pane" id="pane-edit">
       <div class="edit-grid">
@@ -246,7 +394,8 @@
 <script type="importmap">
 {"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}
 </script>
-<script src="app.js?v=11"></script>
+<script src="app.js?v=10"></script>
+<script src="studios.js?v=1"></script>
 <script type="module" src="room.js?v=35"></script>
 <div id="iosHint" class="ios-hint" hidden>
   <b>ثبّت ورشة على الآيفون</b>
