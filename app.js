@@ -224,7 +224,7 @@ function hideFallback() {
   const box = $('#fallbackWall');
   if (box) { box.hidden = true; box.innerHTML = ''; }
 }
-window.addEventListener('warsha:ready', () => { hideFallback(); pushCounts(); });
+window.addEventListener('warsha:ready', () => { hideFallback(); if (CAT.length) pushCounts(); });
 
 function renderHome() {
   closeSection();
