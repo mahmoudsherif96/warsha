@@ -30,7 +30,7 @@ const GPU_NAME = (() => {
 const LITE = /swiftshader|software|basic render|llvmpipe/i.test(GPU_NAME) || (navigator.hardwareConcurrency || 4) < 4;
 const USE_BLOOM = !LITE;
 let stars, starGeo, starPos, starN = 1600;
-if (LITE) starN = 520;
+if (LITE) starN = 300;
 let sun, sunGlow, worlds = [], holos = [], dust, dustPos, nebulas = [], shooters = [], belt;
 let intro = false, warp = 0, camTween = null, hovered = null, selected = null, titleEl;
 const pointer = new THREE.Vector2(0, 0);
@@ -47,14 +47,14 @@ function radialTex(inner, outer, size = 256) {
 
 function build() {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(LITE ? 1 : Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(LITE ? 0.5 : Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.5;
   flashEl = document.createElement('div'); flashEl.id = 'flash'; document.body.appendChild(flashEl);
 
   scene = new THREE.Scene();
   scene.background = new THREE.Color('#02030a');
-  scene.fog = new THREE.FogExp2('#0a0a24', 0.0035);
+  if (!LITE) scene.fog = new THREE.FogExp2('#0a0a24', 0.0035);
 
   camera = new THREE.PerspectiveCamera(58, 1, 0.1, 600);
   camera.position.set(0, 3, 58);
@@ -87,7 +87,7 @@ function build() {
     ['rgba(120,140,255,.55)', 'rgba(50,50,170,.18)', 150, 10, -240],
     ['rgba(255,240,200,.45)', 'rgba(200,150,60,.16)', 120, -120, -40],
   ];
-  (LITE ? nebs.slice(0, 3) : nebs).forEach(([a, b, s, x, z]) => {
+  (LITE ? nebs.slice(0, 2) : nebs).forEach(([a, b, s, x, z]) => {
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex(a, b), transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
     sp.scale.set(s, s, 1); sp.position.set(x, (Math.random() - 0.5) * 40, z);
     scene.add(sp); nebulas.push(sp);
@@ -135,7 +135,7 @@ function build() {
   /* ---------- حزام كويكبات ---------- */
   const rockGeo = new THREE.IcosahedronGeometry(1, 0);
   const rockMat = new THREE.MeshStandardMaterial({ color: '#b9a98c', emissive: '#3a2f1e', roughness: 0.85 });
-  const ROCKN = LITE ? 90 : 320;
+  const ROCKN = LITE ? 40 : 320;
   belt = new THREE.InstancedMesh(rockGeo, rockMat, ROCKN);
   const mtx = new THREE.Matrix4(), qq = new THREE.Quaternion(), sv = new THREE.Vector3(), pv = new THREE.Vector3();
   for (let i = 0; i < ROCKN; i++) {
@@ -151,7 +151,7 @@ function build() {
   scene.add(belt);
 
   /* ---------- غبار ---------- */
-  const N = LITE ? 320 : 1200;
+  const N = LITE ? 120 : 1200;
   dustPos = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) {
     const a = Math.random() * Math.PI * 2, r = 4 + Math.random() * 30;
@@ -236,8 +236,13 @@ export function enter() {
 }
 
 const tmp = new THREE.Vector3();
+let lastFrameAt = 0;
+const FRAME_MS = LITE ? 1000 / 20 : 0;
 function animate() {
   requestAnimationFrame(animate);
+  const nowMs = performance.now();
+  if (FRAME_MS && nowMs - lastFrameAt < FRAME_MS) return;
+  lastFrameAt = nowMs;
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.elapsedTime;
 
