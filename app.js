@@ -65,12 +65,13 @@ document.addEventListener('mousemove', e => {
 /* ---------- load ---------- */
 async function loadData() {
   try {
-    CAT = await (await fetch('catalog.json')).json();
+    CAT = await (await fetch('catalog.json?v=5')).json();
   } catch (e) { CAT = []; }
   try {
-    const r = await fetch('features.json');
+    const r = await fetch('features.json?v=5');
     FEATS = r.ok ? await r.json() : [];
   } catch (e) { FEATS = []; }
+  CAT = CAT.filter(t => t && t.name && t.url && !/[|\u201c\u201d"]/.test(t.name));
   $('#bootCount').textContent = CAT.length.toLocaleString('ar-EG');
   if (!FEATS.length) $('#featBtn').style.display = 'none';
   renderRail();
