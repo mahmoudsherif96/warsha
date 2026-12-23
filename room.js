@@ -66,7 +66,7 @@ function build() {
   scene.add(new THREE.HemisphereLight('#9ec8ff', '#0a0f1c', 0.9));
 
   camera = new THREE.PerspectiveCamera(52, 1, 0.1, 120);
-  camera.position.set(0, 2.6, 17);
+  camera.position.set(0, 2.4, 19);
 
   // أرضية عاكسة
   const floor = new THREE.Mesh(
@@ -106,8 +106,8 @@ function build() {
 
   // الهولوجرامات في ممر
   const spots = [
-    [-3.1, 1.9, 9], [3.1, 1.4, 7], [-3.3, 0.3, 3.6], [3.2, 2.2, 1.2],
-    [-3.0, 1.0, -2.6], [3.1, 0.2, -5], [-3.2, 2.0, -8.4], [3.0, 1.2, -11.6], [0, 1.7, -15.4],
+    [-4.2, 2.2, 11], [4.2, 1.6, 8.5], [-4.4, 0.6, 5.5], [4.3, 2.3, 2.5],
+    [-4.2, 1.2, -0.8], [4.4, 0.5, -4.2], [-4.3, 2.1, -7.8], [4.2, 1.3, -11.4], [0, 1.8, -15.6],
   ];
   SECTIONS.forEach((s, i) => {
     const [px, py, pz] = spots[i];
@@ -115,7 +115,7 @@ function build() {
       map: holoTexture(s), transparent: true, opacity: 0.96,
       blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
     });
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 1.72), mat);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.55, 1.52), mat);
     m.position.set(px, py, pz);
     m.userData = { id: s.id, base: new THREE.Vector3(px, py, pz), s, ph: i * 1.7 };
     scene.add(m); plaques.push(m);
@@ -178,13 +178,13 @@ export function reset() {
   if (!selected) return;
   selected = null;
   plaques.forEach(p => { p.userData.recede = false; });
-  camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, 2.4, 15), lookFrom: camera.position.clone(), lookTo: new THREE.Vector3(0, 1.6, 0), t: 0 };
+  camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, 2.2, 15.5), lookFrom: camera.position.clone(), lookTo: new THREE.Vector3(0, 1.6, 0), t: 0 };
   setTimeout(() => window.Warsha && window.Warsha.onBack(), 60);
 }
 
 export function enter() {
   intro = true;
-  camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, 2.0, 11.5), lookFrom: new THREE.Vector3(0, 2.6, 0), lookTo: new THREE.Vector3(0, 1.5, -6), t: 0 };
+  camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, 1.9, 13.2), lookFrom: new THREE.Vector3(0, 2.6, 0), lookTo: new THREE.Vector3(0, 1.5, -6), t: 0 };
 }
 
 function animate() {
@@ -221,7 +221,7 @@ function animate() {
     const bob = Math.sin(t * 0.8 + u.ph) * 0.09;
     const d = p.position.distanceTo(camera.position);
     const near = Math.max(0, 1 - d / 9);
-    let op = 0.55 + near * 0.45;
+    let op = 0.72 + near * 0.28;
     let sc = 1 + near * 0.14;
     if (u.hover) { op = 1; sc = 1.2; }
     if (p === selected) { op = 1; sc = 1.1; }
