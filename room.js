@@ -38,7 +38,8 @@ const USE_BLOOM = !LITE;
 /* تكوين عمودي (موبايل): نبعّد الكاميرا، نصغّر الشمس وهالتها، ونقرّب المدارات */
 const PORTRAIT = () => (window.innerWidth / Math.max(1, window.innerHeight)) < 1.05;
 const PORT0 = PORTRAIT();
-let FIT = PORT0 ? 0.62 : 1;      // مضاعف نصف قطر المدارات
+let FIT = PORT0 ? 0.62 : 1;
+let GLOW = 14, CORONA = 26;      // مضاعف نصف قطر المدارات
 const CAM_R = PORT0 ? 40 : 24;     // بعد الكاميرا في الدوران
 const CAM_Y = PORT0 ? 8.5 : 5.5;
 let stars, starGeo, starPos, starN = 1600;
@@ -109,10 +110,10 @@ function build() {
   sun = new THREE.Mesh(new THREE.SphereGeometry(PORT0 ? 2.0 : 2.8, 48, 48), new THREE.MeshBasicMaterial({ color: '#fff6d8' }));
   scene.add(sun);
   sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex('rgba(255,235,180,.95)', 'rgba(255,170,60,.35)'), transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
-  const GLOW = PORT0 ? 8.5 : 14;
+  GLOW = PORT0 ? 8.5 : 14;
 sunGlow.scale.set(GLOW, GLOW, 1); scene.add(sunGlow);
   const corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex('rgba(255,190,90,.55)', 'rgba(255,120,40,.12)'), transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
-  const CORONA = PORT0 ? 15 : 26;
+  CORONA = PORT0 ? 15 : 26;
 corona.scale.set(CORONA, CORONA, 1); scene.add(corona);
   const halo = new THREE.Mesh(new THREE.TorusGeometry(PORT0 ? 6.4 : 9.5, 0.055, 8, 128), new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending }));
   halo.rotation.x = Math.PI / 2.35; scene.add(halo);
