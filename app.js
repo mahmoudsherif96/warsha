@@ -370,6 +370,7 @@ const eVideo = document.createElement('video');
 eVideo.playsInline = true; eVideo.muted = false; eVideo.crossOrigin = 'anonymous';
 
 $('#eFiles').onchange = e => addFiles([...e.target.files]);
+try { buildLuts(); } catch (e) { console.warn('luts', e); }
 $('#drop').addEventListener('dragover', e => { e.preventDefault(); });
 $('#drop').addEventListener('drop', e => { e.preventDefault(); addFiles([...e.dataTransfer.files]); });
 
