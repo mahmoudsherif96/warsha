@@ -20,6 +20,15 @@ const canvas = document.getElementById('room3d');
 const layer = document.getElementById('holoLayer');
 const beamEl = document.getElementById('beam');
 let renderer, scene, camera, clock, raycaster, composer, flashEl, flashT = 0;
+const USE_BLOOM = (() => {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl');
+    const dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
+    const name = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+    if (/swiftshader|software|basic render/i.test(name)) return false;
+    return (navigator.hardwareConcurrency || 4) >= 4;
+  } catch (e) { return false; }
+})();
 let stars, starGeo, starPos, starN = 1600;
 let sun, sunGlow, worlds = [], holos = [], dust, dustPos, nebulas = [], shooters = [], belt;
 let intro = false, warp = 0, camTween = null, hovered = null, selected = null, titleEl;
@@ -318,13 +327,18 @@ function animate() {
 
   const dpr = Math.min(devicePixelRatio || 1, 2);
   if (Math.abs(canvas.width - Math.round(canvas.clientWidth * dpr)) > 2 || Math.abs(canvas.height - Math.round(canvas.clientHeight * dpr)) > 2) resize();
-  if (!composer) {
-    composer = new EffectComposer(renderer);
-    composer.addPass(new RenderPass(scene, camera));
-    composer.addPass(new UnrealBloomPass(new THREE.Vector2(canvas.clientWidth || 800, canvas.clientHeight || 500), 0.85, 0.75, 0.55));
-    composer.setSize(canvas.clientWidth || 800, canvas.clientHeight || 500);
+  /* البلوم بيتفعّل بس على جهاز كويس — على الريندر البطئ بيعلّق الصفحة */
+  if (USE_BLOOM) {
+    if (!composer) {
+      composer = new EffectComposer(renderer);
+      composer.addPass(new RenderPass(scene, camera));
+      composer.addPass(new UnrealBloomPass(new THREE.Vector2(canvas.clientWidth || 800, canvas.clientHeight || 500), 0.8, 0.7, 0.6));
+      composer.setSize(canvas.clientWidth || 800, canvas.clientHeight || 500);
+    }
+    composer.render();
+  } else {
+    renderer.render(scene, camera);
   }
-  composer.render();
 }
 
 window.WarshaRoom = { select, reset, enter, build };
