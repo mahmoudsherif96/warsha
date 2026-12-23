@@ -1,5 +1,5 @@
 /* ورشة — service worker */
-const V = 'warsha-v1';
+const V = 'warsha-v2';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './room.js', './catalog.json', './features.json', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
@@ -35,11 +35,15 @@ self.addEventListener('fetch', e => {
       })());
       return;
     }
+    // network-first للكود والستايل والبيانات: أي تحديث بيوصل فورًا، والكاش احتياطي وقت انقطاع النت
     e.respondWith((async () => {
-      const hit = await caches.match(req);
-      if (hit) return hit;
-      try { const r = await fetch(req); const c = await caches.open(V); c.put(req, r.clone()); return r; }
-      catch (err) { return Response.error(); }
+      try {
+        const r = await fetch(req);
+        const c = await caches.open(V); c.put(req, r.clone());
+        return r;
+      } catch (err) {
+        return (await caches.match(req)) || Response.error();
+      }
     })());
     return;
   }
