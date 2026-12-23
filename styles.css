@@ -306,10 +306,10 @@ input[type=color]{width:38px;height:30px;border:1px solid var(--line);border-rad
 /* ---------- هولوجرامات DOM فوق الكانفس ---------- */
 #flash{position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;transition:opacity .7s ease;background:radial-gradient(circle at 50% 50%,#ffffff,#cfe8ff 35%,rgba(120,180,255,0) 72%)}
 #holoLayer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2;transition:opacity .45s ease}
-.holo{position:absolute;left:0;top:0;width:212px;height:128px;pointer-events:auto;cursor:pointer;
+.holo{position:absolute;left:0;top:0;width:196px;height:120px;pointer-events:auto;cursor:pointer;
   transform-origin:50% 50%;border-radius:12px;
-  background:linear-gradient(135deg,rgba(24,62,102,.62),rgba(8,20,38,.42) 55%,rgba(30,78,116,.55));
-  border:1px solid rgba(120,225,255,.55);
+  background:linear-gradient(135deg,rgba(14,32,58,.92),rgba(6,14,28,.86) 55%,rgba(18,44,72,.92));
+  border:1px solid rgba(120,225,255,.72);
   box-shadow:0 0 22px rgba(80,200,255,.28), inset 0 0 26px rgba(60,170,230,.18);
   backdrop-filter:blur(2px);display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:4px;transition:box-shadow .25s ease,border-color .25s ease;will-change:transform,opacity}
