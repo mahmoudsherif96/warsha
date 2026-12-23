@@ -23,6 +23,7 @@ const SECTIONS = [
 ];
 
 const canvas = document.getElementById('room3d');
+const appEl = document.getElementById('app');
 const layer = document.getElementById('holoLayer');
 const beamEl = document.getElementById('beam');
 let renderer, scene, camera, clock, raycaster, composer, flashEl, flashT = 0;
@@ -306,6 +307,7 @@ export function enter(fast) {
   camera.position.set(0, 2, PORT0 ? 132 : 128);
   camera.fov = 84; camera.updateProjectionMatrix();
   if (layer) layer.style.opacity = '0';
+  if (appEl) appEl.classList.add('warping');
   camTween = { from: new THREE.Vector3(0, 2, PORT0 ? 132 : 128), to: new THREE.Vector3(0, PORT0 ? 8 : CAM_Y, CAM_R), lookFrom: new THREE.Vector3(0, 2, 0), lookTo: new THREE.Vector3(0, 0, 0), t: 0 };
 }
 
@@ -322,9 +324,9 @@ function animate() {
 
   /* انطلاق بسرعة الضوء: أول ثانية */
   const it = intro ? (performance.now() / 1000 - introT0) : 99;
-  if (!revealAll && warp > 0 && warp < 1.02) {
-    warp += dt;
-    const sp = 90 + warp * 430;
+  if (!revealAll && intro && it < 1.02) {
+    warp = it;
+    const sp = 90 + it * 430;
     const arr = starGeo.attributes.position.array;
     for (let i = 0; i < starN; i++) {
       let z = arr[i * 6 + 2] + sp * dt;
@@ -334,8 +336,8 @@ function animate() {
     }
     starGeo.attributes.position.needsUpdate = true;
     stars.material.opacity = 1;
-  } else if (warp >= 1.02) {
-    if (flashT === 0) { flashT = 1; if (flashEl) { flashEl.style.opacity = '1'; setTimeout(() => { flashEl.style.opacity = '0'; }, 90); } }
+  } else if (!revealAll && intro && it >= 1.02) {
+    if (flashT === 0) { flashT = 1; if (flashEl) { flashEl.style.opacity = '1'; setTimeout(() => { flashEl.style.opacity = '0'; }, 140); } }
     const arr = starGeo.attributes.position.array;
     for (let i = 0; i < starN; i++) arr[i * 6 + 5] = arr[i * 6 + 2] + 0.35;
     starGeo.attributes.position.needsUpdate = true;
@@ -427,6 +429,7 @@ function animate() {
       `perspective(1400px) rotateY(${ly.toFixed(2)}deg) rotateX(${lx.toFixed(2)}deg) ` +
       `translateY(${(Math.sin(t * 0.4) * 3).toFixed(1)}px) scale(${(1 + Math.sin(t * 0.17) * 0.012).toFixed(4)})`;
     if (intro && !revealAll && !selected) layer.style.opacity = it < revealStart ? '0' : '1';
+    if (appEl && appEl.classList.contains('warping') && (revealAll || it >= revealStart)) appEl.classList.remove('warping');
     if (hovered) layer.classList.add('has-hover'); else layer.classList.remove('has-hover');
   }
 
