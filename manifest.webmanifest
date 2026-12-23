@@ -1,0 +1,21 @@
+{
+  "name": "ورشة — كل أدوات الصور والفيديو",
+  "short_name": "ورشة",
+  "description": "ورشة: 1000 أداة صور وفيديو مجانية في مكان واحد، وأدوات شغالة جوه التطبيق.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#05060f",
+  "theme_color": "#0a0e22",
+  "categories": ["photo", "video", "productivity", "graphics"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
