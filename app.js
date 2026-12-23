@@ -60,19 +60,28 @@ function pushCounts() {
   }
 })();
 
-const enter = () => {
+const INTRO_SEEN = (() => { try { return sessionStorage.getItem('warsha.intro.v1') === '1'; } catch (e) { return false; } })();
+const enter = (fast) => {
   $('#boot').classList.add('gone');
   $('#app').classList.add('on');
   $('#app').setAttribute('aria-hidden', 'false');
-  if (window.WarshaRoom) window.WarshaRoom.enter();
+  if (window.WarshaRoom) window.WarshaRoom.enter(fast === true);
+  try { sessionStorage.setItem('warsha.intro.v1', '1'); } catch (e) {}
   setTimeout(() => { $('#boot').style.display = 'none'; }, 1200);
 };
-$('#enterBtn').addEventListener('click', enter);
+$('#enterBtn').addEventListener('click', () => enter(true));
 document.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !$('#boot').classList.contains('gone')) enter();
+  if (e.key === 'Enter' && !$('#boot').classList.contains('gone')) enter(true);
   if (e.key === '/' && document.activeElement !== $('#search')) { e.preventDefault(); $('#search').focus(); }
   if (e.key === 'Escape') { closeDrawer(); closePanel(); closeFeats(); }
 });
+
+/* أول مرة في الجلسة: الدخول سينمائي تلقائي (نجوم بسرعة الضوء ← وميض ← الشبكة بتتكوّن) */
+if (!INTRO_SEEN) {
+  const b = $('#boot');
+  b.classList.add('boot-auto', 'gone');
+  setTimeout(() => enter(false), 220);
+}
 
 document.addEventListener('mousemove', e => {
   document.documentElement.style.setProperty('--mx', e.clientX + 'px');
