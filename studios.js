@@ -1,0 +1,331 @@
+/* ورشة — ٤ استوديوهات: الصور، الفيديو، المونتاج، الصوت */
+(function () {
+  'use strict';
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+
+  const STUDIOS = {
+    image: { name: 'استوديو الصور', ico: '✦', tools: [
+      { id: 'image', t: 'توليد صور' }, { id: 'bg', t: 'تفريغ الخلفية' },
+      { id: 'upscale', t: 'رفع الجودة' }, { id: 'inpaint', t: 'تعديل عنصر' } ] },
+    video: { name: 'استوديو الفيديو', ico: '▶', tools: [
+      { id: 'video', t: 'صورة لفيديو' }, { id: 't2v', t: 'نص لفيديو' }, { id: 'social', t: 'فيديو سوشيال' } ] },
+    edit: { name: 'استوديو المونتاج', ico: '✂', tools: [
+      { id: 'edit', t: 'قص ودمج' }, { id: 'caption', t: 'ترجمة تلقائية' },
+      { id: 'lut', t: 'فلاتر وLUT' }, { id: 'trans', t: 'انتقالات' } ] },
+    audio: { name: 'استوديو الصوت', ico: '♪', tools: [
+      { id: 'tts', t: 'نص لصوت' }, { id: 'denoise', t: 'عزل ضوضاء' }, { id: 'sfx', t: 'مؤثرات' } ] }
+  };
+
+  let current = 'image';
+
+  function chipRow(studio) {
+    const s = STUDIOS[studio];
+    $('#studioName').textContent = s.name;
+    $('#studioIco').textContent = s.ico;
+    $('#studioTools').innerHTML = s.tools.map((t, i) =>
+      `<button class="st-chip${i === 0 ? ' active' : ''}" data-tool="${t.id}">${t.t}</button>`).join('');
+    $$('#studioTools .st-chip').forEach(b => b.onclick = () => showTool(b.dataset.tool));
+  }
+
+  function showTool(id) {
+    $$('#studioTools .st-chip').forEach(x => x.classList.toggle('active', x.dataset.tool === id));
+    let paneId = id;
+    if (id === 'lut' || id === 'trans') paneId = 'edit';
+    $$('.pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + paneId));
+    if (id === 'lut') { const l = $('#luts'); if (l) { l.scrollIntoView({ block: 'center', behavior: 'smooth' }); l.classList.add('flash'); setTimeout(() => l.classList.remove('flash'), 1200); } }
+    if (id === 'trans') { const s = $('#eTrans'); if (s) { s.scrollIntoView({ block: 'center', behavior: 'smooth' }); s.classList.add('flash'); setTimeout(() => s.classList.remove('flash'), 1200); } }
+  }
+
+  function openStudio(key) {
+    current = key;
+    chipRow(key);
+    const p = $('#panel');
+    if (p) { p.classList.add('on'); p.setAttribute('aria-hidden', 'false'); }
+    const bar = $('#studios');
+    if (bar) bar.classList.add('hide');
+    showTool(STUDIOS[key].tools[0].id);
+  }
+
+  window.WarshaStudios = { open: openStudio, showTool };
+
+  function init() {
+    const bar = $('#studios');
+    if (!bar) return;
+    $$('#studios .st-btn').forEach(b => b.onclick = () => openStudio(b.dataset.studio));
+    const px = $('#panelX');
+    if (px) px.addEventListener('click', () => { const bar2 = $('#studios'); if (bar2) bar2.classList.remove('hide'); });
+
+    /* ---------- تفريغ الخلفية ---------- */
+    let bgSrc = null;
+    $('#bgFile').onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const img = new Image();
+      img.onload = () => { bgSrc = img; $('#bgStatus').textContent = `الصورة: ${img.width}×${img.height} — اضغط «شيل الخلفية».`; };
+      img.src = URL.createObjectURL(f);
+    };
+    $('#bgGo').onclick = () => {
+      if (!bgSrc) { $('#bgStatus').textContent = 'ارفع صورة الأول.'; return; }
+      const tol = +$('#bgTol').value;
+      const w = bgSrc.width, h = bgSrc.height;
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(bgSrc, 0, 0);
+      const d = x.getImageData(0, 0, w, h), a = d.data;
+      // نجمع لون الخلفية من الأركان
+      const corners = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]];
+      const base = corners.map(([cx, cy]) => { const i = (cy * w + cx) * 4; return [a[i], a[i + 1], a[i + 2]]; });
+      const dist = (i, col) => Math.sqrt((a[i] - col[0]) ** 2 + (a[i + 1] - col[1]) ** 2 + (a[i + 2] - col[2]) ** 2);
+      const near = i => base.some(col => dist(i, col) < tol);
+      // فلود فيل من الحدود
+      const seen = new Uint8Array(w * h), stack = [];
+      for (let X = 0; X < w; X++) { stack.push([X, 0], [X, h - 1]); }
+      for (let Y = 0; Y < h; Y++) { stack.push([0, Y], [w - 1, Y]); }
+      while (stack.length) {
+        const [X, Y] = stack.pop();
+        if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+        const p = Y * w + X;
+        if (seen[p]) continue;
+        if (!near(p * 4)) continue;
+        seen[p] = 1; a[p * 4 + 3] = 0;
+        stack.push([X + 1, Y], [X - 1, Y], [X, Y + 1], [X, Y - 1]);
+      }
+      x.putImageData(d, 0, 0);
+      const out = $('#bgOut'); out.width = w; out.height = h;
+      out.getContext('2d').drawImage(c, 0, 0);
+      $('#bgFrame').classList.add('checker');
+      $('#bgDl').href = c.toDataURL('image/png');
+      $('#bgDl').hidden = false;
+      $('#bgStatus').textContent = 'اتشالت — نزّل PNG بخلفية شفافة. لو فيه بقايا، زوّد الحساسية وجرّب تاني.';
+    };
+
+    /* ---------- رفع الجودة ---------- */
+    let upSrc = null;
+    $('#upFile').onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const img = new Image();
+      img.onload = () => { upSrc = img; $('#upStatus').textContent = `الصورة: ${img.width}×${img.height}`; };
+      img.src = URL.createObjectURL(f);
+    };
+    $('#upGo').onclick = () => {
+      if (!upSrc) { $('#upStatus').textContent = 'ارفع صورة الأول.'; return; }
+      const k = +$('#upFactor').value, sharp = +$('#upSharp').value / 100;
+      const w = Math.round(upSrc.width * k), h = Math.round(upSrc.height * k);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d');
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      x.drawImage(upSrc, 0, 0, w, h);
+      if (sharp > 0) {
+        const src = x.getImageData(0, 0, w, h), out = x.createImageData(w, h);
+        const s = src.data, o = out.data;
+        const kernel = [0, -1, 0, -1, 5, -1, 0, -1, 0];
+        for (let y = 0; y < h; y++) for (let X = 0; X < w; X++) {
+          const i = (y * w + X) * 4;
+          for (let ch = 0; ch < 3; ch++) {
+            let v = 0;
+            for (let ky = -1; ky <= 1; ky++) for (let kx = -1; kx <= 1; kx++) {
+              const yy = Math.min(h - 1, Math.max(0, y + ky)), xx = Math.min(w - 1, Math.max(0, X + kx));
+              v += s[(yy * w + xx) * 4 + ch] * kernel[(ky + 1) * 3 + (kx + 1)];
+            }
+            o[i + ch] = Math.max(0, Math.min(255, s[i + ch] * (1 - sharp) + v * sharp));
+          }
+          o[i + 3] = s[i + 3];
+        }
+        x.putImageData(out, 0, 0);
+      }
+      const out = $('#upOut'); out.width = w; out.height = h;
+      out.getContext('2d').drawImage(c, 0, 0);
+      $('#upDl').href = c.toDataURL('image/png');
+      $('#upDl').hidden = false;
+      $('#upStatus').textContent = `بقت ${w}×${h}. الحِدّة بتتظبط من السلايدر.`;
+    };
+
+    /* ---------- نص لصوت ---------- */
+    let voices = [];
+    function loadVoices() {
+      voices = (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(v => /^ar/i.test(v.lang));
+      const sel = $('#ttsVoice');
+      if (!sel) return;
+      if (!voices.length) { sel.innerHTML = '<option value="">مفيش صوت عربي على الجهاز</option>'; return; }
+      sel.innerHTML = voices.map((v, i) => `<option value="${i}">${v.name} — ${v.lang}</option>`).join('');
+    }
+    if (window.speechSynthesis) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+    $('#ttsGo').onclick = () => {
+      const txt = $('#ttsText').value.trim();
+      if (!txt) { $('#ttsStatus').textContent = 'اكتب النص الأول.'; return; }
+      if (!window.speechSynthesis) { $('#ttsStatus').textContent = 'المتصفح ده مش بيدعم النطق.'; return; }
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt);
+      const v = voices[+$('#ttsVoice').value];
+      if (v) u.voice = v;
+      u.lang = v ? v.lang : 'ar-EG';
+      u.rate = +$('#ttsRate').value; u.pitch = +$('#ttsPitch').value;
+      u.onend = () => $('#ttsStatus').textContent = 'خلص.';
+      speechSynthesis.speak(u);
+      $('#ttsStatus').textContent = 'بيتكلم…';
+    };
+    $('#ttsStop').onclick = () => { if (window.speechSynthesis) speechSynthesis.cancel(); $('#ttsStatus').textContent = 'وقفت.'; };
+
+    /* ---------- عزل ضوضاء ---------- */
+    let dnBuf = null, dnName = 'warsha-clean.wav';
+    $('#dnFile').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      dnName = f.name.replace(/\.[^.]+$/, '') + '-clean.wav';
+      const ab = await f.arrayBuffer();
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      try { dnBuf = await ctx.decodeAudioData(ab); $('#dnStatus').textContent = `المدة ${dnBuf.duration.toFixed(1)} ثانية — اضغط «نضّف».`; }
+      catch (err) { $('#dnStatus').textContent = 'الملف ده مش صوت مفهوم للمتصفح.'; }
+      ctx.close();
+    };
+    $('#dnGo').onclick = async () => {
+      if (!dnBuf) { $('#dnStatus').textContent = 'ارفع ملف صوت أو فيديو الأول.'; return; }
+      const hp = +$('#dnHigh').value, gate = +$('#dnGate').value / 100;
+      const off = new OfflineAudioContext(1, dnBuf.length, dnBuf.sampleRate);
+      const src = off.createBufferSource(); src.buffer = dnBuf;
+      const filter = off.createBiquadFilter(); filter.type = 'highpass'; filter.frequency.value = hp;
+      const comp = off.createDynamicsCompressor();
+      comp.threshold.value = -50 + gate * 40; comp.knee.value = 12; comp.ratio.value = 12; comp.attack.value = 0.003; comp.release.value = 0.25;
+      src.connect(filter); filter.connect(comp); comp.connect(off.destination); src.start();
+      const rendered = await off.startRendering();
+      const wav = toWav(rendered);
+      const url = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
+      $('#dnDl').href = url; $('#dnDl').setAttribute('download', dnName); $('#dnDl').hidden = false;
+      $('#dnStatus').textContent = 'اتنضّف — نزّل الـWAV.';
+    };
+    function toWav(buf) {
+      const n = buf.length, ch = buf.numberOfChannels, sr = buf.sampleRate;
+      const data = buf.getChannelData(0);
+      const out = new ArrayBuffer(44 + n * 2), v = new DataView(out);
+      const wr = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+      wr(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); wr(8, 'WAVEfmt ');
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      wr(36, 'data'); v.setUint32(40, n * 2, true);
+      let o = 44;
+      for (let i = 0; i < n; i++) { const s = Math.max(-1, Math.min(1, data[i])); v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true); o += 2; }
+      return out;
+    }
+
+
+    /* ---------- نص لفيديو (توليد صورة + حركة كاميرا) ---------- */
+    async function recordClip(imgEl, dur, motion, W, H, onTick) {
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const cx = cv.getContext('2d');
+      const stream = cv.captureStream(30);
+      const rec = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm' });
+      const chunks = [];
+      rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      const done = new Promise(r => rec.onstop = r);
+      rec.start();
+      const t0 = performance.now();
+      await new Promise(res => {
+        function frame() {
+          const p = Math.min(1, (performance.now() - t0) / (dur * 1000));
+          const iw = imgEl.naturalWidth || imgEl.width, ih = imgEl.naturalHeight || imgEl.height;
+          const base = Math.max(W / iw, H / ih);
+          const z = motion === 'zoomOut' ? 1.22 - 0.22 * p : 1 + 0.22 * p;
+          const dw = iw * base * z, dh = ih * base * z;
+          let dx = (W - dw) / 2, dy = (H - dh) / 2;
+          if (motion === 'panRight') dx = (W - dw) * p;
+          if (motion === 'panUp') dy = (H - dh) * (1 - p);
+          cx.fillStyle = '#05060f'; cx.fillRect(0, 0, W, H);
+          cx.drawImage(imgEl, dx, dy, dw, dh);
+          if (onTick) onTick(p);
+          if (p < 1) requestAnimationFrame(frame); else res();
+        }
+        frame();
+      });
+      await new Promise(r => setTimeout(r, 120));
+      rec.stop(); await done;
+      return new Blob(chunks, { type: 'video/webm' });
+    }
+
+    $('#t2vGo').onclick = async () => {
+      const prompt = $('#t2vPrompt').value.trim();
+      if (!prompt) { $('#t2vStatus').textContent = 'اكتب وصف الأول.'; return; }
+      const dur = +$('#t2vDur').value;
+      $('#t2vGo').disabled = true;
+      $('#t2vProg').textContent = '١/٢ بنولّد الصورة…';
+      const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt + ', cinematic, high detail')}?width=1024&height=576&seed=${Math.floor(Math.random() * 1e6)}&nologo=true&model=flux`;
+      const img = new Image(); img.crossOrigin = 'anonymous';
+      await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; }).catch(() => {
+        $('#t2vStatus').textContent = 'السيرفر المجاني رفض — جرّب تاني بعد لحظة.';
+        $('#t2vGo').disabled = false;
+      });
+      if (!img.naturalWidth) return;
+      $('#t2vProg').textContent = '٢/٢ بنسجّل الحركة…';
+      const blob = await recordClip(img, dur, 'zoomIn', 1024, 576, p => { $('#t2vProg').textContent = `بيسجّل ${Math.round(p * 100)}%`; });
+      const u = URL.createObjectURL(blob);
+      const v = $('#t2vOut'); v.src = u; v.hidden = false; v.play();
+      $('#t2vFrame').querySelector('.frame-empty').style.display = 'none';
+      const dl = $('#t2vDl'); dl.href = u; dl.hidden = false;
+      $('#t2vProg').textContent = 'جاهز — نزّله.';
+      $('#t2vStatus').textContent = 'اتعمل من وصفك بالكامل جوّه المتصفح.';
+      $('#t2vGo').disabled = false;
+    };
+
+    /* ---------- كابشن ---------- */
+    $('#capSrt').onclick = () => {
+      const txt = $('#capText').value.trim();
+      if (!txt) { $('#capStatus').textContent = 'مفيش كلام — اكتب سطر أو اسمع من المايك.'; return; }
+      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'warsha-captions.srt'; a.click();
+      $('#capStatus').textContent = 'اتنزّل SRT.';
+    };
+    $('#capMic').onclick = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { $('#capStatus').textContent = 'المتصفح ده مش بيدعم تعرّف الكلام — استخدم كروم.'; return; }
+      const r = new SR();
+      r.lang = 'ar-EG'; r.continuous = true; r.interimResults = true;
+      const t0 = Date.now();
+      const fmt = ms => { const s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') + ',' + String(ms % 1000).padStart(3, '0'); };
+      let start = Date.now();
+      r.onresult = e => {
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) {
+            const now = Date.now();
+            const line = `${fmt(start - t0)} --> ${fmt(now - t0)}\n${e.results[i][0].transcript.trim()}\n`;
+            $('#capText').value += ($('#capText').value ? '\n' : '') + line;
+            start = now;
+          }
+        }
+      };
+      r.onerror = () => { $('#capStatus').textContent = 'المايك مش متاح أو الإذن مرفوض.'; };
+      r.onend = () => { $('#capStatus').textContent = 'خلص التسجيل — راجع الأسطر ونزّل SRT.'; };
+      try { r.start(); $('#capStatus').textContent = 'بيسمع… اتكلم.'; } catch (e) { $('#capStatus').textContent = 'مش قادر أبدأ التسجيل.'; }
+    };
+
+    /* ---------- مؤثرات صوتية مولّدة ---------- */
+    function sfxWhoosh() {
+      const off = new OfflineAudioContext(1, 44100 * 1.4, 44100);
+      const buf = off.createBuffer(1, 44100 * 1.4, 44100), d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.2);
+      const src = off.createBufferSource(); src.buffer = buf;
+      const bp = off.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.2;
+      bp.frequency.setValueAtTime(300, 0); bp.frequency.exponentialRampToValueAtTime(4200, 1.2);
+      const g = off.createGain(); g.gain.setValueAtTime(0.0, 0); g.gain.linearRampToValueAtTime(0.9, 0.15); g.gain.exponentialRampToValueAtTime(0.001, 1.35);
+      src.connect(bp); bp.connect(g); g.connect(off.destination); src.start();
+      return off.startRendering();
+    }
+    function sfxImpact() {
+      const off = new OfflineAudioContext(1, 44100 * 1.6, 44100);
+      const osc = off.createOscillator(); osc.type = 'sine';
+      osc.frequency.setValueAtTime(120, 0); osc.frequency.exponentialRampToValueAtTime(38, 0.9);
+      const g = off.createGain(); g.gain.setValueAtTime(0.95, 0); g.gain.exponentialRampToValueAtTime(0.001, 1.5);
+      osc.connect(g); g.connect(off.destination); osc.start();
+      return off.startRendering();
+    }
+    $$('#sfxList .sfx-btn').forEach(b => b.onclick = async () => {
+      $('#sfxStatus').textContent = 'بيتولّد…';
+      const buf = b.dataset.kind === 'impact' ? await sfxImpact() : await sfxWhoosh();
+      const wav = toWav(buf);
+      const url = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
+      $('#sfxDl').href = url; $('#sfxDl').setAttribute('download', 'warsha-' + b.dataset.kind + '.wav'); $('#sfxDl').hidden = false;
+      const a = new Audio(url); a.play();
+      $('#sfxStatus').textContent = 'جاهز — نزّله واستخدمه في المونتاج.';
+    });
+  }
+
+  try { if (document.readyState !== 'loading') init(); else document.addEventListener('DOMContentLoaded', init); } catch (e) { console.warn(e); }
+})();
