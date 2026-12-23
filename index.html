@@ -61,7 +61,15 @@
   <main class="stage">
     <aside class="rail" id="rail"></aside>
     <section class="wall-wrap">
-      <div class="wall" id="wall"></div>
+      <canvas id="room3d"></canvas>
+      <div class="sec-panel" id="secPanel" aria-hidden="true">
+        <div class="sec-head">
+          <button class="back-btn" id="secBack">‹ رجوع للأوضة</button>
+          <h2 id="secTitle"></h2>
+          <span class="sec-count" id="secCount"></span>
+        </div>
+        <div class="wall" id="wall"></div>
+      </div>
     </section>
   </main>
 
@@ -212,6 +220,10 @@
   <div class="feat-body" id="featBody"></div>
 </div>
 
-<script src="app.js?v=11"></script>
+<script type="importmap">
+{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js"}}
+</script>
+<script src="app.js?v=13"></script>
+<script type="module" src="room.js?v=13"></script>
 </body>
 </html>
