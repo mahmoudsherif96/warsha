@@ -40,8 +40,8 @@ const PORTRAIT = () => (window.innerWidth / Math.max(1, window.innerHeight)) < 1
 const PORT0 = PORTRAIT();
 let FIT = PORT0 ? 0.62 : 1;
 let GLOW = 14, CORONA = 26, coronaSprite = null, haloMesh = null;      // مضاعف نصف قطر المدارات
-const CAM_R = PORT0 ? 40 : 24;     // بعد الكاميرا في الدوران
-const CAM_Y = PORT0 ? 8.5 : 5.5;
+const CAM_R = PORT0 ? 40 : 58;     // بعد الكاميرا في الدوران
+const CAM_Y = PORT0 ? 8.5 : 13;
 let stars, starGeo, starPos, starN = 1600;
 if (LITE) starN = 300;
 let sun, sunGlow, worlds = [], holos = [], dust, dustPos, nebulas = [], shooters = [], belt;
@@ -70,7 +70,7 @@ function build() {
   if (!LITE) scene.fog = new THREE.FogExp2('#0a0a24', 0.0035);
 
   camera = new THREE.PerspectiveCamera(58, 1, 0.1, 600);
-  camera.position.set(0, PORT0 ? 4 : 3, PORT0 ? 74 : 58);
+  camera.position.set(0, PORT0 ? 4 : 6, PORT0 ? 74 : 104);
   camera.lookAt(0, 0, 0);
 
   scene.add(new THREE.AmbientLight('#8fa8e8', 1.15));
@@ -120,7 +120,7 @@ coronaSprite.scale.set(CORONA, CORONA, 1); scene.add(coronaSprite);
 
   /* ---------- عوالم الأقسام ---------- */
   SECTIONS.forEach((s, i) => {
-    const baseRadius = 13.5 + i * 2.7;
+    const baseRadius = 11 + i * 2.2;
     const radius = baseRadius * FIT;
     const tilt = (i % 2 ? 1 : -1) * (0.18 + (i % 3) * 0.1);
     const g = new THREE.Group(); scene.add(g);
@@ -246,7 +246,7 @@ export function reset() {
   selected = null;
   if (layer) layer.style.opacity = '1';
   worlds.forEach(w => w.el.classList.remove('on'));
-  camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, PORT0 ? 7 : 6, PORT0 ? 34 : 26), lookFrom: camera.position.clone(), lookTo: new THREE.Vector3(0, 0, 0), t: 0 };
+  camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, PORT0 ? 7 : CAM_Y, PORT0 ? 34 : CAM_R), lookFrom: camera.position.clone(), lookTo: new THREE.Vector3(0, 0, 0), t: 0 };
   setTimeout(() => window.Warsha && window.Warsha.onBack(), 60);
 }
 
@@ -261,8 +261,8 @@ export function setCounts(map) {
 
 export function enter() {
   intro = true; warp = 0.0001;
-  camera.position.set(0, 2, PORT0 ? 132 : 96);
-  camTween = { from: new THREE.Vector3(0, 2, PORT0 ? 132 : 96), to: new THREE.Vector3(0, PORT0 ? 8 : 6, CAM_R), lookFrom: new THREE.Vector3(0, 2, 0), lookTo: new THREE.Vector3(0, 0, 0), t: 0 };
+  camera.position.set(0, 2, PORT0 ? 132 : 128);
+  camTween = { from: new THREE.Vector3(0, 2, PORT0 ? 132 : 128), to: new THREE.Vector3(0, PORT0 ? 8 : CAM_Y, CAM_R), lookFrom: new THREE.Vector3(0, 2, 0), lookTo: new THREE.Vector3(0, 0, 0), t: 0 };
 }
 
 const tmp = new THREE.Vector3();
