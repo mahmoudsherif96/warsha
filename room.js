@@ -57,7 +57,7 @@ function build() {
   scene.fog = new THREE.Fog('#05060a', 8, 22);
 
   camera = new THREE.PerspectiveCamera(48, 1, 0.1, 60);
-  camera.position.set(0, 1.85, 12);
+  camera.position.set(0, 1.8, 11);
   camera.lookAt(0, 1.6, 0);
 
   // wall + floor
@@ -77,6 +77,9 @@ function build() {
   const rim = new THREE.DirectionalLight('#7f9ec4', 0.35);
   rim.position.set(-5, 6, 6);
   scene.add(rim);
+  const fill = new THREE.PointLight('#ffcf96', 18, 18, 2);
+  fill.position.set(0, 2.4, 5.2);
+  scene.add(fill);
 
   light = new THREE.SpotLight('#ffd9a0', 70, 26, 0.5, 0.7, 1.5);
   light.position.set(0, 5.2, 4.6);
@@ -160,13 +163,13 @@ export function reset() {
   if (!selected) return;
   selected = null;
   plaques.forEach(p => { p.userData.recede = false; });
-  camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, 1.85, 9.4), lookFrom: camera.position.clone().setZ(0), lookTo: new THREE.Vector3(0, 1.6, 0), t: 0 };
+  camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, 1.8, 8.7), lookFrom: camera.position.clone().setZ(0), lookTo: new THREE.Vector3(0, 1.6, 0), t: 0 };
   setTimeout(() => window.Warsha && window.Warsha.onBack(), 60);
 }
 
 export function enter() {
   intro = true;
-  camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, 1.85, 9.4), lookFrom: new THREE.Vector3(0, 1.6, 0), lookTo: new THREE.Vector3(0, 1.6, 0), t: 0 };
+  camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, 1.8, 8.7), lookFrom: new THREE.Vector3(0, 1.6, 0), lookTo: new THREE.Vector3(0, 1.6, 0), t: 0 };
 }
 
 function animate() {
@@ -195,7 +198,7 @@ function animate() {
   plaques.forEach(p => {
     const d = p.position.distanceTo(target.position);
     const near = Math.max(0, 1 - d / 3.4);
-    let want = near * 0.9;
+    let want = near * 0.45;
     if (p.userData.hover) want = 1.1;
     if (p === selected) want = 1.5;
     p.material.emissiveIntensity += (want - p.material.emissiveIntensity) * (1 - Math.pow(0.02, dt));
@@ -210,9 +213,10 @@ function animate() {
   renderer.render(scene, camera);
 }
 
+build();
 if (document.fonts && document.fonts.ready) {
-  document.fonts.ready.then(build);
-} else {
-  build();
+  document.fonts.ready.then(() => {
+    plaques.forEach(p => { p.material.map.dispose(); p.material.map = labelTexture(p.userData.s); p.material.needsUpdate = true; });
+  });
 }
 window.WarshaRoom = { select, reset, enter };
