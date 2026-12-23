@@ -48,6 +48,7 @@ const enter = () => {
   $('#boot').classList.add('gone');
   $('#app').classList.add('on');
   $('#app').setAttribute('aria-hidden', 'false');
+  if (window.WarshaRoom) window.WarshaRoom.enter();
   setTimeout(() => { $('#boot').style.display = 'none'; }, 1200);
 };
 $('#enterBtn').addEventListener('click', enter);
@@ -91,7 +92,7 @@ function renderRail() {
     const n = CAT.filter(t => t.sec === s.id).length;
     const b = document.createElement('button');
     b.innerHTML = `<span>${s.ar}</span><small>${n}</small>`;
-    b.onclick = () => { setActive(b); curSec = s.id; renderSec(s); };
+    b.onclick = () => pickSection(s, b);
     rail.appendChild(b);
   });
 }
@@ -101,7 +102,39 @@ function setActive(btn) {
 }
 
 /* ---------- wall ---------- */
+function pickSection(s, btn) {
+  if (btn) setActive(btn);
+  curSec = s.id;
+  $('#secPanel').classList.remove('on');
+  if (window.WarshaRoom) { window.WarshaRoom.select(s.id); }
+  else { openSection(s); }
+}
+
+function openSection(s, list) {
+  $('#secTitle').textContent = s.ar;
+  const items = list || CAT.filter(t => t.sec === s.id);
+  $('#secCount').textContent = items.length + ' أداة';
+  renderSec(s, items);
+  $('#secPanel').classList.add('on');
+  $('#secPanel').setAttribute('aria-hidden', 'false');
+}
+
+window.Warsha = {
+  onSection(id) { const s = SECS.find(x => x.id === id); if (s) openSection(s); },
+  onBack() { closeSection(); }
+};
+
+function closeSection() {
+  $('#secPanel').classList.remove('on');
+  $('#secPanel').setAttribute('aria-hidden', 'true');
+  curSec = null;
+  setActive($$('#rail button')[0]);
+}
+
 function renderHome() {
+  closeSection();
+  if (window.WarshaRoom) window.WarshaRoom.reset();
+  return;
   const wall = $('#wall');
   wall.innerHTML = '';
   SECS.forEach((s, i) => {
@@ -112,7 +145,7 @@ function renderHome() {
     el.innerHTML = `<div class="p-num">${String(i + 1).padStart(2, '0')}</div>
       <div class="p-ico">${s.ico}</div><h3>${s.ar}</h3><p>${s.d}</p>
       <div class="badges"><span class="badge">${n} أداة</span></div>`;
-    el.onclick = () => { const btn = $$('#rail button')[i + 1]; setActive(btn); curSec = s.id; renderSec(s); };
+    el.onclick = () => pickSection(s, $$('#rail button')[i + 1]);
     wall.appendChild(el);
   });
 }
@@ -167,10 +200,14 @@ $('#search').addEventListener('input', e => {
       const hay = (t.name + ' ' + t.en + ' ' + t.ar + ' ' + t.sec).toLowerCase();
       return terms.some(term => hay.includes(term));
     });
-    const sec = curSec ? SECS.find(s => s.id === curSec) : { id: 'search', ar: 'نتايج البحث' };
-    renderSec(sec, hits);
+    const sec = { id: 'search', ar: 'نتايج البحث' };
+    openSection(sec, hits);
   }, 180);
 });
+
+$('#secBack').onclick = () => {
+  if (window.WarshaRoom) window.WarshaRoom.reset(); else closeSection();
+};
 
 /* ---------- drawer ---------- */
 function openDrawer(t) {
