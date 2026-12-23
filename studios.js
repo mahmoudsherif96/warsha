@@ -207,8 +207,122 @@
     }
 
 
+
+    /* ---------- فيديو سوشيال ---------- */
+    let soSize = { w: 1080, h: 1920 }, soImg = null;
+    $$('#soSize .chip').forEach(c => c.onclick = () => {
+      $$('#soSize .chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active'); soSize = { w: +c.dataset.w, h: +c.dataset.h };
+    });
+    $('#soFile').onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const im = new Image();
+      im.onload = () => { soImg = im; $('#soStatus').textContent = 'الصورة اتحمّلت.'; };
+      im.src = URL.createObjectURL(f);
+    };
+    $('#soGo').onclick = async () => {
+      const img = soImg || (window.__lastImage ? await loadImg(window.__lastImage) : null);
+      if (!img) { $('#soStatus').textContent = 'ولّد صورة أو ارفع واحدة الأول.'; return; }
+      const dur = +$('#soDur').value, txt = $('#soText').value.trim();
+      $('#soGo').disabled = true;
+      const W = soSize.w, H = soSize.h;
+      const blob = await recordClip(img, dur, 'zoomIn', W, H, p => { $('#soProg').textContent = `بيسجّل ${Math.round(p * 100)}%`; }, txt);
+      const u = URL.createObjectURL(blob);
+      const v = $('#soOut'); v.src = u; v.hidden = false; v.play().catch(() => {});
+      $('#soFrame').querySelector('.frame-empty').style.display = 'none';
+      const dl = $('#soDl'); dl.href = u; dl.hidden = false;
+      $('#soProg').textContent = 'جاهز — نزّله وانشره.';
+      $('#soGo').disabled = false;
+    };
+    function loadImg(src) { return new Promise(res => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
+
+    /* ---------- متابعة آخر صورة مولّدة ---------- */
+    const imgOut = $('#imgOut');
+    if (imgOut) {
+      const sync = () => { if (imgOut.src && imgOut.src.startsWith('http')) window.__lastImage = imgOut.src; };
+      new MutationObserver(sync).observe(imgOut, { attributes: true, attributeFilter: ['src'] });
+      imgOut.addEventListener('load', sync);
+    }
+
+    /* ---------- المشاريع (IndexedDB) ---------- */
+    const DB = (() => {
+      let p = null;
+      const open = () => p || (p = new Promise((res, rej) => {
+        const r = indexedDB.open('warsha', 1);
+        r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('projects')) r.result.createObjectStore('projects', { keyPath: 'id' }); };
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+      }));
+      const tx = async (mode, fn) => {
+        const db = await open();
+        return new Promise((res, rej) => {
+          const t = db.transaction('projects', mode), st = t.objectStore('projects');
+          const req = fn(st);
+          t.oncomplete = () => res(req && req.result); t.onerror = () => rej(t.error);
+        });
+      };
+      return {
+        put: (o) => tx('readwrite', st => st.put(o)),
+        all: () => tx('readonly', st => st.getAll()),
+        del: (id) => tx('readwrite', st => st.delete(id))
+      };
+    })();
+
+    function snapshot() {
+      return {
+        prompt: $('#imgPrompt') ? $('#imgPrompt').value : '',
+        size: window.__imgSize || null,
+        style: window.__imgStyle || '',
+        lastImage: window.__lastImage || '',
+        socialText: $('#soText') ? $('#soText').value : '',
+        editor: { speed: $('#spd') ? +$('#spd').value : 100, lut: (document.querySelector('#luts .lut.on') || {}).dataset || null },
+        captions: $('#capText') ? $('#capText').value : ''
+      };
+    }
+    async function renderProjects() {
+      const list = $('#projList'); if (!list) return;
+      const items = (await DB.all().catch(() => [])).sort((a, b) => b.at - a.at);
+      list.innerHTML = items.length ? items.map(p => `<div class="proj-item"><div><b>${p.name}</b><span>${new Date(p.at).toLocaleString('ar-EG')}</span></div><div><button data-open="${p.id}">افتح</button> <button data-del="${p.id}">امسح</button></div></div>`).join('')
+        : '<div class="hint">مفيش مشاريع محفوظة لسه.</div>';
+      list.querySelectorAll('[data-open]').forEach(b => b.onclick = async () => {
+        const p = items.find(x => x.id === b.dataset.open);
+        if (!p) return;
+        const d = p.data;
+        if ($('#imgPrompt')) $('#imgPrompt').value = d.prompt || '';
+        if (d.lastImage) { window.__lastImage = d.lastImage; const im = $('#imgOut'); if (im) { im.src = d.lastImage; im.style.display = 'block'; } }
+        if ($('#capText')) $('#capText').value = d.captions || '';
+        if ($('#soText')) $('#soText').value = d.socialText || '';
+        $('#projStatus').textContent = 'اتفتح: ' + p.name;
+        $('#projModal').hidden = true;
+      });
+      list.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { await DB.del(b.dataset.del); renderProjects(); });
+    }
+    if ($('#projBtn')) $('#projBtn').onclick = () => { $('#projModal').hidden = false; renderProjects(); };
+    if ($('#projX')) $('#projX').onclick = () => { $('#projModal').hidden = true; };
+    if ($('#projSave')) $('#projSave').onclick = async () => {
+      const name = prompt('اسم المشروع؟', 'مشروع ' + new Date().toLocaleDateString('ar-EG'));
+      if (!name) return;
+      await DB.put({ id: 'p' + Date.now(), name, at: Date.now(), data: snapshot() });
+      $('#projStatus').textContent = 'اتحفظ على جهازك.';
+      renderProjects();
+    };
+    if ($('#projExport')) $('#projExport').onclick = () => {
+      const blob = new Blob([JSON.stringify(snapshot(), null, 1)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'warsha-project.json'; a.click();
+    };
+    if ($('#projImport')) $('#projImport').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        const d = JSON.parse(await f.text());
+        if ($('#imgPrompt')) $('#imgPrompt').value = d.prompt || '';
+        if (d.lastImage) { window.__lastImage = d.lastImage; const im = $('#imgOut'); if (im) { im.src = d.lastImage; im.style.display = 'block'; } }
+        if ($('#capText')) $('#capText').value = d.captions || '';
+        $('#projStatus').textContent = 'اتفتح من الملف.';
+      } catch (err) { $('#projStatus').textContent = 'الملف مش JSON صالح.'; }
+    };
+
     /* ---------- نص لفيديو (توليد صورة + حركة كاميرا) ---------- */
-    async function recordClip(imgEl, dur, motion, W, H, onTick) {
+    async function recordClip(imgEl, dur, motion, W, H, onTick, caption) {
       const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
       const cx = cv.getContext('2d');
       const stream = cv.captureStream(30);
@@ -230,6 +344,15 @@
           if (motion === 'panUp') dy = (H - dh) * (1 - p);
           cx.fillStyle = '#05060f'; cx.fillRect(0, 0, W, H);
           cx.drawImage(imgEl, dx, dy, dw, dh);
+          if (caption) {
+            const fs = Math.round(W * 0.055);
+            cx.font = `800 ${fs}px Tajawal, sans-serif`;
+            cx.textAlign = 'center'; cx.direction = 'rtl';
+            cx.shadowColor = 'rgba(0,0,0,.85)'; cx.shadowBlur = fs * 0.6;
+            cx.fillStyle = '#fff';
+            cx.fillText(caption, W / 2, H * 0.86, W * 0.9);
+            cx.shadowBlur = 0;
+          }
           if (onTick) onTick(p);
           if (p < 1) requestAnimationFrame(frame); else res();
         }
