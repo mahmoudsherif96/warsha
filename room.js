@@ -39,7 +39,7 @@ const USE_BLOOM = !LITE;
 const PORTRAIT = () => (window.innerWidth / Math.max(1, window.innerHeight)) < 1.05;
 const PORT0 = PORTRAIT();
 let FIT = PORT0 ? 0.62 : 1;
-let GLOW = 14, CORONA = 26;      // مضاعف نصف قطر المدارات
+let GLOW = 14, CORONA = 26, coronaSprite = null, haloMesh = null;      // مضاعف نصف قطر المدارات
 const CAM_R = PORT0 ? 40 : 24;     // بعد الكاميرا في الدوران
 const CAM_Y = PORT0 ? 8.5 : 5.5;
 let stars, starGeo, starPos, starN = 1600;
@@ -112,11 +112,11 @@ function build() {
   sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex('rgba(255,235,180,.95)', 'rgba(255,170,60,.35)'), transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
   GLOW = PORT0 ? 8.5 : 14;
 sunGlow.scale.set(GLOW, GLOW, 1); scene.add(sunGlow);
-  const corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex('rgba(255,190,90,.55)', 'rgba(255,120,40,.12)'), transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
+  coronaSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex('rgba(255,190,90,.55)', 'rgba(255,120,40,.12)'), transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
   CORONA = PORT0 ? 15 : 26;
-corona.scale.set(CORONA, CORONA, 1); scene.add(corona);
-  const halo = new THREE.Mesh(new THREE.TorusGeometry(PORT0 ? 6.4 : 9.5, 0.055, 8, 128), new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending }));
-  halo.rotation.x = Math.PI / 2.35; scene.add(halo);
+coronaSprite.scale.set(CORONA, CORONA, 1); scene.add(coronaSprite);
+  haloMesh = new THREE.Mesh(new THREE.TorusGeometry(PORT0 ? 6.4 : 9.5, 0.055, 8, 128), new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending }));
+  haloMesh.rotation.x = Math.PI / 2.35; scene.add(haloMesh);
 
   /* ---------- عوالم الأقسام ---------- */
   SECTIONS.forEach((s, i) => {
@@ -313,6 +313,20 @@ function animate() {
     const wantS = hovered === w ? 1.45 : 1;
     w.planet.scale.setScalar(w.planet.scale.x + (wantS - w.planet.scale.x) * 0.12);
     w.planet.rotation.y += dt * 0.5;
+    if (PORTRAIT()) {
+      /* موبايل: شبكة هولوجرامات واضحة فوق النجوم — مفيش تراكب ولا حاجة برّه الشاشة */
+      const W0 = canvas.clientWidth, H0 = canvas.clientHeight;
+      const idx = worlds.indexOf(w), cols = 2, rows = Math.ceil(worlds.length / cols);
+      const cellW = W0 / cols, cellH = Math.min(92, (H0 - 96) / rows);
+      const gx = cellW * (idx % cols) + cellW / 2;
+      const gy = 78 + Math.floor(idx / cols) * cellH + cellH / 2;
+      w.el.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0) translate(-50%,-50%) scale(0.60)`;
+      w.el.style.opacity = '1';
+      w.el.style.zIndex = String(200 + idx);
+      w.planet.visible = false;
+      return;
+    }
+    w.planet.visible = true;
     w.planet.getWorldPosition(tmp);
     const d = tmp.distanceTo(camera.position);
     const sc = Math.max(0.55, Math.min(1.0, (PORT0 ? 11 : 13) / Math.max(6, d)));
@@ -327,12 +341,21 @@ function animate() {
   });
 
   /* اسم ورشة فوق الشمس */
+  const _P = PORTRAIT();
+  sun.visible = !_P; sunGlow.visible = !_P;
+  if (coronaSprite) coronaSprite.visible = !_P;
+  if (haloMesh) haloMesh.visible = !_P;
   if (titleEl) {
-    const p = new THREE.Vector3(0, 8.2, 0).project(camera);
     const W = canvas.clientWidth, H = canvas.clientHeight;
+    if (_P) {
+      titleEl.style.transform = `translate3d(${(W / 2).toFixed(1)}px, 34px, 0) translate(-50%,-50%) scale(.85)`;
+      titleEl.style.opacity = selected ? '0' : '1';
+    } else {
+    const p = new THREE.Vector3(0, 8.2, 0).project(camera);
     if (p.z <= 1) {
       titleEl.style.transform = `translate3d(${((p.x * 0.5 + 0.5) * W).toFixed(1)}px, ${((-p.y * 0.5 + 0.5) * H).toFixed(1)}px, 0) translate(-50%,-50%)`;
       titleEl.style.opacity = selected ? '0' : '1';
+    }
     }
   }
 
