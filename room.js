@@ -24,7 +24,7 @@ function holoTexture(s) {
   c.width = W; c.height = H;
   const x = c.getContext('2d');
   x.clearRect(0, 0, W, H);
-  x.translate(W, 0); x.scale(-1, 1);
+  x.translate(W, H); x.scale(-1, -1);
   // لوح زجاجي
   const g = x.createLinearGradient(0, 0, W, H);
   g.addColorStop(0, 'rgba(20,52,86,.55)');
