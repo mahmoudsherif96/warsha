@@ -154,6 +154,22 @@ coronaSprite.scale.set(CORONA, CORONA, 1); scene.add(coronaSprite);
     worlds.push(w); holos.push(w);
   });
 
+  /* ---------- شرارات حوالين الكروت ---------- */
+  if (!document.getElementById('sparks')) {
+    const sk = document.createElement('div');
+    sk.id = 'sparks';
+    for (let i = 0; i < 30; i++) {
+      const sp = document.createElement('i');
+      sp.className = 'spark';
+      sp.style.left = (Math.random() * 100).toFixed(2) + '%';
+      sp.style.top = (8 + Math.random() * 84).toFixed(2) + '%';
+      sp.style.animationDelay = (Math.random() * 6).toFixed(2) + 's';
+      sp.style.animationDuration = (4 + Math.random() * 5).toFixed(2) + 's';
+      sk.appendChild(sp);
+    }
+    layer.appendChild(sk);
+  }
+
   /* ---------- حزام كويكبات ---------- */
   const rockGeo = new THREE.IcosahedronGeometry(1, 0);
   const rockMat = new THREE.MeshStandardMaterial({ color: '#b9a98c', emissive: '#3a2f1e', roughness: 0.85 });
@@ -334,9 +350,18 @@ function animate() {
       const gx = cellW * col + cellW / 2;
       const gy = top + Math.floor(idx / cols) * cellH + cellH / 2;
       const sc2 = _P2 ? 0.55 : 0.62;
-      w.el.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0) translate(-50%,-50%) scale(${sc2})`;
+      const isNear = w.el.classList.contains('near') || w.el.classList.contains('on');
+      const fl = Math.sin(t * 0.9 + idx * 1.7) * 5;                 // عوم بطيء
+      const ry = Math.sin(t * 0.55 + idx * 1.1) * 7;                // ميل في العمق
+      const rx = Math.cos(t * 0.45 + idx * 0.9) * 4.5;
+      const lift = isNear ? 46 : 0;
+      w.el.style.transform =
+        `translate3d(${gx.toFixed(1)}px, ${(gy + fl).toFixed(1)}px, 0) ` +
+        `translate(-50%,-50%) perspective(1100px) ` +
+        `rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) translateZ(${lift}px) ` +
+        `scale(${(sc2 * (isNear ? 1.10 : 1)).toFixed(3)})`;
       w.el.style.opacity = '1';
-      w.el.style.zIndex = String(200 + idx);
+      w.el.style.zIndex = String(200 + idx + (isNear ? 100 : 0));
       w.planet.visible = false;
       return;
     }
@@ -353,6 +378,15 @@ function animate() {
     w.el.style.opacity = w.el.classList.contains('near') || w.el.classList.contains('on') ? '1' : Math.max(0.35, Math.min(0.9, 1.2 - d / 70)).toFixed(2);
     w.el.style.zIndex = String(1000 - Math.round(d * 6));
   });
+
+  /* حركة طبقة الكروت (أبطأ من النجوم = parallax) */
+  if (layer) {
+    const ly = Math.sin(t * 0.23) * 1.6, lx = Math.sin(t * 0.31) * 1.1;
+    layer.style.transform =
+      `perspective(1400px) rotateY(${ly.toFixed(2)}deg) rotateX(${lx.toFixed(2)}deg) ` +
+      `translateY(${(Math.sin(t * 0.4) * 3).toFixed(1)}px) scale(${(1 + Math.sin(t * 0.17) * 0.012).toFixed(4)})`;
+    if (hovered) layer.classList.add('has-hover'); else layer.classList.remove('has-hover');
+  }
 
   /* اسم ورشة فوق الشمس */
   const _P = PORTRAIT();
@@ -395,7 +429,8 @@ function animate() {
     if (camTween.t >= 1) camTween = null;
   } else if (intro && !selected) {
     const a = t * 0.075;
-    camera.position.set(Math.sin(a) * CAM_R, CAM_Y + Math.sin(t * 0.22) * 2.4, Math.cos(a) * CAM_R);
+    const drift = Math.sin(t * 0.19) * 9;          // دفع ولف بطيء للكاميرا
+    camera.position.set(Math.sin(a) * (CAM_R - 12 + drift), CAM_Y + Math.sin(t * 0.27) * 3.2, Math.cos(a) * (CAM_R - 12 + drift));
     camera.lookAt(0, 0, 0);
   }
 
