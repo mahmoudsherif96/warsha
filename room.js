@@ -148,7 +148,14 @@ coronaSprite.scale.set(CORONA, CORONA, 1); scene.add(coronaSprite);
     el.className = 'holo';
     el.innerHTML = `<span class="cnr tl"></span><span class="cnr br"></span><span class="ico">${s.ico}</span><span class="ttl">${s.ar}</span><span class="cnt">${s.n} أداة</span>`;
     el.addEventListener('click', (e) => { e.stopPropagation(); select(s.id); });
-    el.addEventListener('mouseenter', () => { hovered = w; });
+    el.addEventListener('mouseenter', () => {
+      hovered = w;
+      holos.forEach(x => { if (x.el !== el) x.el.classList.remove('near'); });
+      el.classList.add('near');
+    });
+    el.addEventListener('mouseleave', () => {
+      if (hovered === w) { hovered = null; el.classList.remove('near'); }
+    });
     layer.appendChild(el);
     const w = { id: s.id, group: g, planet, el, radius, baseRadius, bx, by, bz, tilt, angle: (i / SECTIONS.length) * Math.PI * 2, speed: 0.06 + (i % 4) * 0.012, size };
     worlds.push(w); holos.push(w);
