@@ -317,9 +317,9 @@ function animate() {
       /* موبايل: شبكة هولوجرامات واضحة فوق النجوم — مفيش تراكب ولا حاجة برّه الشاشة */
       const W0 = canvas.clientWidth, H0 = canvas.clientHeight;
       const idx = worlds.indexOf(w), cols = 2, rows = Math.ceil(worlds.length / cols);
-      const cellW = W0 / cols, cellH = Math.min(84, (H0 - 140) / rows);
+      const cellW = W0 / cols, cellH = Math.min(84, (H0 - 165) / rows);
       const gx = cellW * (idx % cols) + cellW / 2;
-      const gy = 40 + Math.floor(idx / cols) * cellH + cellH / 2;
+      const gy = 60 + Math.floor(idx / cols) * cellH + cellH / 2;
       w.el.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0) translate(-50%,-50%) scale(0.55)`;
       w.el.style.opacity = '1';
       w.el.style.zIndex = String(200 + idx);
