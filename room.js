@@ -57,7 +57,7 @@ function build() {
   scene.fog = new THREE.Fog('#05060a', 8, 22);
 
   camera = new THREE.PerspectiveCamera(48, 1, 0.1, 60);
-  camera.position.set(0, 1.7, 8.6);
+  camera.position.set(0, 1.9, 11);
   camera.lookAt(0, 1.6, 0);
 
   // wall + floor
@@ -87,9 +87,9 @@ function build() {
   light.target = target;
 
   // plaques
-  const cols = [-3.1, 0, 3.1], rows = [2.85, 1.6, 0.35];
+  const cols = [-2.75, 0, 2.75], rows = [2.75, 1.5, 0.25];
   SECTIONS.forEach((s, i) => {
-    const geo = new THREE.BoxGeometry(2.55, 1.62, 0.09);
+    const geo = new THREE.BoxGeometry(2.3, 1.46, 0.09);
     const mat = new THREE.MeshStandardMaterial({
       map: labelTexture(s), color: '#ffffff', metalness: 0.72, roughness: 0.34,
       emissive: new THREE.Color('#c9a25c'), emissiveIntensity: 0.0,
@@ -151,7 +151,7 @@ export function select(id) {
   if (!m || selected) return;
   selected = m;
   plaques.forEach(p => { if (p !== m) p.userData.recede = true; });
-  const to = new THREE.Vector3(m.position.x * 0.42, m.position.y + 0.06, 2.35);
+  const to = new THREE.Vector3(m.position.x * 0.5, m.position.y + 0.05, 3.6);
   camTween = { from: camera.position.clone(), to, lookFrom: new THREE.Vector3(0, 1.6, 0), lookTo: m.position.clone(), t: 0 };
   setTimeout(() => window.Warsha && window.Warsha.onSection(id), 950);
 }
@@ -160,13 +160,13 @@ export function reset() {
   if (!selected) return;
   selected = null;
   plaques.forEach(p => { p.userData.recede = false; });
-  camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, 1.7, 5.4), lookFrom: camera.position.clone().setZ(0), lookTo: new THREE.Vector3(0, 1.6, 0), t: 0 };
+  camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, 1.9, 7.9), lookFrom: camera.position.clone().setZ(0), lookTo: new THREE.Vector3(0, 1.6, 0), t: 0 };
   setTimeout(() => window.Warsha && window.Warsha.onBack(), 60);
 }
 
 export function enter() {
   intro = true;
-  camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, 1.7, 5.4), lookFrom: new THREE.Vector3(0, 1.6, 0), lookTo: new THREE.Vector3(0, 1.6, 0), t: 0 };
+  camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, 1.9, 7.9), lookFrom: new THREE.Vector3(0, 1.6, 0), lookTo: new THREE.Vector3(0, 1.6, 0), t: 0 };
 }
 
 function animate() {
@@ -175,7 +175,7 @@ function animate() {
 
   // light follows pointer on the wall plane
   if (intro) {
-    tmpV.set(pointer.x * 4.6, 1.6 + pointer.y * 2.6, 0);
+    tmpV.set(pointer.x * 4.2, 1.6 + pointer.y * 2.2, 0);
     target.position.lerp(tmpV, 1 - Math.pow(0.001, dt));
     light.intensity += (42 - light.intensity) * (1 - Math.pow(0.02, dt));
     light.position.x += (target.position.x * 0.55 - light.position.x) * (1 - Math.pow(0.05, dt));
