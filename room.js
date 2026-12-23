@@ -106,8 +106,8 @@ function build() {
 
   // الهولوجرامات في ممر
   const spots = [
-    [-4.6, 2.2, 8.0], [4.6, 1.7, 5.4], [-4.7, 0.7, 2.6], [4.6, 2.3, -0.2],
-    [-4.6, 1.2, -3.2], [4.7, 0.6, -6.4], [-4.6, 2.1, -9.8], [4.6, 1.4, -13.2], [0, 1.9, -17.0],
+    [-4.9, 2.3, 8.0], [4.9, 1.6, 4.6], [-5.1, 0.8, 1.0], [5.0, 2.4, -2.6],
+    [-5.0, 1.3, -6.4], [5.1, 0.7, -10.4], [-5.0, 2.2, -14.6], [5.0, 1.5, -19.0], [0, 1.9, -23.6],
   ];
   SECTIONS.forEach((s, i) => {
     const [px, py, pz] = spots[i];
@@ -120,11 +120,21 @@ function build() {
     m.userData = { id: s.id, base: new THREE.Vector3(px, py, pz), s, ph: i * 1.7 };
     scene.add(m); plaques.push(m);
     // هالة خلفية
-    const halo = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 2.3), new THREE.MeshBasicMaterial({
-      color: '#4fc9ff', transparent: true, opacity: 0.10, blending: THREE.AdditiveBlending, depthWrite: false,
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(2.95, 1.92), new THREE.MeshBasicMaterial({
+      color: '#4fc9ff', transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false,
     }));
     halo.position.copy(m.position); halo.position.z -= 0.05;
     m.userData.halo = halo; scene.add(halo);
+    const sc = document.createElement('canvas'); sc.width = 8; sc.height = 128;
+    const sx = sc.getContext('2d');
+    for (let y = 0; y < 128; y += 4) { sx.fillStyle = 'rgba(170,240,255,.5)'; sx.fillRect(0, y, 8, 1); }
+    const st = new THREE.CanvasTexture(sc);
+    st.wrapT = THREE.RepeatWrapping; st.repeat.set(1, 9);
+    const scan = new THREE.Mesh(new THREE.PlaneGeometry(2.55, 1.52), new THREE.MeshBasicMaterial({
+      map: st, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false,
+    }));
+    scan.position.copy(m.position); scan.position.z += 0.02;
+    m.userData.scan = scan; scene.add(scan);
   });
 
   raycaster = new THREE.Raycaster();
@@ -236,11 +246,20 @@ function animate() {
     const zOff = p === selected ? 0 : (u.recede ? -1.6 : 0);
     p.position.z += ((u.base.z + zOff) - p.position.z) * (1 - Math.pow(0.03, dt));
     p.position.y += ((u.base.y + bob + (u.recede ? -0.25 : 0)) - p.position.y) * (1 - Math.pow(0.03, dt));
-    if (p !== selected) p.lookAt(camera.position.x, p.position.y, camera.position.z);
+    if (p !== selected) {
+      const yaw = Math.atan2(camera.position.x - p.position.x, camera.position.z - p.position.z);
+      p.rotation.y += (yaw * 0.55 - p.rotation.y) * (1 - Math.pow(0.05, dt));
+    } else p.rotation.y *= (1 - Math.min(1, dt * 4));
+    if (u.scan) {
+      u.scan.position.copy(p.position); u.scan.position.z += 0.02;
+      u.scan.rotation.y = p.rotation.y; u.scan.scale.copy(p.scale);
+      u.scan.material.map.offset.y -= dt * 0.12;
+      u.scan.material.opacity = 0.10 + (u.hover ? 0.12 : 0);
+    }
     if (u.halo) {
       u.halo.position.copy(p.position);
       u.halo.position.z -= 0.06;
-      u.halo.lookAt(camera.position);
+      u.halo.rotation.y = p.rotation.y;
       u.halo.scale.copy(p.scale);
       u.halo.material.opacity = 0.05 + (u.hover ? 0.22 : 0) + near * 0.1;
     }
