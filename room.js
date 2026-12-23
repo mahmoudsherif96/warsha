@@ -5,21 +5,21 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
 const SECTIONS = [
-  { id: 'image-gen', ar: 'توليد صور', n: 61, ico: '✦', col: '#7fe3ff' },
-  { id: 'video-gen', ar: 'توليد فيديو', n: 55, ico: '▶', col: '#ffb86b' },
-  { id: 'video-edit', ar: 'مونتاج', n: 45, ico: '✂', col: '#c9a25c' },
-  { id: 'image-edit', ar: 'تعديل صور', n: 41, ico: '◐', col: '#9b8cff' },
-  { id: 'upscale', ar: 'رفع جودة', n: 26, ico: '⤢', col: '#6bffd2' },
-  { id: 'audio', ar: 'صوت', n: 69, ico: '♪', col: '#ff9de0' },
-  { id: 'design', ar: 'تصميم', n: 58, ico: '◈', col: '#ffd166' },
-  { id: 'animation', ar: 'أنيميشن', n: 47, ico: '◉', col: '#8affc1' },
-  { id: 'stock', ar: 'مكتبات مجانية', n: 41, ico: '▦', col: '#a8d8ff' },
-  { id: 'chroma', ar: 'كروما وخلفية', n: 35, ico: '▣', col: '#66ffc9' },
-  { id: 'transcribe', ar: 'تفريغ وكابشن', n: 45, ico: '❝', col: '#c0b3ff' },
-  { id: 'script', ar: 'كتابة وسكربت', n: 32, ico: '✎', col: '#ffe08a' },
-  { id: 'social', ar: 'سوشيال', n: 15, ico: '◎', col: '#ff9fb0' },
-  { id: '3d', ar: 'ثري دي', n: 20, ico: '⬢', col: '#8ad4ff' },
-  { id: 'avatar', ar: 'أفاتار', n: 14, ico: '☺', col: '#ffb0e8' },
+  { id: 'image-gen', ar: 'توليد صور', n: 57, ico: '✦', col: '#7fe3ff' },
+  { id: 'video-gen', ar: 'توليد فيديو', n: 50, ico: '▶', col: '#ffb86b' },
+  { id: 'video-edit', ar: 'مونتاج', n: 42, ico: '✂', col: '#c9a25c' },
+  { id: 'image-edit', ar: 'تعديل صور', n: 22, ico: '◐', col: '#9b8cff' },
+  { id: 'upscale', ar: 'رفع جودة', n: 19, ico: '⤢', col: '#6bffd2' },
+  { id: 'audio', ar: 'صوت', n: 47, ico: '♪', col: '#ff9de0' },
+  { id: 'design', ar: 'تصميم', n: 35, ico: '◈', col: '#ffd166' },
+  { id: 'animation', ar: 'أنيميشن', n: 43, ico: '◉', col: '#8affc1' },
+  { id: 'stock', ar: 'مكتبات مجانية', n: 20, ico: '▦', col: '#a8d8ff' },
+  { id: 'chroma', ar: 'كروما وخلفية', n: 31, ico: '▣', col: '#66ffc9' },
+  { id: 'transcribe', ar: 'تفريغ وكابشن', n: 42, ico: '❝', col: '#c0b3ff' },
+  { id: 'script', ar: 'كتابة وسكربت', n: 11, ico: '✎', col: '#ffe08a' },
+  { id: 'social', ar: 'سوشيال', n: 6, ico: '◎', col: '#ff9fb0' },
+  { id: '3d', ar: 'ثري دي', n: 11, ico: '⬢', col: '#8ad4ff' },
+  { id: 'avatar', ar: 'أفاتار', n: 13, ico: '☺', col: '#ffb0e8' },
 ];
 
 const canvas = document.getElementById('room3d');
@@ -320,14 +320,21 @@ function animate() {
     const wantS = hovered === w ? 1.45 : 1;
     w.planet.scale.setScalar(w.planet.scale.x + (wantS - w.planet.scale.x) * 0.12);
     w.planet.rotation.y += dt * 0.5;
-    if (PORTRAIT()) {
-      /* موبايل: شبكة هولوجرامات واضحة فوق النجوم — مفيش تراكب ولا حاجة برّه الشاشة */
+    {
+      /* شبكة هولوجرامات مرتبة: عمودين على الموبايل، ٥ أعمدة على الديسكتوب — مفيش تراكب */
       const W0 = canvas.clientWidth, H0 = canvas.clientHeight;
-      const idx = worlds.indexOf(w), cols = 2, rows = Math.ceil(worlds.length / cols);
-      const cellW = W0 / cols, cellH = Math.min(84, (H0 - 165) / rows);
-      const gx = cellW * (idx % cols) + cellW / 2;
-      const gy = 60 + Math.floor(idx / cols) * cellH + cellH / 2;
-      w.el.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0) translate(-50%,-50%) scale(0.55)`;
+      const _P2 = PORTRAIT();
+      const cols = _P2 ? 2 : 5;
+      const rows = Math.ceil(worlds.length / cols);
+      const top = _P2 ? 60 : 104;
+      const cellW = W0 / cols;
+      const cellH = Math.max(46, (H0 - top - (_P2 ? 105 : 26)) / rows);
+      const idx = worlds.indexOf(w);
+      const col = cols - 1 - (idx % cols);
+      const gx = cellW * col + cellW / 2;
+      const gy = top + Math.floor(idx / cols) * cellH + cellH / 2;
+      const sc2 = _P2 ? 0.55 : 0.62;
+      w.el.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0) translate(-50%,-50%) scale(${sc2})`;
       w.el.style.opacity = '1';
       w.el.style.zIndex = String(200 + idx);
       w.planet.visible = false;
