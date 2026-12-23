@@ -328,7 +328,7 @@ function animate() {
       const rows = Math.ceil(worlds.length / cols);
       const top = _P2 ? 60 : 104;
       const cellW = W0 / cols;
-      const cellH = Math.max(46, (H0 - top - (_P2 ? 105 : 26)) / rows);
+      const cellH = Math.max(46, (H0 - top - (_P2 ? 105 : 112)) / rows);
       const idx = worlds.indexOf(w);
       const col = cols - 1 - (idx % cols);
       const gx = cellW * col + cellW / 2;
