@@ -1525,7 +1525,7 @@
     { k: 'c1', label: 'اللون', def: c1, type: 'color' }, { k: 'c2', label: 'الخلفية', def: c2, type: 'color' }];
   const Y = (id, name, cat, tag, ar, f, d) => reg({ id, name, cat, tag, dur: 4, ar, fields: f, draw: d });
 
-  Y('y-lower3', 'يوتيوب لور ثيرد', 'يوتيوب', 'يوتيوب ١٦:٩', 'اسم القناة أسفل الشاشة', F2('اسم القناة', 'الحلقة ١٢', '#ff3b3b', '#0b0b0e'),
+  Y('y-lower3', 'شريط اسم القناة', 'يوتيوب', 'يوتيوب ١٦:٩', 'اسم القناة أسفل الشاشة', F2('اسم القناة', 'الحلقة ١٢', '#ff3b3b', '#0b0b0e'),
     (ctx, W, H, p, o) => {
       ctx.fillStyle = o.c2; ctx.fillRect(0, 0, W, H);
       const e = ease.out(clamp((p - .05) / .3));
@@ -1830,7 +1830,7 @@
       text(ctx, o.t2, W / 2, H * .62, { size: Math.min(W, H) * .024, color: o.c1, alpha: ease.out(clamp((p - .45) / .3)) });
     });
 
-  P('lg-type', 'لوجو تايب', 'لوجو', 'لوجو ريفيل', 'كتابة اللوجو كلمة كلمة بمؤشر', T2('ورشة', 'WARSHA · EST. 2024', '#ece8de', '#0a0a0e'),
+  P('lg-type', 'لوجو كتابة', 'لوجو', 'لوجو ريفيل', 'كتابة اللوجو كلمة كلمة بمؤشر', T2('ورشة', 'WARSHA · EST. 2024', '#ece8de', '#0a0a0e'),
     (ctx, W, H, p, o) => {
       ctx.fillStyle = o.c2; ctx.fillRect(0, 0, W, H);
       const s = Math.min(W, H) * .15;
