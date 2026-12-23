@@ -69,7 +69,7 @@ async function loadData() {
     CAT = await (await fetch('catalog.json?v=11')).json();
   } catch (e) { CAT = []; }
   try {
-    const r = await fetch('features.json?v=11');
+    const r = await fetch('features.json?v=14');
     FEATS = r.ok ? await r.json() : [];
   } catch (e) { FEATS = []; }
   CAT = CAT.filter(t => t && t.name && t.url && !/[|\u201c\u201d"]/.test(t.name));
