@@ -2,6 +2,21 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
+/* أي خطأ حقيقي بيظهر في شريط فوق — عشان الفحص يبان فيه كل حاجة بدل ما يختفي في الكونسول */
+const errBar = document.getElementById('errBar');
+window.__warshaErr = function (msg) {
+  if (!errBar || /ResizeObserver|Script error/i.test(msg)) return;
+  errBar.classList.add('on');
+  errBar.textContent = '⚠ ' + msg;
+  errBar.dataset.count = (+errBar.dataset.count || 0) + 1;
+};
+if (errBar) errBar.onclick = () => { errBar.classList.remove('on'); errBar.textContent = ''; };
+window.addEventListener('error', e => window.__warshaErr((e.message || 'خطأ') + '  @' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || 0)));
+window.addEventListener('unhandledrejection', e => {
+  const r = e.reason || {};
+  window.__warshaErr('promise: ' + (r.message || r || 'مرفوض'));
+});
+
 const SECS = [
   { id: 'image-gen', ar: 'توليد صور', ico: '✦', d: 'موديلات بتعمل صورة من وصف نصي' },
   { id: 'video-gen', ar: 'توليد فيديو', ico: '▶', d: 'فيديو من نص أو من صورة' },
@@ -82,8 +97,13 @@ if (!INTRO_SEEN) {
   const b = $('#boot');
   b.classList.add('boot-auto');
   const go = () => { if (!b.classList.contains('gone')) enter(false); };
-  if (window.WarshaRoom) go();
+  if (window.WarshaRoom && window.WarshaRoom.ok) go();
   else window.addEventListener('warsha:ready', go, { once: true });
+  setTimeout(() => {
+    if (b.classList.contains('gone')) return;
+    if (window.WarshaRoom && window.WarshaRoom.ok) return;
+    renderFallback(); enter(true);
+  }, 4000);
 }
 
 document.addEventListener('mousemove', e => {
@@ -157,7 +177,7 @@ function pickSection(s, btn) {
   if (btn) setActive(btn);
   curSec = s.id;
   $('#secPanel').classList.remove('on');
-  if (window.WarshaRoom && ROOM_SECS.includes(s.id)) {
+  if (window.WarshaRoom && window.WarshaRoom.ok && ROOM_SECS.includes(s.id)) {
     window.WarshaRoom.select(s.id);
     setTimeout(() => { if (curSec === s.id && !$('#secPanel').classList.contains('on')) openSection(s); }, 1700);
   } else { openSection(s); }
@@ -184,9 +204,32 @@ function closeSection() {
   setActive($$('#rail button')[0]);
 }
 
+/* كروت HTML عادية لو الـ3D/الـCDN مش متاح — الورشة بتفضل شغالة بأي حال */
+function renderFallback() {
+  const box = $('#fallbackWall');
+  if (!box) return;
+  const n = x => x.toLocaleString('ar-EG');
+  box.hidden = false;
+  box.innerHTML = `<div class="fb-note">وضع بسيط — العرض الثلاثي الأبعاد مش محمّل على الجهاز ده (أو النت قطع الـCDN). كل حاجة شغالة زي ما هي.</div>` +
+    SECS.map(s => {
+      const c = CAT.filter(t => t.sec === s.id).length;
+      return `<button class="fb-card" data-sec="${s.id}"><i>${s.ico}</i><b>${s.ar}</b><span>${n(c)} أداة</span><em>${s.d}</em></button>`;
+    }).join('');
+  box.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => {
+    const s = SECS.find(x => x.id === b.dataset.sec);
+    if (s) openSection(s);
+  });
+}
+function hideFallback() {
+  const box = $('#fallbackWall');
+  if (box) { box.hidden = true; box.innerHTML = ''; }
+}
+window.addEventListener('warsha:ready', () => { hideFallback(); pushCounts(); });
+
 function renderHome() {
   closeSection();
-  if (window.WarshaRoom) window.WarshaRoom.reset();
+  if (window.WarshaRoom && window.WarshaRoom.ok) { hideFallback(); window.WarshaRoom.reset(); return; }
+  renderFallback();
   return;
   const wall = $('#wall');
   wall.innerHTML = '';
@@ -233,6 +276,7 @@ function renderSec(s, list) {
     el.className = 'tool';
     el.style.animationDelay = Math.min(i * 18, 500) + 'ms';
     el.innerHTML = `<b>${esc(t.name)}</b><span>${esc(t.ar || '')}</span>
+      ${(t.tags && t.tags.length) ? `<div class="tags">${t.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>` : ''}
       <div class="badges">${modeBadge(t)}</div>`;
     el.onclick = () => openDrawer(t);
     wall.appendChild(el);
@@ -246,10 +290,49 @@ function renderSec(s, list) {
 }
 
 /* ---------- search ---------- */
-function arQuery(q) {
-  const words = q.trim().split(/\s+/);
+/* توحيد الحروف العربي: إزالة/ازالة، خلفية/خلفيه … عشان البحث ميلفّش */
+function normAr(x) {
+  return String(x || '').toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+    .replace(/[^\w\u0600-\u06FF]+/g, ' ').trim();
+}
+/* ترتيب بالأهمية: الجملة كاملة الأول، وبعدين الكلمات، وبعدين الجزئي */
+function searchCat(q) {
+  const phrase = normAr(q);
+  if (!phrase) return [];
+  const words = phrase.split(' ').filter(Boolean);
   const extra = words.map(w => SYN[w] || '').join(' ');
-  return (q + ' ' + extra).toLowerCase();
+  const terms = [...new Set((phrase + ' ' + normAr(extra)).split(' ').filter(Boolean))];
+  const out = [];
+  for (const t of CAT) {
+    const name = normAr(t.name), ar = normAr(t.ar), kw = normAr(t.kw);
+    const tg = normAr((t.tags || []).join(' ')), sec = normAr(t.sec);
+    const all = name + ' ' + ar + ' ' + kw + ' ' + tg + ' ' + sec;
+    let s = 0, hit = 0;
+    if (name === phrase) s += 1000;
+    else if (name.includes(phrase)) s += 420;
+    if (ar.includes(phrase)) s += 240;
+    if (tg.includes(phrase)) s += 170;
+    if (kw.includes(phrase)) s += 130;
+    for (const term of terms) {
+      let h = 0;
+      if (name.includes(term)) h += 45 + (name.startsWith(term) ? 30 : 0);
+      if (tg.includes(term)) h += 24;
+      if (ar.includes(term)) h += 20;
+      if (kw.includes(term)) h += 11;
+      if (sec.includes(term)) h += 3;
+      if (h) { hit++; s += h; }
+    }
+    if (!hit) continue;
+    if (terms.every(term => all.includes(term))) s += 160;   // كل كلمات البحث موجودة
+    s += hit * 9;
+    s -= Math.min(26, name.length / 5);
+    out.push([s, t]);
+  }
+  out.sort((a, b) => b[0] - a[0]);
+  return out.map(x => x[1]);
 }
 let sTimer;
 $('#search').addEventListener('input', e => {
@@ -257,12 +340,7 @@ $('#search').addEventListener('input', e => {
   sTimer = setTimeout(() => {
     const q = e.target.value.trim();
     if (!q) { curSec = null; setActive($$('#rail button')[0]); renderHome(); return; }
-    const qq = arQuery(q);
-    const terms = qq.split(/\s+/).filter(Boolean);
-    const hits = CAT.filter(t => {
-      const hay = (t.name + ' ' + (t.kw || '') + ' ' + (t.ar || '') + ' ' + (t.lim || '') + ' ' + t.sec).toLowerCase();
-      return terms.some(term => hay.includes(term));
-    });
+    const hits = searchCat(q);
     const sec = { id: 'search', ar: 'نتايج البحث' };
     openSection(sec, hits);
   }, 180);
@@ -280,7 +358,8 @@ function openDrawer(t) {
   $('#dDesc').textContent = t.ar || t.kw || '—';
   $('#dBadges').innerHTML = (t.mode === 'open' ? '<span class="badge ok">مفتوح — بلا حدود</span>' : '<span class="badge free">رصيد مجاني</span>')
     + (t.acct === 'none' ? '<span class="badge acct">بدون حساب</span>' : '<span class="badge acct2">حساب مجاني</span>')
-    + (t.free === 'open' ? '<span class="badge open">مفتوح المصدر</span>' : '');
+    + (t.free === 'open' ? '<span class="badge open">مفتوح المصدر</span>' : '')
+    + ((t.tags || []).map(x => `<span class="badge">${esc(x)}</span>`).join(''));
   const notes = {
     open: 'مفتوح المصدر ومجاني بالكامل — تقدر تستخدمه من غير ما تدفع.',
     free: 'مجاني بالكامل حسب المصدر.',
@@ -431,11 +510,17 @@ $('#vGo').onclick = async () => {
 
 /* ---------- editor ---------- */
 const ed = { clips: [], sel: 0, video: null, dur: 0, speed: 1 };
+let blendSrc = null, blendA = 0;          // إطار المقطع السابق وقت الدمج
+/* إضافة مقطع من لينك (بيستعملها الفحص الآلي وكمان زر «حوّلها لفيديو» لو حبيت) */
+window.__warshaAddClip = (url, name) => {
+  ed.clips.push({ name: name || 'clip', url, dur: 0, start: 0, end: 0 });
+  renderClips();
+  selectClip(ed.clips.length - 1);
+};
 const eVideo = document.createElement('video');
 eVideo.playsInline = true; eVideo.muted = false; eVideo.crossOrigin = 'anonymous';
 
 $('#eFiles').onchange = e => addFiles([...e.target.files]);
-try { buildLuts(); } catch (e) { console.warn('luts', e); }
 $('#drop').addEventListener('dragover', e => { e.preventDefault(); });
 $('#drop').addEventListener('drop', e => { e.preventDefault(); addFiles([...e.dataTransfer.files]); });
 
@@ -490,6 +575,13 @@ function seekPreview() {
   eVideo.onseeked = () => drawEditorFrame(t);
 }
 const ck = $('#eCanvas');
+const BLEND_T = 0.5;                       // مدة الدمج بين مقطعين في التصدير
+function applyBlend(t, st) {
+  if (!blendSrc) return;
+  const p = Math.min(1, Math.max(0, (t - st) / BLEND_T));
+  blendA = 1 - p;
+  if (p >= 1) { blendSrc = null; blendA = 0; }
+}
 const cx = ck.getContext('2d', { willReadFrequently: true });
 
 function hex2rgb(h) {
@@ -519,29 +611,44 @@ function buildLuts() {
     box.appendChild(b);
   });
 }
+/* لازم بعد تعريف LUTS — قبل كده كان بيضرب ReferenceError ويتخفي في try/catch */
+try { buildLuts(); } catch (e) { window.__warshaErr('LUT: ' + e.message); }
 function drawEditorFrame() {
   const W = ck.width, H = ck.height;
   cx.filter = 'none';
   cx.fillStyle = $('#ckBg').value;
   cx.fillRect(0, 0, W, H);
   if (!eVideo.videoWidth) return;
+  /* الانتقالات بتقرا من مكان المؤشر الحقيقي (قص البداية/النهاية) */
+  const tr = ($('#eTrans') && $('#eTrans').value) || 'cut';
+  const st = clipStart(), en = clipEnd() || eVideo.duration || 0;
+  const t = eVideo.currentTime;
+  const F = Math.min(0.45, Math.max(0.12, (en - st) / 4));
+  let a = 0, sc = 1;
+  if (tr === 'zoom') {
+    const p = Math.min(1, Math.max(0, (t - st) / Math.max(0.001, en - st)));
+    sc = 1.06 - 0.06 * p;
+  }
+  if (tr === 'fadein' && t - st < F) a = 1 - (t - st) / F;
+  if (tr === 'fade') {
+    if (t - st < F) a = 1 - (t - st) / F;
+    if (en - t < F) a = Math.max(a, 1 - (en - t) / F);
+  }
   cx.save();
   cx.filter = (LUTS[ed.lut] && LUTS[ed.lut].f) || 'none';
-  cx.drawImage(eVideo, 0, 0, W, H);
+  if (sc !== 1) {
+    const dw = W * sc, dh = H * sc;
+    cx.drawImage(eVideo, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  } else {
+    cx.drawImage(eVideo, 0, 0, W, H);
+  }
   cx.restore();
-  const tr = ($('#eTrans') && $('#eTrans').value) || 'cut';
-  if (tr === 'fade' || tr === 'fadein' || tr === 'zoom') {
-    const st = ed._st || 0, en = ed._en || (ed._st || 0) + 1;
-    const t = eVideo.currentTime;
-    const F = 0.45;
-    let a = 0, sc = 1;
-    if (tr === 'zoom') { const p = Math.min(1, Math.max(0, (t - st) / Math.max(0.001, en - st))); sc = 1.06 - 0.06 * p; }
-    if (tr === 'fade' || tr === 'fadein') {
-      if (t - st < F) a = 1 - (t - st) / F;
-      if (tr === 'fade' && en - t < F) a = Math.max(a, 1 - (en - t) / F);
-    }
-    if (sc !== 1) { /* zoom applied below */ }
-    if (a > 0.001) { cx.fillStyle = `rgba(0,0,0,${a})`; cx.fillRect(0, 0, W, H); }
+  if (a > 0.001) { cx.fillStyle = `rgba(0,0,0,${a})`; cx.fillRect(0, 0, W, H); }
+  /* الدمج بين المقاطع في التصدير */
+  if (blendSrc && blendA > 0.001) {
+    cx.globalAlpha = Math.min(1, blendA);
+    cx.drawImage(blendSrc, 0, 0, W, H);
+    cx.globalAlpha = 1;
   }
   if ($('#ckOn').checked) {
     const [kr, kg, kb] = hex2rgb($('#ckColor').value);
@@ -580,8 +687,11 @@ $('#eGo').onclick = async () => {
     const stopped = new Promise(r => rec.onstop = r);
     rec.start(200);
 
+    const transMode = ($('#eTrans') && $('#eTrans').value) || 'cut';
+    blendSrc = null; blendA = 0;
     for (let i = 0; i < ed.clips.length; i++) {
       const c = ed.clips[i];
+      if (i === 0 || transMode === 'cut') { blendSrc = null; blendA = 0; }
       $('#eStatus').textContent = `بيصدّر المقطع ${i + 1} من ${ed.clips.length}…`;
       eVideo.src = c.url;
       eVideo.load();
@@ -610,6 +720,7 @@ $('#eGo').onclick = async () => {
           const t0 = performance.now();
           let lastT = eVideo.currentTime, lastMove = performance.now();
           const step = () => {
+            applyBlend(eVideo.currentTime, st);
             drawEditorFrame();
             if (eVideo.currentTime >= en || eVideo.ended) { eVideo.pause(); return resolve(); }
             if (Math.abs(eVideo.currentTime - lastT) > 0.001) { lastT = eVideo.currentTime; lastMove = performance.now(); }
@@ -623,10 +734,15 @@ $('#eGo').onclick = async () => {
         for (let f = 0; f < frames; f++) {
           eVideo.currentTime = st + (en - st) * (f / frames);
           await new Promise(r => { eVideo.onseeked = r; setTimeout(r, 120); });
+          applyBlend(eVideo.currentTime, st);
           drawEditorFrame();
           await new Promise(r => setTimeout(r, 1000 / fps));
         }
       }
+      const snap = document.createElement('canvas');
+      snap.width = W; snap.height = H;
+      snap.getContext('2d').drawImage(ck, 0, 0);
+      blendSrc = snap; blendA = 0;
     }
     rec.stop();
     await stopped;
