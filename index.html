@@ -16,9 +16,10 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="styles.css?v=42">
+<link rel="stylesheet" href="styles.css?v=43">
 </head>
 <body>
+<div class="err-bar" id="errBar" title="اضغط تخفيها"></div>
 
 <!-- ================= BOOT / ENTRANCE ================= -->
 <div id="boot" class="boot">
@@ -76,6 +77,7 @@
     <section class="wall-wrap">
       <canvas id="room3d"></canvas>
       <div id="holoLayer"></div>
+      <div class="fallback-wall" id="fallbackWall" hidden></div>
       <div class="sec-panel" id="secPanel" aria-hidden="true">
         <div class="sec-head">
           <button class="back-btn" id="secBack">‹ رجوع للأوضة</button>
@@ -247,17 +249,35 @@
     <section class="pane" id="pane-t2v">
       <div class="pane-grid">
         <div class="pane-form">
-          <label>الوصف</label>
+          <label>صورة متحركة من نص — صورة مولّدة + حركة كاميرا</label>
           <textarea id="t2vPrompt" rows="3" placeholder="مثال: pyramid at sunrise, cinematic drone shot"></textarea>
           <label>المدة: <b id="t2vDurLbl">5</b> ثانية</label>
           <input type="range" id="t2vDur" min="2" max="10" value="5" oninput="document.getElementById('t2vDurLbl').textContent=this.value">
-          <button class="cta wide" id="t2vGo">ولّد الفيديو</button>
-          <div class="hint" id="t2vStatus">بيولّد صورة من وصفك بموديل مجاني، وبعدين يعمل منها فيديو بحركة كاميرا — كله مجاني وبلا حدود. الفيديو الحقيقي بالـAI (Kling/PixVerse/Runway) محتاج رصيد يومي وموجود في الكتالوج.</div>
+          <button class="cta wide" id="t2vGo">اعمل الصورة المتحركة</button>
+          <div class="hint" id="t2vStatus">بيولّد صورة من وصفك بموديل مجاني، وبعدين يعمل منها فيديو بحركة كاميرا — كله مجاني وبلا حدود. ده مش فيديو AI حقيقي (اللي بيتحرك فيه الموضوع نفسه)؛ للفيديو الحقيقي: «توليد فيديو AI (Hugging Face)» في نفس الاستوديو.</div>
         </div>
         <div class="pane-out">
           <div class="frame" id="t2vFrame"><div class="frame-empty">الفيديو هيظهر هنا</div><video id="t2vOut" controls playsinline hidden></video></div>
-          <div class="row"><a id="t2vDl" class="ghost" hidden download="warsha-t2v.webm">تنزيل</a><span class="hint" id="t2vProg"></span></div>
+          <div class="row"><a id="t2vDl" class="ghost" hidden download="warsha-motion.webm">تنزيل</a><span class="hint" id="t2vProg"></span></div>
         </div>
+      </div>
+    </section>
+
+    <!-- LTX VIDEO (Hugging Face) -->
+    <section class="pane" id="pane-ltx">
+      <div class="pane-grid">
+        <div class="pane-form">
+          <label>توليد فيديو بالذكاء الاصطناعي — LTX-Video</label>
+          <p class="hint">مساحة مجانية على Hugging Face بتولّد فيديو حقيقي من وصف نصي أو من صورة — الحركة جوه المشهد نفسه، مش حركة كاميرا. بتفتح في تاب جديد لأن الموديل بيشتغل على سيرفراتهم مش على جهازك.</p>
+          <div class="limit-card">
+            <b>الحد الحقيقي اللي اتقاس</b>
+            <span>٥ لقطات × ٨ ثواني في اليوم بحساب مجاني</span>
+          </div>
+          <a class="cta wide" href="https://huggingface.co/spaces/Lightricks/ltx-video-distilled" target="_blank" rel="noopener">افتح LTX-Video ↗</a>
+          <div class="hint">محتاج حساب Hugging Face مجاني — إيميل وباسورد، مفيش كارت ومفيش اشتراك. الحد اليومي بيتحسب على حسابك، والطابور بيطول وقت الزحمة.</div>
+          <div class="hint">بدائل بنفس الفكرة بحدود مختلفة: Kling · PixVerse · Wan · HunyuanVideo — كلهم في الكتالوج تحت «توليد فيديو».</div>
+        </div>
+        <div class="pane-out"><div class="frame"><div class="frame-empty">المساحة بتفتح في تاب جديد — الفيديو بيتولّد عندهم وتنزّله من هناك</div></div></div>
       </div>
     </section>
 
@@ -282,7 +302,7 @@
           <div class="hint" id="soStatus">بيتم في المتصفح — مجاني بلا حدود ومفيش مية مائية.</div>
         </div>
         <div class="pane-out">
-          <div class="frame" id="soFrame"><div class="frame-empty">الفيديو هيظهر هنا</div><video id="soOut" controls playsinline hidden></video></div>
+          <div class="frame fit" id="soFrame"><div class="frame-empty">الفيديو هيظهر هنا</div><video id="soOut" controls playsinline hidden></video></div>
           <div class="row"><a id="soDl" class="ghost" hidden download="warsha-social.webm">تنزيل</a><span class="hint" id="soProg"></span></div>
         </div>
       </div>
@@ -293,7 +313,7 @@
       <div class="pane-grid">
         <div class="pane-form">
           <label>الترجمة / الكابشن</label>
-          <textarea id="capText" rows="8" placeholder="00:00:01,000 --> 00:00:03,500&#10;أول سطر كلام&#10;&#10;00:00:04,000 --> 00:00:06,000&#10;تاني سطر"></textarea>
+          <textarea id="capText" dir="ltr" rows="8" placeholder="00:00:01,000 --> 00:00:03,500&#10;أول سطر كلام&#10;&#10;00:00:04,000 --> 00:00:06,000&#10;تاني سطر"></textarea>
           <div class="row">
             <button class="cta" id="capSrt">نزّل SRT</button>
             <button class="ghost" id="capMic">اسمع من المايك</button>
@@ -319,8 +339,14 @@
           <input type="range" id="ttsPitch" min="0.6" max="1.6" step="0.05" value="1" oninput="document.getElementById('ttsPitchLbl').textContent=this.value">
           <div class="row"><button class="cta" id="ttsGo">اتكلم</button><button class="ghost" id="ttsStop">وقف</button></div>
           <div class="hint" id="ttsStatus">أصوات الجهاز العربية — مجانية بلا حدود وبلا نت. لو جهازك مفيهوش صوت عربي، نزّل حزمة الصوت العربي من إعدادات النظام.</div>
+          <label>ملف صوتي جاهز للمونتاج</label>
+          <button class="cta wide" id="ttsMp3">اعمل ملف MP3 ونزّله</button>
+          <div class="hint" id="ttsFileStatus">الصوت بيتولّد من خدمة الترجمة المجانية لجوجل عن طريق وسيط عام — من غير حساب ولا كارت. لو الوسيط وقع، استخدم «اتكلم» واسمع الصوت، أو نزّله مجانًا من TTSMaker.</div>
         </div>
-        <div class="pane-out"><div class="frame"><div class="frame-empty">الصوت بيطلع من سماعاتك مباشرة</div></div></div>
+        <div class="pane-out">
+          <div class="frame"><div class="frame-empty" id="ttsEmpty">الصوت بيطلع من سماعاتك مباشرة — والملف بيتنزّل من هنا</div><audio id="ttsAudio" controls hidden></audio></div>
+          <div class="row"><a id="ttsDl" class="ghost" hidden download="warsha-voice.mp3">تنزيل MP3</a><a class="ghost" href="https://ttsmaker.com" target="_blank" rel="noopener">TTSMaker مجانًا ↗</a></div>
+        </div>
       </div>
     </section>
 
@@ -439,9 +465,9 @@
 <script type="importmap">
 {"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}
 </script>
-<script src="app.js?v=18"></script>
-<script src="studios.js?v=1"></script>
-<script type="module" src="room.js?v=60"></script>
+<script src="app.js?v=19"></script>
+<script src="studios.js?v=2"></script>
+<script type="module" src="room.js?v=61"></script>
 <div id="iosHint" class="ios-hint" hidden>
   <b>ثبّت ورشة على الآيفون</b>
   <span>اضغط زر المشاركة في سفاري، وبعدين «إضافة إلى الشاشة الرئيسية».</span>
