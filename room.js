@@ -20,16 +20,17 @@ const canvas = document.getElementById('room3d');
 const layer = document.getElementById('holoLayer');
 const beamEl = document.getElementById('beam');
 let renderer, scene, camera, clock, raycaster, composer, flashEl, flashT = 0;
-const USE_BLOOM = (() => {
+const GPU_NAME = (() => {
   try {
     const gl = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl');
     const dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
-    const name = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
-    if (/swiftshader|software|basic render/i.test(name)) return false;
-    return (navigator.hardwareConcurrency || 4) >= 4;
-  } catch (e) { return false; }
+    return dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+  } catch (e) { return ''; }
 })();
+const LITE = /swiftshader|software|basic render|llvmpipe/i.test(GPU_NAME) || (navigator.hardwareConcurrency || 4) < 4;
+const USE_BLOOM = !LITE;
 let stars, starGeo, starPos, starN = 1600;
+if (LITE) starN = 520;
 let sun, sunGlow, worlds = [], holos = [], dust, dustPos, nebulas = [], shooters = [], belt;
 let intro = false, warp = 0, camTween = null, hovered = null, selected = null, titleEl;
 const pointer = new THREE.Vector2(0, 0);
@@ -46,7 +47,7 @@ function radialTex(inner, outer, size = 256) {
 
 function build() {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(LITE ? 1 : Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.5;
   flashEl = document.createElement('div'); flashEl.id = 'flash'; document.body.appendChild(flashEl);
@@ -86,7 +87,7 @@ function build() {
     ['rgba(120,140,255,.55)', 'rgba(50,50,170,.18)', 150, 10, -240],
     ['rgba(255,240,200,.45)', 'rgba(200,150,60,.16)', 120, -120, -40],
   ];
-  nebs.forEach(([a, b, s, x, z]) => {
+  (LITE ? nebs.slice(0, 3) : nebs).forEach(([a, b, s, x, z]) => {
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex(a, b), transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
     sp.scale.set(s, s, 1); sp.position.set(x, (Math.random() - 0.5) * 40, z);
     scene.add(sp); nebulas.push(sp);
@@ -134,9 +135,10 @@ function build() {
   /* ---------- حزام كويكبات ---------- */
   const rockGeo = new THREE.IcosahedronGeometry(1, 0);
   const rockMat = new THREE.MeshStandardMaterial({ color: '#b9a98c', emissive: '#3a2f1e', roughness: 0.85 });
-  belt = new THREE.InstancedMesh(rockGeo, rockMat, 320);
+  const ROCKN = LITE ? 90 : 320;
+  belt = new THREE.InstancedMesh(rockGeo, rockMat, ROCKN);
   const mtx = new THREE.Matrix4(), qq = new THREE.Quaternion(), sv = new THREE.Vector3(), pv = new THREE.Vector3();
-  for (let i = 0; i < 320; i++) {
+  for (let i = 0; i < ROCKN; i++) {
     const a = Math.random() * Math.PI * 2, r = 27 + Math.random() * 7;
     pv.set(Math.cos(a) * r, (Math.random() - 0.5) * 1.8, Math.sin(a) * r);
     const sc2 = 0.14 + Math.random() * 0.3;
@@ -149,7 +151,7 @@ function build() {
   scene.add(belt);
 
   /* ---------- غبار ---------- */
-  const N = 1200;
+  const N = LITE ? 320 : 1200;
   dustPos = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) {
     const a = Math.random() * Math.PI * 2, r = 4 + Math.random() * 30;
@@ -325,7 +327,7 @@ function animate() {
     camera.lookAt(0, 0, 0);
   }
 
-  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const dpr = LITE ? 1 : Math.min(devicePixelRatio || 1, 2);
   if (Math.abs(canvas.width - Math.round(canvas.clientWidth * dpr)) > 2 || Math.abs(canvas.height - Math.round(canvas.clientHeight * dpr)) > 2) resize();
   /* البلوم بيتفعّل بس على جهاز كويس — على الريندر البطئ بيعلّق الصفحة */
   if (USE_BLOOM) {
