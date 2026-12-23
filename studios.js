@@ -299,8 +299,7 @@
     if ($('#projBtn')) $('#projBtn').onclick = () => { $('#projModal').hidden = false; renderProjects(); };
     if ($('#projX')) $('#projX').onclick = () => { $('#projModal').hidden = true; };
     if ($('#projSave')) $('#projSave').onclick = async () => {
-      const name = prompt('اسم المشروع؟', 'مشروع ' + new Date().toLocaleDateString('ar-EG'));
-      if (!name) return;
+      const name = 'مشروع ' + new Date().toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
       await DB.put({ id: 'p' + Date.now(), name, at: Date.now(), data: snapshot() });
       $('#projStatus').textContent = 'اتحفظ على جهازك.';
       renderProjects();
