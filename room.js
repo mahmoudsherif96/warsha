@@ -46,6 +46,7 @@ let stars, starGeo, starPos, starN = 1600;
 if (LITE) starN = 300;
 let sun, sunGlow, worlds = [], holos = [], dust, dustPos, nebulas = [], shooters = [], belt;
 let intro = false, warp = 0, camTween = null, hovered = null, selected = null, titleEl;
+let introT0 = 0, revealAll = false, revealStart = 1.02;
 const pointer = new THREE.Vector2(0, 0);
 const clockStart = () => performance.now() / 1000;
 
@@ -288,9 +289,23 @@ export function setCounts(map) {
   });
 }
 
-export function enter() {
-  intro = true; warp = 0.0001;
+export function enter(fast) {
+  intro = true;
+  introT0 = performance.now() / 1000;
+  revealAll = !!fast;
+  revealStart = fast ? 0 : 1.02;
+  worlds.forEach(w => { w.spawned = false; w.el.classList.remove('spawn'); });
+  if (fast) {
+    warp = 1.75; flashT = 1;
+    camera.position.set(0, PORT0 ? 8 : CAM_Y, CAM_R);
+    camera.lookAt(0, 0, 0);
+    if (layer) layer.style.opacity = '1';
+    return;
+  }
+  warp = 0.0001; flashT = 0;
   camera.position.set(0, 2, PORT0 ? 132 : 128);
+  camera.fov = 84; camera.updateProjectionMatrix();
+  if (layer) layer.style.opacity = '0';
   camTween = { from: new THREE.Vector3(0, 2, PORT0 ? 132 : 128), to: new THREE.Vector3(0, PORT0 ? 8 : CAM_Y, CAM_R), lookFrom: new THREE.Vector3(0, 2, 0), lookTo: new THREE.Vector3(0, 0, 0), t: 0 };
 }
 
@@ -305,10 +320,11 @@ function animate() {
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.elapsedTime;
 
-  /* انطلاق بسرعة الضوء لأول ~2.4 ثانية */
-  if (warp > 0 && warp < 1.7) {
+  /* انطلاق بسرعة الضوء: أول ثانية */
+  const it = intro ? (performance.now() / 1000 - introT0) : 99;
+  if (!revealAll && warp > 0 && warp < 1.02) {
     warp += dt;
-    const sp = 60 + warp * 190;
+    const sp = 90 + warp * 430;
     const arr = starGeo.attributes.position.array;
     for (let i = 0; i < starN; i++) {
       let z = arr[i * 6 + 2] + sp * dt;
@@ -318,12 +334,19 @@ function animate() {
     }
     starGeo.attributes.position.needsUpdate = true;
     stars.material.opacity = 1;
-  } else if (warp >= 1.7) {
-    if (flashT === 0) { flashT = 1; if (flashEl) { flashEl.style.opacity = '0.9'; setTimeout(() => { flashEl.style.opacity = '0'; }, 60); } }
+  } else if (warp >= 1.02) {
+    if (flashT === 0) { flashT = 1; if (flashEl) { flashEl.style.opacity = '1'; setTimeout(() => { flashEl.style.opacity = '0'; }, 90); } }
     const arr = starGeo.attributes.position.array;
     for (let i = 0; i < starN; i++) arr[i * 6 + 5] = arr[i * 6 + 2] + 0.35;
     starGeo.attributes.position.needsUpdate = true;
     stars.material.opacity = 0.55;
+  }
+
+  /* انقباض مجال الرؤية = إحساس الاندفاع */
+  if (intro && !revealAll && it < 1.6) {
+    const f = Math.max(0, 1 - it / 1.02);
+    const nf = 58 + 26 * f;
+    if (Math.abs(camera.fov - nf) > 0.05) { camera.fov = nf; camera.updateProjectionMatrix(); }
   }
 
   nebulas.forEach((n, i) => { n.material.opacity = 0.8 + 0.16 * Math.sin(t * 0.25 + i); n.material.rotation += 0.0004; });
@@ -366,8 +389,19 @@ function animate() {
         `translate3d(${gx.toFixed(1)}px, ${(gy + fl).toFixed(1)}px, 0) ` +
         `translate(-50%,-50%) perspective(1100px) ` +
         `rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) translateZ(${lift}px) ` +
-        `scale(${(sc2 * (isNear ? 1.10 : 1)).toFixed(3)})`;
-      w.el.style.opacity = '1';
+        `scale(${(sc2 * (isNear ? 1.10 : 1) * (0.35 + 0.65 * ez)).toFixed(3)})`;
+      /* تكوّن الكروت واحد ورا التاني */
+      let rv = 1;
+      if (intro && !revealAll) {
+        rv = Math.max(0, Math.min(1, (it - (revealStart + idx * 0.055)) / 0.30));
+        if (rv > 0 && !w.spawned) {
+          w.spawned = true;
+          w.el.classList.add('spawn');
+          setTimeout(() => w.el.classList.remove('spawn'), 620);
+        }
+      }
+      const ez = 1 - Math.pow(1 - rv, 3);
+      w.el.style.opacity = rv >= 0.995 ? '1' : rv.toFixed(2);
       w.el.style.zIndex = String(200 + idx + (isNear ? 100 : 0));
       w.planet.visible = false;
       return;
@@ -392,6 +426,7 @@ function animate() {
     layer.style.transform =
       `perspective(1400px) rotateY(${ly.toFixed(2)}deg) rotateX(${lx.toFixed(2)}deg) ` +
       `translateY(${(Math.sin(t * 0.4) * 3).toFixed(1)}px) scale(${(1 + Math.sin(t * 0.17) * 0.012).toFixed(4)})`;
+    if (intro && !revealAll && !selected) layer.style.opacity = it < revealStart ? '0' : '1';
     if (hovered) layer.classList.add('has-hover'); else layer.classList.remove('has-hover');
   }
 
