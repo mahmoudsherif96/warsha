@@ -5,15 +5,21 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
 const SECTIONS = [
-  { id: 'image-gen', ar: 'توليد صور', n: 90, ico: '✦', col: '#7fe3ff' },
-  { id: 'video-gen', ar: 'توليد فيديو', n: 63, ico: '▶', col: '#ffb86b' },
-  { id: 'video-edit', ar: 'مونتاج', n: 94, ico: '✂', col: '#c9a25c' },
-  { id: 'image-edit', ar: 'تعديل صور', n: 105, ico: '◐', col: '#9b8cff' },
-  { id: 'upscale', ar: 'رفع جودة', n: 10, ico: '⤢', col: '#6bffd2' },
-  { id: 'audio', ar: 'صوت', n: 127, ico: '♪', col: '#ff9de0' },
-  { id: 'design', ar: 'تصميم', n: 411, ico: '◈', col: '#ffd166' },
-  { id: 'animation', ar: 'أنيميشن', n: 59, ico: '◉', col: '#8affc1' },
-  { id: 'stock', ar: 'مكتبات مجانية', n: 41, ico: '▦', col: '#a8d8ff' },
+  { id: 'image-gen', ar: 'توليد صور', n: 35, ico: '✦', col: '#7fe3ff' },
+  { id: 'video-gen', ar: 'توليد فيديو', n: 39, ico: '▶', col: '#ffb86b' },
+  { id: 'video-edit', ar: 'مونتاج', n: 36, ico: '✂', col: '#c9a25c' },
+  { id: 'image-edit', ar: 'تعديل صور', n: 30, ico: '◐', col: '#9b8cff' },
+  { id: 'upscale', ar: 'رفع جودة', n: 20, ico: '⤢', col: '#6bffd2' },
+  { id: 'audio', ar: 'صوت', n: 46, ico: '♪', col: '#ff9de0' },
+  { id: 'design', ar: 'تصميم', n: 41, ico: '◈', col: '#ffd166' },
+  { id: 'animation', ar: 'أنيميشن', n: 32, ico: '◉', col: '#8affc1' },
+  { id: 'stock', ar: 'مكتبات مجانية', n: 30, ico: '▦', col: '#a8d8ff' },
+  { id: 'chroma', ar: 'كروما وخلفية', n: 29, ico: '▣', col: '#66ffc9' },
+  { id: 'transcribe', ar: 'تفريغ وكابشن', n: 40, ico: '❝', col: '#c0b3ff' },
+  { id: 'script', ar: 'كتابة وسكربت', n: 22, ico: '✎', col: '#ffe08a' },
+  { id: 'social', ar: 'سوشيال', n: 10, ico: '◎', col: '#ff9fb0' },
+  { id: '3d', ar: 'ثري دي', n: 10, ico: '⬢', col: '#8ad4ff' },
+  { id: 'avatar', ar: 'أفاتار', n: 8, ico: '☺', col: '#ffb0e8' },
 ];
 
 const canvas = document.getElementById('room3d');
@@ -243,6 +249,15 @@ export function reset() {
   setTimeout(() => window.Warsha && window.Warsha.onBack(), 60);
 }
 
+export function setCounts(map) {
+  if (!map) return;
+  worlds.forEach(w => {
+    if (map[w.id] == null) return;
+    const cnt = w.el.querySelector('.cnt');
+    if (cnt) cnt.textContent = map[w.id] + ' أداة';
+  });
+}
+
 export function enter() {
   intro = true; warp = 0.0001;
   camera.position.set(0, 2, PORT0 ? 132 : 96);
@@ -367,5 +382,5 @@ function safeBuild() {
   if (NOGL) return;
   try { build(); } catch (e) { console.warn('3D off', e); }
 }
-window.WarshaRoom = { select, reset, enter, build: safeBuild };
+window.WarshaRoom = { select, reset, enter, setCounts, build: safeBuild };
 if (document.readyState !== 'loading') safeBuild(); else window.addEventListener('DOMContentLoaded', safeBuild);
