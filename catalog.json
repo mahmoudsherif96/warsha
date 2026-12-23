@@ -14,7 +14,7 @@
 "name": "FreeCAD",
 "url": "https://www.freecadweb.org/",
 "sec": "animation",
-"en": "a free and open-source multiplatform 3D parametric modeler. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![open-source.svg](https://github.com/LisaDziuba/",
+"en": "a free and open-source multiplatform 3D parametric modeler. ![open-source.svg](https://github.com/LisaDziuba/",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -24,7 +24,7 @@
 "name": "Mantra",
 "url": "https://jeremyckahn.github.io/mantra/",
 "sec": "animation",
-"en": "a web-based timeline animation tool. ![open-source.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/open-source.svg)",
+"en": "a web-based timeline animation tool.",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -64,7 +64,7 @@
 "name": "OpenSCAD",
 "url": "https://www.openscad.org/",
 "sec": "animation",
-"en": "a software for creating solid 3D CAD objects. ![open-source.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/open-source.svg)",
+"en": "a software for creating solid 3D CAD objects.",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -104,7 +104,7 @@
 "name": "Stylie",
 "url": "https://jeremyckahn.github.io/stylie/",
 "sec": "animation",
-"en": "a web-based graphical CSS3 animation tool. ![open-source.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/open-source.svg)",
+"en": "a web-based graphical CSS3 animation tool.",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -134,7 +134,7 @@
 "name": "GSAP",
 "url": "https://greensock.com/",
 "sec": "animation",
-"en": "a suite of tools for scripted, high-performance HTML5 animations in all major browsers. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a suite of tools for scripted, high-performance HTML5 animations in all major browsers.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -144,7 +144,7 @@
 "name": "Kumu.io",
 "url": "https://kumu.io/",
 "sec": "animation",
-"en": "Relationship maps with animation, decorations, filters, clustering, spreadsheet imports, etc. The free tier allows unlimited public projects. Graph size unlimited. Free private projects for students. ",
+"en": "Relationship maps with animation, decorations, filters, clustering, spreadsheet imports, etc. The free tier allows unlimited public projects. Graph size unlimited. Free private projects for students.",
 "ar": "",
 "free": "free",
 "src": "free-for-dev"
@@ -174,7 +174,7 @@
 "name": "Naker.Story",
 "url": "https://naker.io/naker-story.html",
 "sec": "animation",
-"en": "make your web content interactive to engage your visitors like never before thanks to 3D. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "make your web content interactive to engage your visitors like never before thanks to 3D.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -184,7 +184,7 @@
 "name": "OFFEO",
 "url": "https://offeo.com/",
 "sec": "animation",
-"en": "an online video maker for small businesses to create video ads like the Big Brands without the big budget. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "an online video maker for small businesses to create video ads like the Big Brands without the big budget.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -194,7 +194,7 @@
 "name": "StorySwag",
 "url": "https://storyswag.co",
 "sec": "animation",
-"en": "create stylish animated posts for Instagram and Facebook in just a few taps, all from your mobile phone. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![ma",
+"en": "create stylish animated posts for Instagram and Facebook in just a few taps, all from your mobile phone. ![ma",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -204,7 +204,7 @@
 "name": "Tinkercad",
 "url": "https://www.tinkercad.com",
 "sec": "animation",
-"en": "a free, easy-to-use app for 3D design, electronics, and coding. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a free, easy-to-use app for 3D design, electronics, and coding.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -404,7 +404,7 @@
 "name": "Kite Compositor",
 "url": "https://kiteapp.co/",
 "sec": "animation",
-"en": "a powerful animation and prototyping application for Mac & iOS. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "a powerful animation and prototyping application for Mac & iOS.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
@@ -504,7 +504,7 @@
 "name": "Spirit",
 "url": "https://spiritapp.io/",
 "sec": "animation",
-"en": "the animation tool that helps you to create and manage the animations real-time in the browser. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "the animation tool that helps you to create and manage the animations real-time in the browser.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
@@ -524,7 +524,7 @@
 "name": "Tumult Hype",
 "url": "https://tumult.com/hype/",
 "sec": "animation",
-"en": "the HTML5 animation/interactives creation app for macOS. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "the HTML5 animation/interactives creation app for macOS.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
@@ -654,7 +654,7 @@
 "name": "Handy",
 "url": "https://handy.computer/",
 "sec": "audio",
-"en": "A desktop application for offline speech transcription into text fields on Windows, macOS, and Linux. [#opensource](https://github.com/cjpais/Handy)",
+"en": "A desktop application for offline speech transcription into text fields on Windows, macOS, and Linux. [#opensource]",
 "ar": "",
 "free": "open",
 "src": "Awesome Generative AI"
@@ -714,7 +714,7 @@
 "name": "Sonic Pi",
 "url": "https://sonic-pi.net/",
 "sec": "audio",
-"en": "a live coding music synth. ![open-source.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/open-source.svg) ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/",
+"en": "a live coding music synth. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -744,7 +744,7 @@
 "name": "Vibe Transcribe",
 "url": "https://thewh1teagle.github.io/vibe/",
 "sec": "audio",
-"en": "All-in-one solution for effortless audio and video transcription. [#opensource](https://github.com/thewh1teagle/vibe)",
+"en": "All-in-one solution for effortless audio and video transcription. [#opensource]",
 "ar": "",
 "free": "open",
 "src": "Awesome Generative AI"
@@ -754,7 +754,7 @@
 "name": "VoiceStudio",
 "url": "https://voicestudio.sh/",
 "sec": "audio",
-"en": "A local AI voice studio for speech generation, voice cloning, voice design, dubbing, and transcription. [#opensource](https://github.com/debpalash/VoiceStudio)",
+"en": "A local AI voice studio for speech generation, voice cloning, voice design, dubbing, and transcription. [#opensource]",
 "ar": "",
 "free": "open",
 "src": "Awesome Generative AI"
@@ -764,7 +764,7 @@
 "name": "Whisper",
 "url": "https://openai.com/index/whisper/",
 "sec": "audio",
-"en": "Robust speech recognition via large-scale weak supervision. [#opensource](https://github.com/openai/whisper)",
+"en": "Robust speech recognition via large-scale weak supervision. [#opensource]",
 "ar": "",
 "free": "open",
 "src": "Awesome Generative AI"
@@ -774,7 +774,7 @@
 "name": "whisper-ctranslate2",
 "url": "https://github.com/Softcatala/whisper-ctranslate2",
 "sec": "audio",
-"en": "A Whisper CLI client compatible with the original OpenAI client, using CTranslate2 for faster inference. [#opensource](https://github.com/Softcatala/whisper-ctranslate2)",
+"en": "A Whisper CLI client compatible with the original OpenAI client, using CTranslate2 for faster inference. [#opensource]",
 "ar": "",
 "free": "open",
 "src": "Awesome Generative AI"
@@ -794,7 +794,7 @@
 "name": "AICaller.io",
 "url": "https://aicaller.io/?ref=v",
 "sec": "audio",
-"en": "AICaller is a simple-to-use automated bulk calling solution that uses the latest Generative AI technology to trigger phone calls for you and get things done. It can do things like lead qualification, ",
+"en": "AICaller is a simple-to-use automated bulk calling solution that uses the latest Generative AI technology to trigger phone calls for you and get things done. It can do things like lead qualification,",
 "ar": "",
 "free": "free",
 "src": "Awesome AI Tools (mahseema)"
@@ -804,7 +804,7 @@
 "name": "Bensound",
 "url": "https://www.bensound.com/",
 "sec": "audio",
-"en": "download creative commons music, royalty free music for free and use it in your project. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "download creative commons music, royalty free music for free and use it in your project.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -824,7 +824,7 @@
 "name": "Chanty.com",
 "url": "https://chanty.com/",
 "sec": "audio",
-"en": "Chanty is another alternative to Slack. It has a free forever plan for small teams (up to 10) with unlimited public and private conversations, searchable history, unlimited 1:1 audio calls, unlimited ",
+"en": "Chanty is another alternative to Slack. It has a free forever plan for small teams (up to 10) with unlimited public and private conversations, searchable history, unlimited 1:1 audio calls, unlimited",
 "ar": "",
 "free": "free",
 "src": "free-for-dev"
@@ -864,7 +864,7 @@
 "name": "Fugue Music",
 "url": "https://icons8.com/music",
 "sec": "audio",
-"en": "download free background music for your videos. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "download free background music for your videos.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -904,7 +904,7 @@
 "name": "Wistia Music",
 "url": "https://wistia.com/resources/music",
 "sec": "audio",
-"en": "download some free background tracks to add energy and emotion to your videos. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "download some free background tracks to add energy and emotion to your videos.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -1864,7 +1864,7 @@
 "name": "Accessible Palette Builder",
 "url": "https://toolness.github.io/accessible-color-matrix/",
 "sec": "design",
-"en": "an Elm-based prototype to help designers build accessible color palettes. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) [![open-source.svg](https://github.",
+"en": "an Elm-based prototype to help designers build accessible color palettes. [![open-source.svg](https://github.",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -1874,7 +1874,7 @@
 "name": "Akira",
 "url": "https://github.com/akiraux/Akira",
 "sec": "design",
-"en": "native Linux App for UI and UX Design built in Vala and Gtk. ![open-source.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/open-source.svg)",
+"en": "native Linux App for UI and UX Design built in Vala and Gtk.",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -1894,7 +1894,7 @@
 "name": "Color Deck",
 "url": "https://color.obscuredetour.com/",
 "sec": "design",
-"en": "an HSL driven color palette collection. It's also open-source. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) [![open-source.svg](https://github.com/LisaDzi",
+"en": "an HSL driven color palette collection. It's also open-source. [![open-source.svg](https://github.com/LisaDzi",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -1904,7 +1904,7 @@
 "name": "Colorpicker",
 "url": "https://colorpicker.crea-th.at/",
 "sec": "design",
-"en": "a complete and open-source color manipulation tool with picking. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![open-source.svg](https://github.com/LisaDz",
+"en": "a complete and open-source color manipulation tool with picking. ![open-source.svg](https://github.com/LisaDz",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -1914,7 +1914,7 @@
 "name": "CoreUI Icons",
 "url": "https://coreui.io/icons/",
 "sec": "design",
-"en": "premium designed free icon set with marks in SVG, Webfont and raster formats. ![open-source.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/open-source.svg)",
+"en": "premium designed free icon set with marks in SVG, Webfont and raster formats.",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -1924,7 +1924,7 @@
 "name": "DSK",
 "url": "https://rundsk.com",
 "sec": "design",
-"en": "short for “Design System Kit” – a workbench for collaboratively creating Design Systems. ![open-source.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/open-source.svg) ![free",
+"en": "short for “Design System Kit” – a workbench for collaboratively creating Design Systems. ![free",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -1934,7 +1934,7 @@
 "name": "EasyLogic Studio",
 "url": "https://www.easylogic.studio/",
 "sec": "design",
-"en": "fantastic css+svg design tool, also it is converted into code as shown.![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![open-source.svg](https://github.com/",
+"en": "fantastic css+svg design tool, also it is converted into code as shown. ![open-source.svg](https://github.com/",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -1944,7 +1944,7 @@
 "name": "EOS Design System",
 "url": "https://www.eosdesignsystem.com",
 "sec": "design",
-"en": "an open-source and customizable built on top of Bootstrap following the Atomic Design concept. ![open-source.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/open-source.svg)",
+"en": "an open-source and customizable built on top of Bootstrap following the Atomic Design concept.",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -1954,7 +1954,7 @@
 "name": "Eva Design System",
 "url": "https://eva.design/",
 "sec": "design",
-"en": "customizable design system, available for Sketch with Mobile and Web component libraries. ![open-source.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/open-source.svg) ![fre",
+"en": "customizable design system, available for Sketch with Mobile and Web component libraries. ![fre",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -1974,7 +1974,7 @@
 "name": "Font Awesome",
 "url": "https://fontawesome.com/",
 "sec": "design",
-"en": "the web's most popular icon set and toolkit, also it's open source. [![open-source.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/open-source.svg)](https://github.com/FortAw",
+"en": "the web's most popular icon set and toolkit, also it's open source. [](https://github.com/FortAw",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -1984,7 +1984,7 @@
 "name": "Fontello",
 "url": "http://fontello.com/",
 "sec": "design",
-"en": "tool to build custom fonts with icons, also open source. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) [![open-source.svg](https://github.com/LisaDziuba/Aw",
+"en": "tool to build custom fonts with icons, also open source. [![open-source.svg](https://github.com/LisaDziuba/Aw",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2010,6 +2010,16 @@
 "src": "free-for-dev"
 },
 {
+"id": "heiss-ui-github",
+"name": "HEISS UI",
+"url": "https://github.com/tristmeister/HEISS-UI",
+"sec": "design",
+"en": "] 🖼️ — Open-source (MIT), self-hosted image-first front end for ComfyUI with 28 built-in image and video model families, custom workflow import, Lo",
+"ar": "",
+"free": "open",
+"src": "Awesome Image Generation AI"
+},
+{
 "id": "inkscape-inkscape",
 "name": "Inkscape",
 "url": "https://inkscape.org",
@@ -2024,7 +2034,7 @@
 "name": "Ionicons",
 "url": "https://ionicons.com/",
 "sec": "design",
-"en": "beautifully crafted open source icons. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "beautifully crafted open source icons.",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2034,7 +2044,7 @@
 "name": "Krita",
 "url": "https://krita.org/en/",
 "sec": "design",
-"en": "a free painting and graphic design software considered a good alternative to Adobe Photoshop. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![open-source.s",
+"en": "a free painting and graphic design software considered a good alternative to Adobe Photoshop. ![open-source.s",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2054,7 +2064,7 @@
 "name": "Material Colors Native",
 "url": "https://github.com/BafS/Material-Colors-native",
 "sec": "design",
-"en": "Google's material design color palette in the form of a mac app. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![open-source.svg](https://github.com/LisaDz",
+"en": "Google's material design color palette in the form of a mac app. ![open-source.svg](https://github.com/LisaDz",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2064,7 +2074,7 @@
 "name": "Material Design Icons",
 "url": "https://materialdesignicons.com/",
 "sec": "design",
-"en": "free material design icons made possible by open source contributons. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![open-source.svg](https://github.com/L",
+"en": "free material design icons made possible by open source contributons. ![open-source.svg](https://github.com/L",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2074,7 +2084,7 @@
 "name": "Material Design Palette Generator",
 "url": "https://materialpalettes.com/",
 "sec": "design",
-"en": "get perfect Material Design color palettes from any hex color. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![open-source.svg](https://github.com/LisaDziu",
+"en": "get perfect Material Design color palettes from any hex color. ![open-source.svg](https://github.com/LisaDziu",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2084,7 +2094,7 @@
 "name": "Mega Doodles Pack",
 "url": "https://github.com/MariaLetta/mega-doodles-pack",
 "sec": "design",
-"en": "big vector pack with hand-drawn doodles for presentations, social media, blog posts and so on. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![open-source.",
+"en": "big vector pack with hand-drawn doodles for presentations, social media, blog posts and so on. ![open-source.",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2114,7 +2124,7 @@
 "name": "React Color",
 "url": "http://casesandberg.github.io/react-color/",
 "sec": "design",
-"en": "a collection of color pickers from Sketch, Photoshop, Chrome. It‘s free and open-source. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) [![open-source.svg](",
+"en": "a collection of color pickers from Sketch, Photoshop, Chrome. It‘s free and open-source. [![open-source.svg](",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2164,7 +2174,7 @@
 "name": "Tint & Shade Generator",
 "url": "https://maketintsandshades.com/",
 "sec": "design",
-"en": "display tints and shades of a given hex color in 10% increments. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![open-source.svg](https://github.com/LisaDz",
+"en": "display tints and shades of a given hex color in 10% increments. ![open-source.svg](https://github.com/LisaDz",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2174,7 +2184,7 @@
 "name": "Web Font Preview",
 "url": "https://webfontpreview.com/",
 "sec": "design",
-"en": "preview Google Font pairings with components and site templates. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) [![open-source.svg](https://github.com/LisaD",
+"en": "preview Google Font pairings with components and site templates. [![open-source.svg](https://github.com/LisaD",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2194,7 +2204,7 @@
 "name": "Wireflow",
 "url": "http://wireflow.co",
 "sec": "design",
-"en": "free, online and open source tool for creating beautiful user flow prototypes. [![open-source.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/open-source.svg)](https://github",
+"en": "free, online and open source tool for creating beautiful user flow prototypes. [](https://github",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2204,7 +2214,7 @@
 "name": "90 Examples",
 "url": "http://clrs.cc/a11y/",
 "sec": "design",
-"en": "a free collection of accessible color themes. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a free collection of accessible color themes.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2214,7 +2224,7 @@
 "name": "Absurd Design",
 "url": "https://absurd.design",
 "sec": "design",
-"en": "free surrealist illustrations for your projects. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "free surrealist illustrations for your projects.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2234,7 +2244,7 @@
 "name": "Adobe XD",
 "url": "https://www.adobe.com/products/xd.html",
 "sec": "design",
-"en": "design, prototype, and share any user experience, from websites and mobile apps to voice interactions. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "design, prototype, and share any user experience, from websites and mobile apps to voice interactions.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2244,7 +2254,7 @@
 "name": "app.page",
 "url": "https://app.page",
 "sec": "design",
-"en": "A website builder for landing, support and privacy pages that app stores ask for. Free for 1 app, and includes access to all themes, multi-language support, free subdomain with a small app.page badge ",
+"en": "A website builder for landing, support and privacy pages that app stores ask for. Free for 1 app, and includes access to all themes, multi-language support, free subdomain with a small app.page badge",
 "ar": "",
 "free": "free",
 "src": "free-for-dev"
@@ -2254,7 +2264,7 @@
 "name": "BeFonts",
 "url": "https://befonts.com/",
 "sec": "design",
-"en": "a Decent collection of free fonts. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a Decent collection of free fonts.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2264,7 +2274,7 @@
 "name": "Behance",
 "url": "https://www.behance.net/",
 "sec": "design",
-"en": "an online platform to showcase & discover creative work. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "an online platform to showcase & discover creative work.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2274,7 +2284,7 @@
 "name": "Behance Free Fonts",
 "url": "https://www.behance.net/search/?search=free%20font",
 "sec": "design",
-"en": "a list of free fonts uploaded on Behance. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a list of free fonts uploaded on Behance.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2294,7 +2304,7 @@
 "name": "Blend",
 "url": "http://www.colinkeany.com/blend/",
 "sec": "design",
-"en": "create and customize beautiful CSS3 gradients. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "create and customize beautiful CSS3 gradients.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2304,7 +2314,7 @@
 "name": "Blobmaker",
 "url": "https://www.blobmaker.app/",
 "sec": "design",
-"en": "create vector blob illustrations in the browser, with varying colour, complexity and contrast. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "create vector blob illustrations in the browser, with varying colour, complexity and contrast.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2324,7 +2334,7 @@
 "name": "Blush",
 "url": "https://blush.design/",
 "sec": "design",
-"en": "create, mix and customize illustrations made by artists around the world. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![Figma](https://github.com/LisaDzi",
+"en": "create, mix and customize illustrations made by artists around the world. ![Figma](https://github.com/LisaDzi",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2354,7 +2364,7 @@
 "name": "Calcolor",
 "url": "https://calcolor.co",
 "sec": "design",
-"en": "a web-based color palette management tool which provides a new way to interact with digital colors. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a web-based color palette management tool which provides a new way to interact with digital colors.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2384,7 +2394,7 @@
 "name": "Carrd",
 "url": "https://carrd.co/",
 "sec": "design",
-"en": "simple, free, fully responsive one-page sites for pretty much anything. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "simple, free, fully responsive one-page sites for pretty much anything.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2394,7 +2404,7 @@
 "name": "Chroma",
 "url": "https://chroma.spencerhamm.com/",
 "sec": "design",
-"en": "free web app which allows you to identify the color. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "free web app which allows you to identify the color.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2414,7 +2424,7 @@
 "name": "CodeMyUI",
 "url": "https://codemyui.com/",
 "sec": "design",
-"en": "handpicked collection of web design & UI inspiration with code snippets. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "handpicked collection of web design & UI inspiration with code snippets.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2464,7 +2474,7 @@
 "name": "Color Hunt",
 "url": "https://colorhunt.co/",
 "sec": "design",
-"en": "free and open platform for color inspiration with thousands of trendy hand-picked color palettes. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "free and open platform for color inspiration with thousands of trendy hand-picked color palettes.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2474,7 +2484,7 @@
 "name": "Color Leap",
 "url": "https://colorleap.app",
 "sec": "design",
-"en": "leap through time and see the colors of history. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "leap through time and see the colors of history.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2484,7 +2494,7 @@
 "name": "Color Oracle",
 "url": "https://colororacle.org/",
 "sec": "design",
-"en": "a free color blindness simulator. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a free color blindness simulator.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2494,7 +2504,7 @@
 "name": "Colorable",
 "url": "https://colorable.jxnblk.com/",
 "sec": "design",
-"en": "a free web-based contrast tool. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a free web-based contrast tool.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2504,7 +2514,7 @@
 "name": "ColorBox",
 "url": "http://www.colorbox.io/",
 "sec": "design",
-"en": "a web app that algorithmically builds accessible color systems. Done by the Lyft Design team. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a web app that algorithmically builds accessible color systems. Done by the Lyft Design team.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2514,7 +2524,7 @@
 "name": "Colorffy",
 "url": "https://www.colorffy.com/",
 "sec": "design",
-"en": "get CSS, images, UI previews or create own gradients. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "get CSS, images, UI previews or create own gradients.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2524,7 +2534,7 @@
 "name": "ColorKit",
 "url": "https://colorkit.io",
 "sec": "design",
-"en": "a tool for blending colors and generating a color's shades and tints. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a tool for blending colors and generating a color's shades and tints.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2534,7 +2544,7 @@
 "name": "Colors & Fonts",
 "url": "https://www.colorsandfonts.com/",
 "sec": "design",
-"en": "a curated library of colors, gradients and fonts for digital designers and web developers.![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a curated library of colors, gradients and fonts for digital designers and web developers.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2544,7 +2554,7 @@
 "name": "ColorSlurp",
 "url": "http://colorslurp.com/",
 "sec": "design",
-"en": "the ultimate color productivity booster for designers and developers. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![mac.svg](https://github.com/LisaDziub",
+"en": "the ultimate color productivity booster for designers and developers. ![mac.svg](https://github.com/LisaDziub",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2554,7 +2564,7 @@
 "name": "ColorSpace",
 "url": "https://mycolor.space/",
 "sec": "design",
-"en": "the perfect matching color scheme for your next project! Generate nice color palettes. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "the perfect matching color scheme for your next project! Generate nice color palettes.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2564,7 +2574,7 @@
 "name": "ColorsWall/",
 "url": "https://colorswall.com/",
 "sec": "design",
-"en": "place to store your color palettes or easy generate. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "place to store your color palettes or easy generate.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2574,7 +2584,7 @@
 "name": "Colourcode",
 "url": "https://colourco.de/",
 "sec": "design",
-"en": "an online designer tool, which allows you to easily and intuitively combine colors. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "an online designer tool, which allows you to easily and intuitively combine colors.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2584,7 +2594,7 @@
 "name": "CoolHue",
 "url": "https://webkul.github.io/coolhue/",
 "sec": "design",
-"en": "handpicked gradient palette and swatch for your next super amazing stuff. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "handpicked gradient palette and swatch for your next super amazing stuff.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2594,7 +2604,7 @@
 "name": "Coolors",
 "url": "https://coolors.co/",
 "sec": "design",
-"en": "the super-fast color scheme generator. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/mas",
+"en": "the super-fast color scheme generator. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/mas",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2614,7 +2624,7 @@
 "name": "CSS Gradient",
 "url": "https://cssgradient.io/",
 "sec": "design",
-"en": "a free CSS gradient generator tool, this website lets you create a colorful gradient background. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a free CSS gradient generator tool, this website lets you create a colorful gradient background.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2634,7 +2644,7 @@
 "name": "Culrs",
 "url": "https://culrs.com/#/",
 "sec": "design",
-"en": "thoughtfully crafted and easy-to-use color palettes. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "thoughtfully crafted and easy-to-use color palettes.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2644,7 +2654,7 @@
 "name": "DaFont",
 "url": "https://www.dafont.com/",
 "sec": "design",
-"en": "archive of freely downloadable fonts. Browse by alphabetical listing, by style, by author or by popularity. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "archive of freely downloadable fonts. Browse by alphabetical listing, by style, by author or by popularity.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2654,7 +2664,7 @@
 "name": "Design Evo",
 "url": "https://www.designevo.com/",
 "sec": "design",
-"en": "a large collection of vector icons and shapes help you design custom logos easily. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a large collection of vector icons and shapes help you design custom logos easily.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2674,7 +2684,7 @@
 "name": "Digital Nomad Icons",
 "url": "http://digitalnomadicons.com/",
 "sec": "design",
-"en": "lifestyle icon & emoji pack for your next project. 25 high-resolution flat icons. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "lifestyle icon & emoji pack for your next project. 25 high-resolution flat icons.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2684,7 +2694,7 @@
 "name": "Egg Gradients",
 "url": "https://www.eggradients.com/",
 "sec": "design",
-"en": "a color collection page that includes shades of 12 different colors. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a color collection page that includes shades of 12 different colors.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2694,7 +2704,7 @@
 "name": "Essential Glyphs",
 "url": "https://interface.market/essential/basic-pack",
 "sec": "design",
-"en": "created to cover your needs in perfect-shaped icons. Adapted for small and large sizes. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "created to cover your needs in perfect-shaped icons. Adapted for small and large sizes.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2704,7 +2714,7 @@
 "name": "Feather Icons",
 "url": "https://feathericons.com/",
 "sec": "design",
-"en": "each icon is designed on a 24x24 grid with an emphasis on simplicity, consistency, and readability. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![open-so",
+"en": "each icon is designed on a 24x24 grid with an emphasis on simplicity, consistency, and readability. ![open-so",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2724,7 +2734,7 @@
 "name": "Font Squirrel",
 "url": "https://www.fontsquirrel.com/fonts/acherus-grotesque",
 "sec": "design",
-"en": "download free fonts with wide collections.![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "download free fonts with wide collections.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2734,7 +2744,7 @@
 "name": "Fontbase",
 "url": "https://fontba.se/",
 "sec": "design",
-"en": "font management made easy. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "font management made easy.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2744,7 +2754,7 @@
 "name": "FontGet",
 "url": "https://www.fontget.com/",
 "sec": "design",
-"en": "variety of fonts all sorted neatly with tags. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "variety of fonts all sorted neatly with tags.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2754,7 +2764,7 @@
 "name": "FontPair",
 "url": "https://fontpair.co/",
 "sec": "design",
-"en": "a simple tool that helps you pair Google Fonts together. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a simple tool that helps you pair Google Fonts together.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2764,7 +2774,7 @@
 "name": "Fonts",
 "url": "https://fonts.adobe.com/fonts",
 "sec": "design",
-"en": "thousands of beautiful fonts by Adobe. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "thousands of beautiful fonts by Adobe.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2794,7 +2804,7 @@
 "name": "Free Logo Design",
 "url": "https://www.freelogodesign.org/",
 "sec": "design",
-"en": "create stunning professional logos in seconds. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "create stunning professional logos in seconds.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2804,7 +2814,7 @@
 "name": "Grabient",
 "url": "https://www.grabient.com/",
 "sec": "design",
-"en": "beautiful and simple UI for generating web gradients. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "beautiful and simple UI for generating web gradients.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2814,7 +2824,7 @@
 "name": "Gradient Generator",
 "url": "https://colordesigner.io/gradient-generator",
 "sec": "design",
-"en": "a tool that generates a stepped gradient between two colors. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a tool that generates a stepped gradient between two colors.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2824,7 +2834,7 @@
 "name": "Gradient Hunt",
 "url": "https://gradienthunt.com/",
 "sec": "design",
-"en": "a free and open platform for color inspiration with thousands of trendy hand-made color gradients. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![open-sou",
+"en": "a free and open platform for color inspiration with thousands of trendy hand-made color gradients. ![open-sou",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2834,7 +2844,17 @@
 "name": "Gradienta",
 "url": "https://gradienta.io/",
 "sec": "design",
-"en": "multicolor CSS Gradients, JPG Downloads, 100% Free! ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "multicolor CSS Gradients, JPG Downloads, 100% Free!",
+"ar": "",
+"free": "free",
+"src": "goabstract_Awesome-Design-Tools"
+},
+{
+"id": "graphicsgale-graphicsgale",
+"name": "GraphicsGale",
+"url": "https://graphicsgale.com/us/",
+"sec": "design",
+"en": "has many pixel-art specific features, including palette control, selectively erasing colors, and tools for quickly replacing and trying new colors. ![free.svg](https://github.com/LisaDziuba/Awesome-De",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2844,7 +2864,7 @@
 "name": "Gravit",
 "url": "https://designer.io/",
 "sec": "design",
-"en": "a free vector design app, available for macOS, Windows, Linux, ChromeOS, and browser. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a free vector design app, available for macOS, Windows, Linux, ChromeOS, and browser.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2854,7 +2874,7 @@
 "name": "Gridzzly",
 "url": "http://gridzzly.com/",
 "sec": "design",
-"en": "the easiest way to create custom grid paper printable. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "the easiest way to create custom grid paper printable.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2874,7 +2894,7 @@
 "name": "Hex Naw",
 "url": "https://hexnaw.com/",
 "sec": "design",
-"en": "helps you to test entire color systems for contrast and accessibility. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "helps you to test entire color systems for contrast and accessibility.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2884,7 +2904,7 @@
 "name": "HtmlColours",
 "url": "https://htmlcolors.com/",
 "sec": "design",
-"en": "realize how easy and beautiful it is to create gradients with this gradient generator. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "realize how easy and beautiful it is to create gradients with this gradient generator.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2894,7 +2914,7 @@
 "name": "Httpster",
 "url": "https://httpster.net/",
 "sec": "design",
-"en": "an inspiration resource showcasing rocking websites made by people from all over the world. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "an inspiration resource showcasing rocking websites made by people from all over the world.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2904,7 +2924,7 @@
 "name": "Humaaans",
 "url": "https://www.humaaans.com/",
 "sec": "design",
-"en": "a free library to mix-&-match illustrations of people. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a free library to mix-&-match illustrations of people.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2914,7 +2934,7 @@
 "name": "Icon Store",
 "url": "https://iconstore.co/",
 "sec": "design",
-"en": "a library of free vector icons for personal and commercial projects, designed by first-class designers. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a library of free vector icons for personal and commercial projects, designed by first-class designers.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2924,7 +2944,7 @@
 "name": "Iconmonstr",
 "url": "https://iconmonstr.com/",
 "sec": "design",
-"en": "discover 4412+ free icons in 305 collections.Big and continuously growing source of simple icons. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "discover 4412+ free icons in 305 collections.Big and continuously growing source of simple icons.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2934,7 +2954,7 @@
 "name": "Icons8",
 "url": "https://icons8.com/icons",
 "sec": "design",
-"en": "free iOS, Android and Windows styled icons. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "free iOS, Android and Windows styled icons.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2944,7 +2964,7 @@
 "name": "Iconset",
 "url": "https://iconset.io/",
 "sec": "design",
-"en": "free, cross-platform and fast SVG icon organizer working on Mac and Windows. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "free, cross-platform and fast SVG icon organizer working on Mac and Windows.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2954,7 +2974,7 @@
 "name": "ICONSVG",
 "url": "https://iconsvg.xyz/",
 "sec": "design",
-"en": "a tool to simplify the process of finding and generating common icons for your project. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a tool to simplify the process of finding and generating common icons for your project.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2964,7 +2984,7 @@
 "name": "Ikonate",
 "url": "https://www.ikonate.com/",
 "sec": "design",
-"en": "customize, adjust and download free vector icons. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "customize, adjust and download free vector icons.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2974,7 +2994,7 @@
 "name": "illustrio",
 "url": "https://illustrio.com/",
 "sec": "design",
-"en": "a smarter icon library. Build something great with 100% customizable icons. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a smarter icon library. Build something great with 100% customizable icons.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2984,7 +3004,7 @@
 "name": "Image Color Picker",
 "url": "https://image-color.com",
 "sec": "design",
-"en": "image color picker and color scheme generator. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "image color picker and color scheme generator.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -2994,7 +3014,7 @@
 "name": "Inspiration UI",
 "url": "http://inspirationui.com/",
 "sec": "design",
-"en": "a community that aims to provide the best design resources for those who create for the web. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a community that aims to provide the best design resources for those who create for the web.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3004,7 +3024,7 @@
 "name": "Instant Eyedropper",
 "url": "http://instant-eyedropper.com/",
 "sec": "design",
-"en": "a minimalist eyedropper tool for windows, supports multiple color formats for both designers and developers. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a minimalist eyedropper tool for windows, supports multiple color formats for both designers and developers.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3014,7 +3034,7 @@
 "name": "InVision",
 "url": "https://www.invisionapp.com/",
 "sec": "design",
-"en": "prototyping, collaboration & workflow platform. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "prototyping, collaboration & workflow platform.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3034,7 +3054,7 @@
 "name": "JoeSchmoe",
 "url": "https://joeschmoe.io",
 "sec": "design",
-"en": "an illustrated avatar collection for developers and designers, perfect as placeholders or live sites. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "an illustrated avatar collection for developers and designers, perfect as placeholders or live sites.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3054,7 +3074,7 @@
 "name": "Just Color Picker",
 "url": "http://annystudio.com/software/colorpicker/",
 "sec": "design",
-"en": "Free portable offline color picker and color editor. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "Free portable offline color picker and color editor.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3074,7 +3094,7 @@
 "name": "Layoutit",
 "url": "https://grid.layoutit.com/",
 "sec": "design",
-"en": "a interface builder for CSS Grid & Bootstrap that wants to be the kick-off for your front-end developments. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a interface builder for CSS Grid & Bootstrap that wants to be the kick-off for your front-end developments.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3094,7 +3114,7 @@
 "name": "Logo Lab",
 "url": "https://logolab.app/home",
 "sec": "design",
-"en": "put your logo to the test with automated visual experiments. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "put your logo to the test with automated visual experiments.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3104,7 +3124,7 @@
 "name": "Logo Makr",
 "url": "https://logomakr.com/",
 "sec": "design",
-"en": "design a logo for free, choose from hundreds of fonts and icons, then save a logo on the computer. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "design a logo for free, choose from hundreds of fonts and icons, then save a logo on the computer.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3114,7 +3134,7 @@
 "name": "Logo Rank",
 "url": "https://brandmark.io/logo-rank/",
 "sec": "design",
-"en": "upload your logo to see how it rates on a number of objective measures. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "upload your logo to see how it rates on a number of objective measures.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3144,7 +3164,7 @@
 "name": "Lstore Graphics",
 "url": "https://www.ls.graphics/",
 "sec": "design",
-"en": "free and premium mockups, UI/UX tools, scene creators for busy designers. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "free and premium mockups, UI/UX tools, scene creators for busy designers.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3154,7 +3174,7 @@
 "name": "LukaszAdam",
 "url": "https://lukaszadam.com/illustrations",
 "sec": "design",
-"en": "free vector art illustrations and icons. They are available for personal and commercial use. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "free vector art illustrations and icons. They are available for personal and commercial use.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3184,7 +3204,7 @@
 "name": "ManyPixels",
 "url": "https://gallery.manypixels.co",
 "sec": "design",
-"en": "royalty-free illustrations to power up your projects. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "royalty-free illustrations to power up your projects.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3204,7 +3224,7 @@
 "name": "Material Icons Library",
 "url": "https://icons.pixsellz.io/",
 "sec": "design",
-"en": "free collection of 1000+ icons for popular graphics tools. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "free collection of 1000+ icons for popular graphics tools.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3214,7 +3234,7 @@
 "name": "Measure",
 "url": "https://chrome.google.com/webstore/detail/measure/bbompmbliibpeaaloikpoahdokhjdmeg",
 "sec": "design",
-"en": "measure typographic line lengths with this browser extension for Chrome. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "measure typographic line lengths with this browser extension for Chrome.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3244,7 +3264,7 @@
 "name": "Mobirise",
 "url": "https://mobirise.com/",
 "sec": "design",
-"en": "an offline drag and drop website builder software that is based on Bootstrap 3/4 and \\ AMP. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "an offline drag and drop website builder software that is based on Bootstrap 3/4 and \\ AMP.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3264,7 +3284,7 @@
 "name": "Mockup World",
 "url": "https://www.mockupworld.co/",
 "sec": "design",
-"en": "tons of free and legal, fully layered, easily customizable photo realistic PSDs. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "tons of free and legal, fully layered, easily customizable photo realistic PSDs.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3274,7 +3294,7 @@
 "name": "Mockups For Free",
 "url": "https://mockupsforfree.com/",
 "sec": "design",
-"en": "free design resources, PSD files for graphic and web designers. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "free design resources, PSD files for graphic and web designers.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3294,7 +3314,7 @@
 "name": "Norde Source",
 "url": "https://norde.io/",
 "sec": "design",
-"en": "mac, Windows and Linux app to color and customize icon sets to fit your brand. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "mac, Windows and Linux app to color and customize icon sets to fit your brand.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3304,7 +3324,7 @@
 "name": "Nucleo",
 "url": "https://nucleoapp.com/",
 "sec": "design",
-"en": "a Mac and Windows app to collect, customize and export all your icons. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a Mac and Windows app to collect, customize and export all your icons.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3314,7 +3334,7 @@
 "name": "One Page Love",
 "url": "https://onepagelove.com/gallery",
 "sec": "design",
-"en": "a collection of beautiful unique One Page websites for website design inspiration. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a collection of beautiful unique One Page websites for website design inspiration.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3354,7 +3374,7 @@
 "name": "Ouch",
 "url": "https://icons8.com/ouch",
 "sec": "design",
-"en": "vector illustrations to class up your project. Free for both personal and commercial use. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "vector illustrations to class up your project. Free for both personal and commercial use.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3364,7 +3384,7 @@
 "name": "Pablo by Buffer",
 "url": "https://pablo.buffer.com/",
 "sec": "design",
-"en": "design engaging images for your social media posts. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "design engaging images for your social media posts.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3384,7 +3404,7 @@
 "name": "PageXL",
 "url": "https://pagexl.com/",
 "sec": "design",
-"en": "a simple one-page website builder for quickly creating landing pages and online stores. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a simple one-page website builder for quickly creating landing pages and online stores.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3394,7 +3414,7 @@
 "name": "Paletton",
 "url": "https://paletton.com",
 "sec": "design",
-"en": "a designer tool for creating color combinations that work together well. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a designer tool for creating color combinations that work together well.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3404,7 +3424,7 @@
 "name": "Picular",
 "url": "https://picular.co/",
 "sec": "design",
-"en": "a rocket fast primary color generator using Google's image search. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a rocket fast primary color generator using Google's image search.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3414,7 +3434,7 @@
 "name": "Pigment",
 "url": "https://pigment.shapefactory.co/",
 "sec": "design",
-"en": "a color palette generator with innumerable color configurations suggested by the app. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a color palette generator with innumerable color configurations suggested by the app.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3440,11 +3460,21 @@
 "src": "goabstract_Awesome-Design-Tools"
 },
 {
+"id": "playground-ai-playgroundai",
+"name": "Playground AI",
+"url": "https://playgroundai.com/",
+"sec": "design",
+"en": "Playground AI is a free-to-use online AI image creator. Use it to create art, social media posts, presentations, posters, videos, logos and more.",
+"ar": "",
+"free": "free",
+"src": "Awesome Generative AI (filipecalegario)"
+},
+{
 "id": "proto-io-proto",
 "name": "Proto.io",
 "url": "https://proto.io/",
 "sec": "design",
-"en": "Create fully interactive UI prototypes without coding. The free tier is available when the free trial ends. The free tier includes one user, one project, five prototypes, 100MB of online storage, and ",
+"en": "Create fully interactive UI prototypes without coding. The free tier is available when the free trial ends. The free tier includes one user, one project, five prototypes, 100MB of online storage, and",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3454,7 +3484,7 @@
 "name": "Really Good Emails",
 "url": "https://reallygoodemails.com/",
 "sec": "design",
-"en": "4,150+ handpicked email design. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "4,150+ handpicked email design.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3494,7 +3524,7 @@
 "name": "Saas Pages",
 "url": "https://saaspages.xyz/",
 "sec": "design",
-"en": "a collection of the best landing pages with a focus on copywriting and design. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a collection of the best landing pages with a focus on copywriting and design.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3504,7 +3534,7 @@
 "name": "Screeener",
 "url": "https://github.com/zehfernandes/screeener",
 "sec": "design",
-"en": "use this app to insert a bunch of images to a keynote file, using the mockup you choose.![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "use this app to insert a bunch of images to a keynote file, using the mockup you choose.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3514,7 +3544,7 @@
 "name": "Screely",
 "url": "https://www.screely.com/",
 "sec": "design",
-"en": "quickly frame web page designs into a minimalist browser window. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "quickly frame web page designs into a minimalist browser window.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3524,7 +3554,7 @@
 "name": "Screenzy",
 "url": "https://screenzy.io",
 "sec": "design",
-"en": "instantly transform your pictures and screenshots into beautiful mockups ready to be shared on social media. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "instantly transform your pictures and screenshots into beautiful mockups ready to be shared on social media.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3534,7 +3564,7 @@
 "name": "Share Icon",
 "url": "https://www.shareicon.net/",
 "sec": "design",
-"en": "more than 300 000 free download icons in different formats. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "more than 300 000 free download icons in different formats.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3574,7 +3604,7 @@
 "name": "Size Calculator",
 "url": "https://sizecalc.com/",
 "sec": "design",
-"en": "calculate the perceived size using viewing distance and physical size of the printed typography. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "calculate the perceived size using viewing distance and physical size of the printed typography.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3594,7 +3624,7 @@
 "name": "Sketch.systems",
 "url": "https://sketch.systems/",
 "sec": "design",
-"en": "ui and flow design with interactive state machines. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "ui and flow design with interactive state machines.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3604,7 +3634,7 @@
 "name": "Sketchize",
 "url": "https://sketchize.com/",
 "sec": "design",
-"en": "just choose any of the sketch sheets that fits your project, print it out and start to sketch your dream. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "just choose any of the sketch sheets that fits your project, print it out and start to sketch your dream.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3614,7 +3644,7 @@
 "name": "Sneakpeekit",
 "url": "https://sneakpeekit.com/",
 "sec": "design",
-"en": "print note taking grids and devices frames. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "print note taking grids and devices frames.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3624,7 +3654,7 @@
 "name": "SocialSizes",
 "url": "https://socialsizes.io/",
 "sec": "design",
-"en": "provides designers with the best sizes to use for image and video content on social media. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "provides designers with the best sizes to use for image and video content on social media.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3634,7 +3664,7 @@
 "name": "Streamline Emoji",
 "url": "http://emoji.streamlineicons.com/",
 "sec": "design",
-"en": "a free collection of 850 + vector emoji. The style is inspired by the japanese “Kawaii” (cute) style. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a free collection of 850 + vector emoji. The style is inspired by the japanese “Kawaii” (cute) style.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3644,7 +3674,7 @@
 "name": "Swatches",
 "url": "https://swatchesapp.io/",
 "sec": "design",
-"en": "iOS app that lets you collect, inspect and share the colors that inspire you in your daily life. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![mac.svg](h",
+"en": "iOS app that lets you collect, inspect and share the colors that inspire you in your daily life. ![mac.svg](h",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3664,7 +3694,7 @@
 "name": "The Mockup Club",
 "url": "https://themockup.club/",
 "sec": "design",
-"en": "a directory of the best free design mockups for Photoshop, Sketch, Figma and InVision Studio. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a directory of the best free design mockups for Photoshop, Sketch, Figma and InVision Studio.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3684,7 +3714,7 @@
 "name": "Tilda Icons",
 "url": "https://tilda.cc/free-icons/",
 "sec": "design",
-"en": "download free icons for landing pages. More than 700 vector icons, collected in 43 sets for business. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "download free icons for landing pages. More than 700 vector icons, collected in 43 sets for business.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3694,7 +3724,7 @@
 "name": "Toptal’s Color Filter",
 "url": "https://www.toptal.com/designers/colorfilter",
 "sec": "design",
-"en": "lets you test your website and shows you how people with different color blindness will see your pages. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "lets you test your website and shows you how people with different color blindness will see your pages.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3704,7 +3734,7 @@
 "name": "Torch",
 "url": "https://www.torch.app/",
 "sec": "design",
-"en": "a cloud-based 3D design and prototyping app focused on mobile AR. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![mac.svg](https://github.com/LisaDziuba/Aw",
+"en": "a cloud-based 3D design and prototyping app focused on mobile AR. ![mac.svg](https://github.com/LisaDziuba/Aw",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3714,7 +3744,7 @@
 "name": "UI Gradients",
 "url": "https://uigradients.com/",
 "sec": "design",
-"en": "handpicked collection of beautiful color gradients for designers and developers. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "handpicked collection of beautiful color gradients for designers and developers.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3724,7 +3754,7 @@
 "name": "UI Sources",
 "url": "https://www.uisources.com/",
 "sec": "design",
-"en": "over 500+ interactions from the best designed and top-grossing apps on the App Store today. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "over 500+ interactions from the best designed and top-grossing apps on the App Store today.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3744,7 +3774,7 @@
 "name": "UI8 — Design Freebies",
 "url": "https://ui8.net/category/freebies",
 "sec": "design",
-"en": "epic design freebies to get you started. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "epic design freebies to get you started.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3764,7 +3794,7 @@
 "name": "unDraw",
 "url": "https://undraw.co",
 "sec": "design",
-"en": "a collection of beautiful SVG images. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a collection of beautiful SVG images.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3774,7 +3804,7 @@
 "name": "Unicons",
 "url": "https://iconscout.com/unicons",
 "sec": "design",
-"en": "1000+ pixel-perfect vector icons for your next project. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "1000+ pixel-perfect vector icons for your next project.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3814,7 +3844,7 @@
 "name": "UXPin",
 "url": "https://www.uxpin.com/",
 "sec": "design",
-"en": "build prototypes that feel real, with powers of code components, logic, states, and design systems. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "build prototypes that feel real, with powers of code components, logic, states, and design systems.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3834,7 +3864,7 @@
 "name": "Vectr",
 "url": "https://vectr.com/",
 "sec": "design",
-"en": "a simple web and desktop cross-platform tool to create vector graphics easily and intuitively. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a simple web and desktop cross-platform tool to create vector graphics easily and intuitively.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3844,7 +3874,7 @@
 "name": "VisualPharm",
 "url": "https://visualpharm.com/",
 "sec": "design",
-"en": "free SVG Icons with super-fast search and free Coke. Built for fun by Icons8. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "free SVG Icons with super-fast search and free Coke. Built for fun by Icons8.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3854,7 +3884,7 @@
 "name": "Viz Palette",
 "url": "https://projects.susielu.com/viz-palette",
 "sec": "design",
-"en": "color picker for data visualizations. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "color picker for data visualizations.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3864,7 +3894,7 @@
 "name": "Wakamai Fondue",
 "url": "https://wakamaifondue.com/",
 "sec": "design",
-"en": "the tool that answers the question \"what can my font do?\". ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "the tool that answers the question \"what can my font do?\".",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3874,7 +3904,7 @@
 "name": "Wannapik",
 "url": "https://www.wannapik.com/",
 "sec": "design",
-"en": "a collection of free illustrations, vector images, photos, and animations for any use. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a collection of free illustrations, vector images, photos, and animations for any use.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3884,7 +3914,7 @@
 "name": "Web Gradients",
 "url": "https://webgradients.com/",
 "sec": "design",
-"en": "a free collection of 180 linear gradients that you can use as content backdrops in any part of your website. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a free collection of 180 linear gradients that you can use as content backdrops in any part of your website.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3904,7 +3934,7 @@
 "name": "Webfont",
 "url": "https://webfontapp.com/",
 "sec": "design",
-"en": "create and maintain custom SVG icon fonts, made a shared library of icons. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![mac.svg](https://github.com/Lisa",
+"en": "create and maintain custom SVG icon fonts, made a shared library of icons. ![mac.svg](https://github.com/Lisa",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3924,7 +3954,7 @@
 "name": "Wireframe.cc",
 "url": "https://wireframe.cc/",
 "sec": "design",
-"en": "a simple wireframing tool that doesn't get in your way. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a simple wireframing tool that doesn't get in your way.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3934,7 +3964,7 @@
 "name": "WordMarkIt",
 "url": "https://wordmark.it/",
 "sec": "design",
-"en": "displays your written word/phrase with all the fonts which are already installed on your computer. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "displays your written word/phrase with all the fonts which are already installed on your computer.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3954,7 +3984,7 @@
 "name": "Xicons",
 "url": "https://www.xicons.co/",
 "sec": "design",
-"en": "free vector icons, that update every 10 days. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "free vector icons, that update every 10 days.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -3984,7 +4014,7 @@
 "name": "Zwicon",
 "url": "https://www.zwicon.com/",
 "sec": "design",
-"en": "handcrafted icon set for your next project. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "handcrafted icon set for your next project.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -4080,11 +4110,21 @@
 "src": "Awesome AI Tools (mahseema)"
 },
 {
+"id": "aitwo-co-aitwo",
+"name": "AITWO.CO",
+"url": "https://aitwo.co/",
+"sec": "design",
+"en": "a AI-powered design platform with multiple features",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Generative AI (filipecalegario)"
+},
+{
 "id": "anima-animaapp",
 "name": "Anima",
 "url": "https://www.animaapp.com/",
 "sec": "design",
-"en": "a web app with a Sketch plugin that converts Sketch to HTML. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "a web app with a Sketch plugin that converts Sketch to HTML.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
@@ -4230,6 +4270,26 @@
 "src": "goabstract_Awesome-Design-Tools"
 },
 {
+"id": "clipasso-clipasso",
+"name": "CLIPasso",
+"url": "https://clipasso.github.io/clipasso/",
+"sec": "design",
+"en": "Semantically-Aware Object Sketching",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Generative AI (filipecalegario)"
+},
+{
+"id": "clipit-pixeldraw-colaboratory-colab",
+"name": "CLIPIT PixelDraw - Colaboratory",
+"url": "https://colab.research.google.com/github/dribnet/clipit/blob/master/demos/PixelDrawer.ipynb",
+"sec": "design",
+"en": "",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Generative AI (filipecalegario)"
+},
+{
 "id": "codedthemes-codedthemes",
 "name": "CodedThemes",
 "url": "https://codedthemes.com/",
@@ -4244,7 +4304,7 @@
 "name": "Contrast",
 "url": "https://usecontrast.com/",
 "sec": "design",
-"en": "a macOS app for designers and developers to get quick access to WCAG color contrast ratios. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "a macOS app for designers and developers to get quick access to WCAG color contrast ratios.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
@@ -4284,10 +4344,20 @@
 "name": "Creo",
 "url": "https://creolabs.com/",
 "sec": "design",
-"en": "prototyping, code exporting and built-in mobile app builder. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "prototyping, code exporting and built-in mobile app builder.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
+},
+{
+"id": "crowsonkb-katherine-crowson-github",
+"name": "crowsonkb (Katherine Crowson)",
+"url": "https://github.com/crowsonkb",
+"sec": "design",
+"en": "who wrote [the tutorial of VQGAN+CLIP]",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Generative AI (filipecalegario)"
 },
 {
 "id": "design-system-manager-invisionapp",
@@ -4308,6 +4378,16 @@
 "ar": "",
 "free": "unverified",
 "src": "free-for-dev"
+},
+{
+"id": "diffusers-hugging-face-github",
+"name": "Diffusers (Hugging Face)",
+"url": "https://github.com/huggingface/diffusers",
+"sec": "design",
+"en": "] 🤗",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Image Generation AI"
 },
 {
 "id": "dimmy-club-dimmy",
@@ -4334,7 +4414,7 @@
 "name": "Drama",
 "url": "https://www.drama.app/",
 "sec": "design",
-"en": "prototype, animate and design in a single Mac app. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "prototype, animate and design in a single Mac app.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
@@ -4350,6 +4430,16 @@
 "src": "goabstract_Awesome-Design-Tools"
 },
 {
+"id": "edit-your-image-huggingface",
+"name": "Edit Your Image",
+"url": "https://huggingface.co/collections/ysharma/edit-your-image-662be093bf97b697957c3c3f",
+"sec": "design",
+"en": "Find all the trending and useful Gradio demos that you can use to edit your images",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Generative AI (filipecalegario)"
+},
+{
 "id": "everything-fonts-everythingfonts",
 "name": "Everything Fonts",
 "url": "https://everythingfonts.com/",
@@ -4358,6 +4448,16 @@
 "ar": "",
 "free": "unverified",
 "src": "free-for-dev"
+},
+{
+"id": "fast-dreambooth-ipynb-colaboratory-colab",
+"name": "fast-DreamBooth.ipynb - Colaboratory",
+"url": "https://colab.research.google.com/github/TheLastBen/fast-stable-diffusion/blob/main/fast-DreamBooth.ipynb",
+"sec": "design",
+"en": "train custom concepts from input images with this simplified DreamBooth colab",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Generative AI (filipecalegario)"
 },
 {
 "id": "figma-training-figmatraining",
@@ -4420,11 +4520,21 @@
 "src": "goabstract_Awesome-Design-Tools"
 },
 {
+"id": "fooocus-github",
+"name": "Fooocus",
+"url": "https://github.com/lllyasviel/Fooocus",
+"sec": "design",
+"en": "] 🌟",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Image Generation AI"
+},
+{
 "id": "framer-x-framer",
 "name": "Framer X",
 "url": "https://framer.com/",
 "sec": "design",
-"en": "a tool to visually design realistic interactive prototypes. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "a tool to visually design realistic interactive prototypes.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
@@ -4460,6 +4570,16 @@
 "src": "Awesome AI Tools (mahseema)"
 },
 {
+"id": "github-repositories-of-hugging-face-github",
+"name": "GitHub Repositories of Hugging Face",
+"url": "https://github.com/huggingface",
+"sec": "design",
+"en": "",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Generative AI (filipecalegario)"
+},
+{
 "id": "gliffy-gliffy",
 "name": "Gliffy",
 "url": "https://www.gliffy.com/",
@@ -4490,6 +4610,16 @@
 "src": "goabstract_Awesome-Design-Tools"
 },
 {
+"id": "greg-surma-portfolio-gsurma",
+"name": "Greg Surma - Portfolio",
+"url": "https://gsurma.github.io/",
+"sec": "design",
+"en": "",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Generative AI (filipecalegario)"
+},
+{
 "id": "hover-states-hoverstat",
 "name": "Hover States",
 "url": "https://hoverstat.es/",
@@ -4514,7 +4644,7 @@
 "name": "IconJar",
 "url": "https://www.geticonjar.com/",
 "sec": "design",
-"en": "store all your icons in one icon manager. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "store all your icons in one icon manager.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
@@ -4550,6 +4680,26 @@
 "src": "goabstract_Awesome-Design-Tools"
 },
 {
+"id": "image-synth-link-list-proximacentaurib",
+"name": "Image Synth Link List",
+"url": "https://proximacentaurib.notion.site/39805c50735849cfa54b5d688587e12e?v=b9ea748623e342fdae02d07c86c668bf",
+"sec": "design",
+"en": "a collection of links organized by the collective parrot zone",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Generative AI (filipecalegario)"
+},
+{
+"id": "img-to-music-huggingface",
+"name": "Img To Music",
+"url": "https://huggingface.co/spaces/fffiloni/img-to-music",
+"sec": "design",
+"en": "a Hugging Face Space by fffiloni",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Generative AI (filipecalegario)"
+},
+{
 "id": "interaction-design-foundation-interaction-design",
 "name": "Interaction Design Foundation",
 "url": "https://www.interaction-design.org/",
@@ -4558,6 +4708,26 @@
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
+},
+{
+"id": "interioraidesigns-interioraidesigns",
+"name": "InteriorAIDesigns",
+"url": "https://interioraidesigns.com/",
+"sec": "design",
+"en": "a platform which allows the easy redesign of rooms.",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Generative AI (filipecalegario)"
+},
+{
+"id": "introduction-pytti-tools-pytti-tools",
+"name": "Introduction — PyTTI-Tools",
+"url": "https://pytti-tools.github.io/pytti-book/intro.html",
+"sec": "design",
+"en": "",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Generative AI (filipecalegario)"
 },
 {
 "id": "invisible-playwright-github",
@@ -4614,7 +4784,7 @@
 "name": "Lingo",
 "url": "https://www.lingoapp.com/",
 "sec": "design",
-"en": "create a shared asset library with your entire team. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "create a shared asset library with your entire team.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
@@ -4804,7 +4974,7 @@
 "name": "OmniGraffle",
 "url": "https://www.omnigroup.com/omnigraffle/",
 "sec": "design",
-"en": "a diagramming and digital illustration application for macOS and iOS. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "a diagramming and digital illustration application for macOS and iOS.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
@@ -4834,7 +5004,7 @@
 "name": "Overframe for Mac",
 "url": "https://overframe.xyz/",
 "sec": "design",
-"en": "record your prototype & app with device frame overlay. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "record your prototype & app with device frame overlay.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
@@ -4864,10 +5034,30 @@
 "name": "PaintCode",
 "url": "https://www.paintcodeapp.com",
 "sec": "design",
-"en": "vector drawing app that instantly converts drawings into Swift, Objective-C, JavaScript or Java code. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "vector drawing app that instantly converts drawings into Swift, Objective-C, JavaScript or Java code.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
+},
+{
+"id": "parrot-zone-proximacentaurib",
+"name": "Parrot Zone",
+"url": "https://proximacentaurib.notion.site/proximacentaurib/parrot-zone-74a5c04d4feb4f12b52a41fc8750b205",
+"sec": "design",
+"en": "a database of image synthesis references",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Generative AI (filipecalegario)"
+},
+{
+"id": "photoaistudio-photoaistudio",
+"name": "PhotoAIStudio",
+"url": "https://photoaistudio.com/",
+"sec": "design",
+"en": "a AI-powered photoshot platform with multiple styles",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Generative AI (filipecalegario)"
 },
 {
 "id": "photoshop-adobe",
@@ -4894,7 +5084,7 @@
 "name": "Pikka",
 "url": "https://itunes.apple.com/us/app/pikka-color-picker/id1195076754",
 "sec": "design",
-"en": "color picker & color schemes generator for macOS. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "color picker & color schemes generator for macOS.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
@@ -4908,6 +5098,26 @@
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
+},
+{
+"id": "pixgt-pixgt",
+"name": "PixGT",
+"url": "https://pixgt.cn",
+"sec": "design",
+"en": "🛍️ E-commerce visual engine: turns white-background product photos into scene images, plus clothing try-on, model swapping and accessory try-on. | Early-stage startup | Credit-based | 100 Credits (On",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Image Generation AI"
+},
+{
+"id": "pixray-pixraynotebooks-github",
+"name": "pixray/pixraynotebooks",
+"url": "https://github.com/pixray/pixray_notebooks",
+"sec": "design",
+"en": "pixray demo notebooks",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Generative AI (filipecalegario)"
 },
 {
 "id": "plasmic-plasmic",
@@ -4934,7 +5144,7 @@
 "name": "Prime Design System Kit",
 "url": "https://www.primedesignsystem.com",
 "sec": "design",
-"en": "it includes device templates, charts, UI kit and even illustration kit. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "it includes device templates, charts, UI kit and even illustration kit.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
@@ -4944,7 +5154,7 @@
 "name": "Principle",
 "url": "https://principleformac.com/",
 "sec": "design",
-"en": "makes it easy to design animated and interactive user interfaces. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "makes it easy to design animated and interactive user interfaces.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
@@ -4988,6 +5198,16 @@
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
+},
+{
+"id": "pyttitools-pytti-ipynb-colaboratory-colab",
+"name": "pyttitools-PYTTI.ipynb - Colaboratory",
+"url": "https://colab.research.google.com/github/pytti-tools/pytti-notebook/blob/main/pyttitools-PYTTI.ipynb",
+"sec": "design",
+"en": "",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Generative AI (filipecalegario)"
 },
 {
 "id": "ramotion-store-store",
@@ -5044,17 +5264,27 @@
 "name": "RightFont",
 "url": "https://rightfontapp.com/",
 "sec": "design",
-"en": "font managing app, helps preview, sync, install and organize fonts over iCloud, Dropbox or Google Drive. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "font managing app, helps preview, sync, install and organize fonts over iCloud, Dropbox or Google Drive.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
+},
+{
+"id": "rinongal-textualinversion-github",
+"name": "rinongal/textualinversion",
+"url": "https://github.com/rinongal/textual_inversion",
+"sec": "design",
+"en": "repo contains the official code, data and sample inversions of Textual Inversion paper",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Generative AI (filipecalegario)"
 },
 {
 "id": "rotato-rotato",
 "name": "Rotato",
 "url": "https://www.rotato.xyz/",
 "sec": "design",
-"en": "animated 3D mockups for your app designs. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "animated 3D mockups for your app designs.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
@@ -5134,7 +5364,7 @@
 "name": "Sip",
 "url": "https://sipapp.io/",
 "sec": "design",
-"en": "a better way to collect, organize and share colors. Global eyedropper tool for macOS. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "a better way to collect, organize and share colors. Global eyedropper tool for macOS.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
@@ -5144,7 +5374,7 @@
 "name": "Sketch",
 "url": "https://www.sketchapp.com/",
 "sec": "design",
-"en": "a design toolkit built for Mac. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "a design toolkit built for Mac.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
@@ -5174,17 +5404,27 @@
 "name": "Sparkle",
 "url": "https://sparkleapp.com/",
 "sec": "design",
-"en": "the easiest way to make a real website, no code, no jargon. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "the easiest way to make a real website, no code, no jargon.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
+},
+{
+"id": "stability-ai-rest-api-documentation-api",
+"name": "Stability.ai REST API Documentation",
+"url": "https://api.stability.ai/docs",
+"sec": "design",
+"en": "service provided by Stability.ai. DreamStudio authentication required to access this REST API",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Generative AI (filipecalegario)"
 },
 {
 "id": "stark-getstark",
 "name": "Stark",
 "url": "https://getstark.co/",
 "sec": "design",
-"en": "a paid Sketch plugin that will let you simulate different types of color blindness. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "a paid Sketch plugin that will let you simulate different types of color blindness.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
@@ -5250,6 +5490,16 @@
 "src": "Awesome AI Tools (mahseema)"
 },
 {
+"id": "swarmui-github",
+"name": "SwarmUI",
+"url": "https://github.com/mcmonkeyprojects/SwarmUI",
+"sec": "design",
+"en": "] 🐝",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Image Generation AI"
+},
+{
 "id": "symbol-design-system-symboldesign",
 "name": "Symbol Design System",
 "url": "https://symboldesign.co/",
@@ -5290,6 +5540,16 @@
 "src": "goabstract_Awesome-Design-Tools"
 },
 {
+"id": "tokenverse-token-verse",
+"name": "TokenVerse",
+"url": "https://token-verse.github.io/",
+"sec": "design",
+"en": "Versatile Multi-concept Personalization in Token Modulation Space",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Generative AI (filipecalegario)"
+},
+{
 "id": "toolabs-toolabs",
 "name": "Toolabs",
 "url": "https://www.toolabs.com/",
@@ -5314,7 +5574,7 @@
 "name": "Typeface",
 "url": "https://typefaceapp.com/",
 "sec": "design",
-"en": "font manager that improves your design workflow with live font previews and flexible tagging. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "font manager that improves your design workflow with live font previews and flexible tagging.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
@@ -5430,6 +5690,136 @@
 "src": "goabstract_Awesome-Design-Tools"
 },
 {
+"id": "tool-midjourney",
+"name": "点击进入",
+"url": "https://www.midjourney.com/",
+"sec": "design",
+"en": "",
+"ar": "",
+"free": "unverified",
+"src": "Awesome AI Tools (0voice)"
+},
+{
+"id": "tool-openai",
+"name": "点击进入",
+"url": "https://openai.com/dall-e-4",
+"sec": "design",
+"en": "",
+"ar": "",
+"free": "unverified",
+"src": "Awesome AI Tools (0voice)"
+},
+{
+"id": "tool-adobe",
+"name": "点击进入",
+"url": "https://www.adobe.com/products/firefly.html",
+"sec": "design",
+"en": "",
+"ar": "",
+"free": "unverified",
+"src": "Awesome AI Tools (0voice)"
+},
+{
+"id": "tool-stability",
+"name": "点击进入",
+"url": "https://stability.ai/",
+"sec": "design",
+"en": "",
+"ar": "",
+"free": "unverified",
+"src": "Awesome AI Tools (0voice)"
+},
+{
+"id": "tool-wavespeed",
+"name": "点击进入",
+"url": "https://wavespeed.ai/",
+"sec": "design",
+"en": "",
+"ar": "",
+"free": "unverified",
+"src": "Awesome AI Tools (0voice)"
+},
+{
+"id": "tool-nightcafe",
+"name": "点击进入",
+"url": "https://nightcafe.studio/",
+"sec": "design",
+"en": "",
+"ar": "",
+"free": "unverified",
+"src": "Awesome AI Tools (0voice)"
+},
+{
+"id": "tool-dreamina",
+"name": "点击进入",
+"url": "https://dreamina.ai/",
+"sec": "design",
+"en": "",
+"ar": "",
+"free": "unverified",
+"src": "Awesome AI Tools (0voice)"
+},
+{
+"id": "tool-designer",
+"name": "点击进入",
+"url": "https://designer.microsoft.com/",
+"sec": "design",
+"en": "Stunning designs in a flash.",
+"ar": "",
+"free": "unverified",
+"src": "Awesome AI Tools (0voice)"
+},
+{
+"id": "tool-craiyon",
+"name": "点击进入",
+"url": "https://www.craiyon.com/",
+"sec": "design",
+"en": "",
+"ar": "",
+"free": "unverified",
+"src": "Awesome AI Tools (0voice)"
+},
+{
+"id": "tool-dreamstudio",
+"name": "点击进入",
+"url": "https://dreamstudio.ai/",
+"sec": "design",
+"en": "",
+"ar": "",
+"free": "unverified",
+"src": "Awesome AI Tools (0voice)"
+},
+{
+"id": "tool-novelai",
+"name": "点击进入",
+"url": "https://novelai.net/",
+"sec": "design",
+"en": "",
+"ar": "",
+"free": "unverified",
+"src": "Awesome AI Tools (0voice)"
+},
+{
+"id": "tool-openai-2",
+"name": "点击进入",
+"url": "https://openai.com/gpt-image-1",
+"sec": "design",
+"en": "",
+"ar": "",
+"free": "unverified",
+"src": "Awesome AI Tools (0voice)"
+},
+{
+"id": "tool-kling",
+"name": "点击进入",
+"url": "https://kling.kuaishou.com/",
+"sec": "design",
+"en": "",
+"ar": "",
+"free": "unverified",
+"src": "Awesome AI Tools (0voice)"
+},
+{
 "id": "tool-js",
 "name": "点击进入",
 "url": "https://js.design/",
@@ -5510,6 +5900,86 @@
 "src": "Awesome AI Tools (0voice)"
 },
 {
+"id": "tool-github",
+"name": "点击进入",
+"url": "https://github.com/QwenLM/Qwen-Image",
+"sec": "design",
+"en": "",
+"ar": "",
+"free": "unverified",
+"src": "Awesome AI Tools (0voice)"
+},
+{
+"id": "tool-github-2",
+"name": "点击进入",
+"url": "https://github.com/zai-org/GLM-Image",
+"sec": "design",
+"en": "",
+"ar": "",
+"free": "unverified",
+"src": "Awesome AI Tools (0voice)"
+},
+{
+"id": "tool-github-3",
+"name": "点击进入",
+"url": "https://github.com/Ephemeral182/PosterOmni",
+"sec": "design",
+"en": "",
+"ar": "",
+"free": "unverified",
+"src": "Awesome AI Tools (0voice)"
+},
+{
+"id": "tool-github-5",
+"name": "点击进入",
+"url": "https://github.com/JingyuanYY/EmoStyle",
+"sec": "design",
+"en": "",
+"ar": "",
+"free": "unverified",
+"src": "Awesome AI Tools (0voice)"
+},
+{
+"id": "tool-github-6",
+"name": "点击进入",
+"url": "https://github.com/YouMind-OpenLab/awesome-nano-banana-pro-prompts",
+"sec": "design",
+"en": "",
+"ar": "",
+"free": "unverified",
+"src": "Awesome AI Tools (0voice)"
+},
+{
+"id": "tool-github-7",
+"name": "点击进入",
+"url": "https://github.com/invoke-ai/InvokeAI",
+"sec": "design",
+"en": "] 🎨",
+"ar": "",
+"free": "unverified",
+"src": "Awesome AI Tools (0voice)"
+},
+{
+"id": "tool-sweethome3d",
+"name": "点击进入",
+"url": "https://sweethome3d.com/",
+"sec": "design",
+"en": "",
+"ar": "",
+"free": "unverified",
+"src": "Awesome AI Tools (0voice)"
+},
+{
+"id": "aseprite-aseprite",
+"name": "Aseprite",
+"url": "https://www.aseprite.org/",
+"sec": "image-edit",
+"en": "animated sprite editor & pixel art tool.",
+"ar": "",
+"free": "open",
+"src": "goabstract_Awesome-Design-Tools"
+},
+{
 "id": "darktable-darktable",
 "name": "Darktable",
 "url": "https://www.darktable.org",
@@ -5540,6 +6010,26 @@
 "src": "مراجعة يدوية (لينك متأكد منه)"
 },
 {
+"id": "goya-jackschaedler",
+"name": "Goya",
+"url": "https://jackschaedler.github.io/goya/",
+"sec": "image-edit",
+"en": "a pixel-art editor built on ClojureScript and Om. ![open-source.svg](https://github.com/LisaDziuba/Awesome-De",
+"ar": "",
+"free": "open",
+"src": "goabstract_Awesome-Design-Tools"
+},
+{
+"id": "grafx2-gitlab",
+"name": "Grafx2",
+"url": "https://gitlab.com/GrafX2/grafX2",
+"sec": "image-edit",
+"en": "a bitmap paint program inspired by the Amiga programs ​Deluxe Paint and Brilliance. Specialized in 256-color drawing. ![open-source.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/",
+"ar": "",
+"free": "open",
+"src": "goabstract_Awesome-Design-Tools"
+},
+{
 "id": "harmonai-s-dance-diffusion-wandb",
 "name": "Harmonai's Dance Diffusion",
 "url": "https://wandb.ai/wandb_gen/audio/reports/Harmonai-s-Dance-Diffusion-Open-Source-AI-Audio-Generation-Tool-For-Music-Producers--VmlldzoyNjkwOTM1",
@@ -5554,7 +6044,7 @@
 "name": "Kap",
 "url": "https://getkap.co",
 "sec": "image-edit",
-"en": "open source screen recorder with options to export to GIF, MP4, WebM and APNG. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) [![open-source.svg](https://gi",
+"en": "open source screen recorder with options to export to GIF, MP4, WebM and APNG. [![open-source.svg](https://gi",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -5568,6 +6058,46 @@
 "ar": "",
 "free": "open",
 "src": "مراجعة يدوية (لينك متأكد منه)"
+},
+{
+"id": "make-8-bit-art-make8bitart",
+"name": "Make 8 bit art",
+"url": "https://make8bitart.com/",
+"sec": "image-edit",
+"en": "an open source and in-browser pixel art drawing tool. [![open-source.svg](https://github.com/LisaDziuba/Aweso",
+"ar": "",
+"free": "open",
+"src": "goabstract_Awesome-Design-Tools"
+},
+{
+"id": "piskel-piskelapp",
+"name": "Piskel",
+"url": "https://www.piskelapp.com/",
+"sec": "image-edit",
+"en": "online editor for animated sprites & pixel art. ![open-source.svg](https://github.com/LisaDziuba/Awesome-Desi",
+"ar": "",
+"free": "open",
+"src": "goabstract_Awesome-Design-Tools"
+},
+{
+"id": "pixel-art-to-css-pixelartcss",
+"name": "Pixel art to CSS",
+"url": "https://www.pixelartcss.com/",
+"sec": "image-edit",
+"en": "pixel art animation and drawing web app powered by React. ![open-source.svg](https://github.com/LisaDziuba/Aw",
+"ar": "",
+"free": "open",
+"src": "goabstract_Awesome-Design-Tools"
+},
+{
+"id": "pyxel-edit-pyxeledit",
+"name": "Pyxel Edit",
+"url": "https://pyxeledit.com/",
+"sec": "image-edit",
+"en": "a pixel art editor designed to make it fun and easy to make tilesets, levels and animations. ![open-source.sv",
+"ar": "",
+"free": "open",
+"src": "goabstract_Awesome-Design-Tools"
 },
 {
 "id": "rawtherapee-rawtherapee",
@@ -5584,7 +6114,7 @@
 "name": "ScreenToGif",
 "url": "https://www.screentogif.com/",
 "sec": "image-edit",
-"en": "record a gif of part of the screen. Only available for Windows. ![web.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) [![open-source.svg](https://github.com/LisaDzi",
+"en": "record a gif of part of the screen. Only available for Windows. [![open-source.svg](https://github.com/LisaDzi",
 "ar": "",
 "free": "open",
 "src": "goabstract_Awesome-Design-Tools"
@@ -5594,7 +6124,17 @@
 "name": "Collabshot",
 "url": "https://www.collabshot.com/",
 "sec": "image-edit",
-"en": "take and collaborate on screenshots in real-time with your coworkers. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "take and collaborate on screenshots in real-time with your coworkers.",
+"ar": "",
+"free": "free",
+"src": "goabstract_Awesome-Design-Tools"
+},
+{
+"id": "data-pixels-github",
+"name": "Data Pixels",
+"url": "https://github.com/gmattie/Data-Pixels",
+"sec": "image-edit",
+"en": "create pixel art programmatically. Includes DataPixels.js and Data Pixels Playground desktop app. ![open-sour",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -5604,7 +6144,7 @@
 "name": "Giphy Capture",
 "url": "https://giphy.com/apps/giphycapture",
 "sec": "image-edit",
-"en": "capture parts of your screen and export as gif or mp4. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![mac.svg](https://github.com/LisaDziuba/Awesome-Desig",
+"en": "capture parts of your screen and export as gif or mp4. ![mac.svg](https://github.com/LisaDziuba/Awesome-Desig",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -5614,7 +6154,7 @@
 "name": "Greenshot",
 "url": "https://getgreenshot.org/",
 "sec": "image-edit",
-"en": "take a screenshot of a selected region, window or fullscreen. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "take a screenshot of a selected region, window or fullscreen.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -5634,7 +6174,7 @@
 "name": "Lighshot",
 "url": "https://itunes.apple.com/us/app/lightshot-screenshot/id526298438",
 "sec": "image-edit",
-"en": "taking quick captures of your screen. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "taking quick captures of your screen.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -5664,7 +6204,7 @@
 "name": "Monosnap",
 "url": "https://itunes.apple.com/us/app/monosnap/id540348655?mt=12",
 "sec": "image-edit",
-"en": "create screenshots, annotate and upload them to the cloud. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "create screenshots, annotate and upload them to the cloud.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -5694,7 +6234,7 @@
 "name": "Quicktime",
 "url": "https://support.apple.com/quicktime",
 "sec": "image-edit",
-"en": "a video player that you can use to record your screen. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![mac.svg](https://github.com/LisaDziuba/Awesome-Desig",
+"en": "a video player that you can use to record your screen. ![mac.svg](https://github.com/LisaDziuba/Awesome-Desig",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -5764,7 +6304,7 @@
 "name": "Snipping Tool",
 "url": "https://support.microsoft.com/en-us/help/13776/windows-use-snipping-tool-to-capture-screenshots",
 "sec": "image-edit",
-"en": "Windows free screenshot tool. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "Windows free screenshot tool.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -5914,7 +6454,7 @@
 "name": "Align your Latents",
 "url": "https://research.nvidia.com/labs/toronto-ai/VideoLDM/",
 "sec": "image-edit",
-"en": "high-resolution video synthesis with latent diffusion models [[arxiv]](https://arxiv.org/abs/2304.08818)",
+"en": "high-resolution video synthesis with latent diffusion models [[arxiv]]",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI (filipecalegario)"
@@ -5984,7 +6524,7 @@
 "name": "CiaraRowles/TemporalNet · Hugging Face",
 "url": "https://huggingface.co/CiaraRowles/TemporalNet",
 "sec": "image-edit",
-"en": "a ControlNet model designed to enhance the temporal consistency of generated outputs [[tweet]](https://twitter.com/ciararowles1/status/1639321818581303310)",
+"en": "a ControlNet model designed to enhance the temporal consistency of generated outputs [[tweet]]",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI (filipecalegario)"
@@ -5994,7 +6534,7 @@
 "name": "CleanShot",
 "url": "https://getcleanshot.com",
 "sec": "image-edit",
-"en": "capture your screen in a superior way with a built-in annotation tool and Quick Access Overlay. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "capture your screen in a superior way with a built-in annotation tool and Quick Access Overlay.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
@@ -6054,7 +6594,7 @@
 "name": "Gen-2 by Runway",
 "url": "https://research.runwayml.com/gen2",
 "sec": "image-edit",
-"en": "\"a multi-modal AI system that can generate novel videos with text, images, or video clips\" [[arxiv]](https://arxiv.org/abs/2302.03011)",
+"en": "\"a multi-modal AI system that can generate novel videos with text, images, or video clips\" [[arxiv]]",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI (filipecalegario)"
@@ -6064,10 +6604,20 @@
 "name": "Gifox",
 "url": "https://gifox.io",
 "sec": "image-edit",
-"en": "delightful GIF recording and sharing app. ![mac.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/mac.svg)",
+"en": "delightful GIF recording and sharing app.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
+},
+{
+"id": "github-sanster-lama-cleaner-github",
+"name": "GitHub - Sanster/lama-cleaner",
+"url": "https://github.com/Sanster/lama-cleaner",
+"sec": "image-edit",
+"en": "Image inpainting tool powered by SOTA AI Model",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Generative AI (filipecalegario)"
 },
 {
 "id": "infinity-ai-infinity",
@@ -6234,7 +6784,7 @@
 "name": "ScreenshotAPI.net",
 "url": "https://screenshotapi.net",
 "sec": "image-edit",
-"en": "create pixel-perfect full page website screenshots. ![web](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/web.svg)",
+"en": "create pixel-perfect full page website screenshots.",
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
@@ -6325,6 +6875,26 @@
 "url": "https://ultimatevocalremover.com/",
 "sec": "image-edit",
 "en": "vocal removal using AI",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Generative AI (filipecalegario)"
+},
+{
+"id": "word-as-image-for-semantic-typography-wordasimage",
+"name": "Word-As-Image for Semantic Typography",
+"url": "https://wordasimage.github.io/Word-As-Image-Page/",
+"sec": "image-edit",
+"en": "semantically transforming fonts into illustrations",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Generative AI (filipecalegario)"
+},
+{
+"id": "yuval-alaluf-hyperstyle-github",
+"name": "yuval-alaluf/hyperstyle",
+"url": "https://github.com/yuval-alaluf/hyperstyle",
+"sec": "image-edit",
+"en": "Official Implementation for \"HyperStyle: StyleGAN Inversion with HyperNetworks for Real Image Editing\" https://arxiv.org/abs/2111.15666",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI (filipecalegario)"
@@ -6450,21 +7020,11 @@
 "src": "Awesome AI Tools (0voice)"
 },
 {
-"id": "aseprite-aseprite",
-"name": "Aseprite",
-"url": "https://www.aseprite.org/",
-"sec": "image-gen",
-"en": "animated sprite editor & pixel art tool. ![open-source.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/open-source.svg)",
-"ar": "",
-"free": "open",
-"src": "goabstract_Awesome-Design-Tools"
-},
-{
 "id": "comfyui-github-2",
 "name": "ComfyUI",
 "url": "https://github.com/comfyanonymous/ComfyUI",
 "sec": "image-gen",
-"en": "A node-based interface for building and running Stable Diffusion workflows. [#opensource](https://github.com/comfyanonymous/ComfyUI)",
+"en": "A node-based interface for building and running Stable Diffusion workflows. [#opensource]",
 "ar": "",
 "free": "open",
 "src": "Awesome Image Generation AI"
@@ -6480,84 +7040,14 @@
 "src": "Awesome Generative AI (filipecalegario)"
 },
 {
-"id": "goya-jackschaedler",
-"name": "Goya",
-"url": "https://jackschaedler.github.io/goya/",
-"sec": "image-gen",
-"en": "a pixel-art editor built on ClojureScript and Om. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![open-source.svg](https://github.com/LisaDziuba/Awesome-De",
-"ar": "",
-"free": "open",
-"src": "goabstract_Awesome-Design-Tools"
-},
-{
-"id": "grafx2-gitlab",
-"name": "Grafx2",
-"url": "https://gitlab.com/GrafX2/grafX2",
-"sec": "image-gen",
-"en": "a bitmap paint program inspired by the Amiga programs ​Deluxe Paint and Brilliance. Specialized in 256-color drawing. ![open-source.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/",
-"ar": "",
-"free": "open",
-"src": "goabstract_Awesome-Design-Tools"
-},
-{
-"id": "heiss-ui-github",
-"name": "HEISS UI",
-"url": "https://github.com/tristmeister/HEISS-UI",
-"sec": "image-gen",
-"en": "](https://github.com/tristmeister/HEISS-UI/stargazers) 🖼️ — Open-source (MIT), self-hosted image-first front end for ComfyUI with 28 built-in image and video model families, custom workflow import, Lo",
-"ar": "",
-"free": "open",
-"src": "Awesome Image Generation AI"
-},
-{
 "id": "krita-stable-diffusion-plugin-github",
 "name": "Krita + Stable Diffusion Plugin",
 "url": "https://github.com/Acly/krita-ai-diffusion",
 "sec": "image-gen",
-"en": "](https://github.com/Acly/krita-ai-diffusion/stargazers) — Integration inside the popular open-source painting software.",
+"en": "] — Integration inside the popular open-source painting software.",
 "ar": "",
 "free": "open",
 "src": "Awesome Image Generation AI"
-},
-{
-"id": "make-8-bit-art-make8bitart",
-"name": "Make 8 bit art",
-"url": "https://make8bitart.com/",
-"sec": "image-gen",
-"en": "an open source and in-browser pixel art drawing tool. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) [![open-source.svg](https://github.com/LisaDziuba/Aweso",
-"ar": "",
-"free": "open",
-"src": "goabstract_Awesome-Design-Tools"
-},
-{
-"id": "piskel-piskelapp",
-"name": "Piskel",
-"url": "https://www.piskelapp.com/",
-"sec": "image-gen",
-"en": "online editor for animated sprites & pixel art. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![open-source.svg](https://github.com/LisaDziuba/Awesome-Desi",
-"ar": "",
-"free": "open",
-"src": "goabstract_Awesome-Design-Tools"
-},
-{
-"id": "pixel-art-to-css-pixelartcss",
-"name": "Pixel art to CSS",
-"url": "https://www.pixelartcss.com/",
-"sec": "image-gen",
-"en": "pixel art animation and drawing web app powered by React. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![open-source.svg](https://github.com/LisaDziuba/Aw",
-"ar": "",
-"free": "open",
-"src": "goabstract_Awesome-Design-Tools"
-},
-{
-"id": "pyxel-edit-pyxeledit",
-"name": "Pyxel Edit",
-"url": "https://pyxeledit.com/",
-"sec": "image-gen",
-"en": "a pixel art editor designed to make it fun and easy to make tilesets, levels and animations. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![open-source.sv",
-"ar": "",
-"free": "open",
-"src": "goabstract_Awesome-Design-Tools"
 },
 {
 "id": "stable-diffusion-huggingface",
@@ -6618,36 +7108,6 @@
 "ar": "",
 "free": "free",
 "src": "Awesome Image Generation AI"
-},
-{
-"id": "data-pixels-github",
-"name": "Data Pixels",
-"url": "https://github.com/gmattie/Data-Pixels",
-"sec": "image-gen",
-"en": "create pixel art programmatically. Includes DataPixels.js and Data Pixels Playground desktop app. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![open-sour",
-"ar": "",
-"free": "free",
-"src": "goabstract_Awesome-Design-Tools"
-},
-{
-"id": "graphicsgale-graphicsgale",
-"name": "GraphicsGale",
-"url": "https://graphicsgale.com/us/",
-"sec": "image-gen",
-"en": "has many pixel-art specific features, including palette control, selectively erasing colors, and tools for quickly replacing and trying new colors. ![free.svg](https://github.com/LisaDziuba/Awesome-De",
-"ar": "",
-"free": "free",
-"src": "goabstract_Awesome-Design-Tools"
-},
-{
-"id": "playground-ai-playgroundai",
-"name": "Playground AI",
-"url": "https://playgroundai.com/",
-"sec": "image-gen",
-"en": "Playground AI is a free-to-use online AI image creator. Use it to create art, social media posts, presentations, posters, videos, logos and more.",
-"ar": "",
-"free": "free",
-"src": "Awesome Generative AI (filipecalegario)"
 },
 {
 "id": "prompt-to-asset-github",
@@ -6754,7 +7214,7 @@
 "name": "Ai generative art tools",
 "url": "https://pharmapsychotic.com/tools.html",
 "sec": "image-gen",
-"en": "a massive list of shared Google Colab notebooks and tools organized by [@pharampsychotic](https://twitter.com/pharmapsychotic)",
+"en": "a massive list of shared Google Colab notebooks and tools organized by [@pharampsychotic]",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI (filipecalegario)"
@@ -6768,16 +7228,6 @@
 "ar": "",
 "free": "unverified",
 "src": "Awesome Image Generation AI"
-},
-{
-"id": "aitwo-co-aitwo",
-"name": "AITWO.CO",
-"url": "https://aitwo.co/",
-"sec": "image-gen",
-"en": "a AI-powered design platform with multiple features",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
 },
 {
 "id": "apple-ml-no-token-left-behind-github",
@@ -6880,41 +7330,11 @@
 "src": "Awesome AI Tools (eudk)"
 },
 {
-"id": "clipasso-clipasso",
-"name": "CLIPasso",
-"url": "https://clipasso.github.io/clipasso/",
-"sec": "image-gen",
-"en": "Semantically-Aware Object Sketching",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "clipit-pixeldraw-colaboratory-colab",
-"name": "CLIPIT PixelDraw - Colaboratory",
-"url": "https://colab.research.google.com/github/dribnet/clipit/blob/master/demos/PixelDrawer.ipynb",
-"sec": "image-gen",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
 "id": "comicsmaker-ai-comicsmaker",
 "name": "ComicsMaker.ai",
 "url": "https://www.comicsmaker.ai",
 "sec": "image-gen",
 "en": "Stable diffusion-based comic book generator with support for text2img, img2img, inpainting and controlnet",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "crowsonkb-katherine-crowson-github",
-"name": "crowsonkb (Katherine Crowson)",
-"url": "https://github.com/crowsonkb",
-"sec": "image-gen",
-"en": "who wrote [the tutorial of VQGAN+CLIP](https://sourceful.us/doc/935/introduction-to-vqganclip)",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI (filipecalegario)"
@@ -6994,7 +7414,7 @@
 "name": "deforum-art/sd-webui-deforum",
 "url": "https://github.com/deforum-art/sd-webui-deforum",
 "sec": "image-gen",
-"en": "Deforum extension for AUTOMATIC1111's Stable Diffusion webui [[wiki docs]](https://github.com/deforum-art/sd-webui-deforum/wiki)",
+"en": "Deforum extension for AUTOMATIC1111's Stable Diffusion webui [[wiki docs]]",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI (filipecalegario)"
@@ -7020,16 +7440,6 @@
 "src": "Awesome Generative AI (filipecalegario)"
 },
 {
-"id": "diffusers-hugging-face-github",
-"name": "Diffusers (Hugging Face)",
-"url": "https://github.com/huggingface/diffusers",
-"sec": "image-gen",
-"en": "](https://github.com/huggingface/diffusers/stargazers) 🤗",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Image Generation AI"
-},
-{
 "id": "diffusionbee-diffusionbee",
 "name": "DiffusionBee",
 "url": "https://diffusionbee.com/",
@@ -7044,7 +7454,7 @@
 "name": "Draw Things",
 "url": "https://github.com/drawthingsai/draw-things-community",
 "sec": "image-gen",
-"en": "](https://github.com/drawthingsai/draw-things-community/stargazers) — Excellent Mac-native app for local generation.",
+"en": "] — Excellent Mac-native app for local generation.",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Image Generation AI"
@@ -7090,51 +7500,11 @@
 "src": "Awesome Generative AI (filipecalegario)"
 },
 {
-"id": "edit-your-image-huggingface",
-"name": "Edit Your Image",
-"url": "https://huggingface.co/collections/ysharma/edit-your-image-662be093bf97b697957c3c3f",
-"sec": "image-gen",
-"en": "Find all the trending and useful Gradio demos that you can use to edit your images",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "fast-dreambooth-ipynb-colaboratory-colab",
-"name": "fast-DreamBooth.ipynb - Colaboratory",
-"url": "https://colab.research.google.com/github/TheLastBen/fast-stable-diffusion/blob/main/fast-DreamBooth.ipynb",
-"sec": "image-gen",
-"en": "train custom concepts from input images with this simplified DreamBooth colab",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "fooocus-github",
-"name": "Fooocus",
-"url": "https://github.com/lllyasviel/Fooocus",
-"sec": "image-gen",
-"en": "](https://github.com/lllyasviel/Fooocus/stargazers) 🌟",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Image Generation AI"
-},
-{
 "id": "getimg-ai-getimg",
 "name": "getimg.ai",
 "url": "https://getimg.ai/",
 "sec": "image-gen",
 "en": "Generate photo-realistic images from text using Stable Diffusion",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "github-sanster-lama-cleaner-github",
-"name": "GitHub - Sanster/lama-cleaner",
-"url": "https://github.com/Sanster/lama-cleaner",
-"sec": "image-gen",
-"en": "Image inpainting tool powered by SOTA AI Model",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI (filipecalegario)"
@@ -7150,44 +7520,14 @@
 "src": "Awesome Generative AI (filipecalegario)"
 },
 {
-"id": "github-repositories-of-hugging-face-github",
-"name": "GitHub Repositories of Hugging Face",
-"url": "https://github.com/huggingface",
-"sec": "image-gen",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "greg-surma-portfolio-gsurma",
-"name": "Greg Surma - Portfolio",
-"url": "https://gsurma.github.io/",
-"sec": "image-gen",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
 "id": "hugging-face-diffusion-models-course-github",
 "name": "Hugging Face Diffusion Models Course",
 "url": "https://github.com/huggingface/diffusion-models-class",
 "sec": "image-gen",
-"en": "Python materials for the online course on diffusion models by [@huggingface](https://github.com/huggingface).",
+"en": "Python materials for the online course on diffusion models by [@huggingface].",
 "ar": "",
 "free": "unverified",
 "src": "Awesome AI Tools (mahseema)"
-},
-{
-"id": "image-synth-link-list-proximacentaurib",
-"name": "Image Synth Link List",
-"url": "https://proximacentaurib.notion.site/39805c50735849cfa54b5d688587e12e?v=b9ea748623e342fdae02d07c86c668bf",
-"sec": "image-gen",
-"en": "a collection of links organized by the collective parrot zone",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
 },
 {
 "id": "imagen-imagen",
@@ -7210,36 +7550,6 @@
 "src": "Awesome AI Tools (eudk)"
 },
 {
-"id": "img-to-music-huggingface",
-"name": "Img To Music",
-"url": "https://huggingface.co/spaces/fffiloni/img-to-music",
-"sec": "image-gen",
-"en": "a Hugging Face Space by fffiloni",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "interioraidesigns-interioraidesigns",
-"name": "InteriorAIDesigns",
-"url": "https://interioraidesigns.com/",
-"sec": "image-gen",
-"en": "a platform which allows the easy redesign of rooms.",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "introduction-pytti-tools-pytti-tools",
-"name": "Introduction — PyTTI-Tools",
-"url": "https://pytti-tools.github.io/pytti-book/intro.html",
-"sec": "image-gen",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
 "id": "invokeai-invoke-ai",
 "name": "InvokeAI",
 "url": "https://invoke-ai.github.io/InvokeAI/",
@@ -7254,7 +7564,7 @@
 "name": "JoePenna/Dreambooth-Stable-Diffusion",
 "url": "https://github.com/JoePenna/Dreambooth-Stable-Diffusion",
 "sec": "image-gen",
-"en": "Implementation of Dreambooth (https://arxiv.org/abs/2208.12242) with Stable Diffusion (tweaks focused on training faces)",
+"en": "Implementation of Dreambooth with Stable Diffusion (tweaks focused on training faces)",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI (filipecalegario)"
@@ -7314,7 +7624,7 @@
 "name": "Mochi Diffusion",
 "url": "https://github.com/MochiDiffusion/MochiDiffusion",
 "sec": "image-gen",
-"en": "](https://github.com/MochiDiffusion/MochiDiffusion/stargazers) — Another strong macOS app.",
+"en": "] — Another strong macOS app.",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Image Generation AI"
@@ -7360,31 +7670,11 @@
 "src": "Awesome Generative AI (filipecalegario)"
 },
 {
-"id": "parrot-zone-proximacentaurib",
-"name": "Parrot Zone",
-"url": "https://proximacentaurib.notion.site/proximacentaurib/parrot-zone-74a5c04d4feb4f12b52a41fc8750b205",
-"sec": "image-gen",
-"en": "a database of image synthesis references",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
 "id": "parseq-sd-parseq",
 "name": "Parseq",
 "url": "https://sd-parseq.web.app",
 "sec": "image-gen",
-"en": "parameter sequencer for Stable Diffusion [[Youtube Tutorials]](https://www.youtube.com/playlist?list=PLXbx1PHKHwIHsYFfb5lq2wS8g1FKz6aP8)",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "photoaistudio-photoaistudio",
-"name": "PhotoAIStudio",
-"url": "https://photoaistudio.com/",
-"sec": "image-gen",
-"en": "a AI-powered photoshot platform with multiple styles",
+"en": "parameter sequencer for Stable Diffusion [[Youtube Tutorials]]",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI (filipecalegario)"
@@ -7420,16 +7710,6 @@
 "src": "Awesome AI Tools (mahseema)"
 },
 {
-"id": "pixgt-pixgt",
-"name": "PixGT",
-"url": "https://pixgt.cn",
-"sec": "image-gen",
-"en": "🛍️ E-commerce visual engine: turns white-background product photos into scene images, plus clothing try-on, model swapping and accessory try-on. | Early-stage startup | Credit-based | 100 Credits (On ",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Image Generation AI"
-},
-{
 "id": "pixray-pixray",
 "name": "Pixray",
 "url": "https://pixray.com",
@@ -7445,16 +7725,6 @@
 "url": "https://github.com/pixray/pixray",
 "sec": "image-gen",
 "en": "Pixray is an image generation system",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "pixray-pixraynotebooks-github",
-"name": "pixray/pixraynotebooks",
-"url": "https://github.com/pixray/pixray_notebooks",
-"sec": "image-gen",
-"en": "pixray demo notebooks",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI (filipecalegario)"
@@ -7500,31 +7770,11 @@
 "src": "Awesome Generative AI (filipecalegario)"
 },
 {
-"id": "pyttitools-pytti-ipynb-colaboratory-colab",
-"name": "pyttitools-PYTTI.ipynb - Colaboratory",
-"url": "https://colab.research.google.com/github/pytti-tools/pytti-notebook/blob/main/pyttitools-PYTTI.ipynb",
-"sec": "image-gen",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "rinongal-textualinversion-github",
-"name": "rinongal/textualinversion",
-"url": "https://github.com/rinongal/textual_inversion",
-"sec": "image-gen",
-"en": "repo contains the official code, data and sample inversions of Textual Inversion paper",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
 "id": "runapi-gpt-image-2-sdk-github",
 "name": "RunAPI GPT Image 2 SDK",
 "url": "https://github.com/runapi-ai/gpt-image-2-sdk",
 "sec": "image-gen",
-"en": "](https://github.com/runapi-ai/gpt-image-2-sdk/stargazers) — SDKs for building GPT Image 2 image-generation API workflows.",
+"en": "] — SDKs for building GPT Image 2 image-generation API workflows.",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Image Generation AI"
@@ -7560,16 +7810,6 @@
 "src": "Awesome Generative AI (filipecalegario)"
 },
 {
-"id": "stability-ai-rest-api-documentation-api",
-"name": "Stability.ai REST API Documentation",
-"url": "https://api.stability.ai/docs",
-"sec": "image-gen",
-"en": "service provided by Stability.ai. DreamStudio authentication required to access this REST API",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
 "id": "stable-diffusion-stablediffusion",
 "name": "Stable Diffusion",
 "url": "https://stablediffusion.com",
@@ -7584,7 +7824,7 @@
 "name": "Stable Diffusion (Stability AI)",
 "url": "https://github.com/Stability-AI/generative-models",
 "sec": "image-gen",
-"en": "](https://github.com/Stability-AI/generative-models/stargazers) 🏔️",
+"en": "] 🏔️",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Image Generation AI"
@@ -7594,7 +7834,7 @@
 "name": "Stable Diffusion KLMC2 Animation.ipynb",
 "url": "https://colab.research.google.com/drive/1m8ovBpO2QilE2o4O-p2PONSwqGn4_x2G",
 "sec": "image-gen",
-"en": "notebook by [@RiversHaveWings](https://twitter.com/RiversHaveWings) to generate animation based on scripted prompts using a technique called KLMC2 discretization of underdamped Langevin dynamics",
+"en": "notebook by [@RiversHaveWings] to generate animation based on scripted prompts using a technique called KLMC2 discretization of underdamped Langevin dynamics",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI (filipecalegario)"
@@ -7604,7 +7844,7 @@
 "name": "Stable Diffusion WebUI Forge",
 "url": "https://github.com/lllyasviel/stable-diffusion-webui-forge",
 "sec": "image-gen",
-"en": "](https://github.com/lllyasviel/stable-diffusion-webui-forge/stargazers) — Optimized and faster fork of A1111.",
+"en": "] — Optimized and faster fork of A1111.",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Image Generation AI"
@@ -7628,16 +7868,6 @@
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "swarmui-github",
-"name": "SwarmUI",
-"url": "https://github.com/mcmonkeyprojects/SwarmUI",
-"sec": "image-gen",
-"en": "](https://github.com/mcmonkeyprojects/SwarmUI/stargazers) 🐝",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Image Generation AI"
 },
 {
 "id": "the-flux-1-family-of-models-replicate-replicate",
@@ -7680,16 +7910,6 @@
 "src": "Awesome Generative AI (filipecalegario)"
 },
 {
-"id": "tokenverse-token-verse",
-"name": "TokenVerse",
-"url": "https://token-verse.github.io/",
-"sec": "image-gen",
-"en": "Versatile Multi-concept Personalization in Token Modulation Space",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
 "id": "vadim-epstein-s-aphantasia-library-github",
 "name": "Vadim Epstein’s Aphantasia library",
 "url": "https://github.com/eps696/aphantasia",
@@ -7698,226 +7918,6 @@
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "word-as-image-for-semantic-typography-wordasimage",
-"name": "Word-As-Image for Semantic Typography",
-"url": "https://wordasimage.github.io/Word-As-Image-Page/",
-"sec": "image-gen",
-"en": "semantically transforming fonts into illustrations",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "yuval-alaluf-hyperstyle-github",
-"name": "yuval-alaluf/hyperstyle",
-"url": "https://github.com/yuval-alaluf/hyperstyle",
-"sec": "image-gen",
-"en": "Official Implementation for \"HyperStyle: StyleGAN Inversion with HyperNetworks for Real Image Editing\" https://arxiv.org/abs/2111.15666",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "tool-midjourney",
-"name": "点击进入",
-"url": "https://www.midjourney.com/",
-"sec": "image-gen",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome AI Tools (0voice)"
-},
-{
-"id": "tool-openai",
-"name": "点击进入",
-"url": "https://openai.com/dall-e-4",
-"sec": "image-gen",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome AI Tools (0voice)"
-},
-{
-"id": "tool-adobe",
-"name": "点击进入",
-"url": "https://www.adobe.com/products/firefly.html",
-"sec": "image-gen",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome AI Tools (0voice)"
-},
-{
-"id": "tool-stability",
-"name": "点击进入",
-"url": "https://stability.ai/",
-"sec": "image-gen",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome AI Tools (0voice)"
-},
-{
-"id": "tool-wavespeed",
-"name": "点击进入",
-"url": "https://wavespeed.ai/",
-"sec": "image-gen",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome AI Tools (0voice)"
-},
-{
-"id": "tool-nightcafe",
-"name": "点击进入",
-"url": "https://nightcafe.studio/",
-"sec": "image-gen",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome AI Tools (0voice)"
-},
-{
-"id": "tool-dreamina",
-"name": "点击进入",
-"url": "https://dreamina.ai/",
-"sec": "image-gen",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome AI Tools (0voice)"
-},
-{
-"id": "tool-designer",
-"name": "点击进入",
-"url": "https://designer.microsoft.com/",
-"sec": "image-gen",
-"en": "Stunning designs in a flash.",
-"ar": "",
-"free": "unverified",
-"src": "Awesome AI Tools (0voice)"
-},
-{
-"id": "tool-craiyon",
-"name": "点击进入",
-"url": "https://www.craiyon.com/",
-"sec": "image-gen",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome AI Tools (0voice)"
-},
-{
-"id": "tool-dreamstudio",
-"name": "点击进入",
-"url": "https://dreamstudio.ai/",
-"sec": "image-gen",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome AI Tools (0voice)"
-},
-{
-"id": "tool-novelai",
-"name": "点击进入",
-"url": "https://novelai.net/",
-"sec": "image-gen",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome AI Tools (0voice)"
-},
-{
-"id": "tool-openai-2",
-"name": "点击进入",
-"url": "https://openai.com/gpt-image-1",
-"sec": "image-gen",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome AI Tools (0voice)"
-},
-{
-"id": "tool-kling",
-"name": "点击进入",
-"url": "https://kling.kuaishou.com/",
-"sec": "image-gen",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome AI Tools (0voice)"
-},
-{
-"id": "tool-github",
-"name": "点击进入",
-"url": "https://github.com/QwenLM/Qwen-Image",
-"sec": "image-gen",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome AI Tools (0voice)"
-},
-{
-"id": "tool-github-2",
-"name": "点击进入",
-"url": "https://github.com/zai-org/GLM-Image",
-"sec": "image-gen",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome AI Tools (0voice)"
-},
-{
-"id": "tool-github-3",
-"name": "点击进入",
-"url": "https://github.com/Ephemeral182/PosterOmni",
-"sec": "image-gen",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome AI Tools (0voice)"
-},
-{
-"id": "tool-github-5",
-"name": "点击进入",
-"url": "https://github.com/JingyuanYY/EmoStyle",
-"sec": "image-gen",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome AI Tools (0voice)"
-},
-{
-"id": "tool-github-6",
-"name": "点击进入",
-"url": "https://github.com/YouMind-OpenLab/awesome-nano-banana-pro-prompts",
-"sec": "image-gen",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome AI Tools (0voice)"
-},
-{
-"id": "tool-github-7",
-"name": "点击进入",
-"url": "https://github.com/invoke-ai/InvokeAI",
-"sec": "image-gen",
-"en": "](https://github.com/invoke-ai/InvokeAI/stargazers) 🎨",
-"ar": "",
-"free": "unverified",
-"src": "Awesome AI Tools (0voice)"
-},
-{
-"id": "tool-sweethome3d",
-"name": "点击进入",
-"url": "https://sweethome3d.com/",
-"sec": "image-gen",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome AI Tools (0voice)"
 },
 {
 "id": "google-fonts-fonts",
@@ -7944,7 +7944,7 @@
 "name": "#WOCinTech Chat Photos",
 "url": "https://www.flickr.com/photos/wocintechchat",
 "sec": "stock",
-"en": "free stock photos of women technologists of diverse backgrounds. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "free stock photos of women technologists of diverse backgrounds.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -7954,7 +7954,7 @@
 "name": "Burst",
 "url": "https://burst.shopify.com/",
 "sec": "stock",
-"en": "free stock photos for websites and commercial use. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "free stock photos for websites and commercial use.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -7984,7 +7984,7 @@
 "name": "Duotone",
 "url": "https://duotone.shapefactory.co/",
 "sec": "stock",
-"en": "free duotone images to use in any project, or make custom duotone images. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "free duotone images to use in any project, or make custom duotone images.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -7994,7 +7994,7 @@
 "name": "FoodiesFeed",
 "url": "https://foodiesfeed.com/",
 "sec": "stock",
-"en": "thousands of beautiful realistic free food pictures in high resolution. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "thousands of beautiful realistic free food pictures in high resolution.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -8004,7 +8004,7 @@
 "name": "FreePhotos.cc",
 "url": "https://freephotos.cc/",
 "sec": "stock",
-"en": "free stock photos for commercial use. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "free stock photos for commercial use.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -8014,7 +8014,7 @@
 "name": "Freestocks.org",
 "url": "http://freestocks.org/",
 "sec": "stock",
-"en": "high quality photos all released under Creative Commons CC0. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "high quality photos all released under Creative Commons CC0.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -8024,7 +8024,7 @@
 "name": "Gratisography",
 "url": "https://gratisography.com",
 "sec": "stock",
-"en": "a collection of free high-resolution pictures. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a collection of free high-resolution pictures.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -8034,7 +8034,7 @@
 "name": "Jay Mantri",
 "url": "https://jaymantri.com/",
 "sec": "stock",
-"en": "7 new photos released every Thursday under the Creative Commons CC0. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "7 new photos released every Thursday under the Creative Commons CC0.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -8044,7 +8044,7 @@
 "name": "Kaboom Pics",
 "url": "https://kaboompics.com/",
 "sec": "stock",
-"en": "stock photos including abstract, city/architecture, fashion, food & landscapes. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "stock photos including abstract, city/architecture, fashion, food & landscapes.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -8054,7 +8054,7 @@
 "name": "LandingStock",
 "url": "https://landingstock.com/",
 "sec": "stock",
-"en": "a collection of free images for your landing page. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a collection of free images for your landing page.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -8064,7 +8064,7 @@
 "name": "Magdeleine",
 "url": "https://magdeleine.co/",
 "sec": "stock",
-"en": "free high-quality stock photos for your inspiration. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "free high-quality stock photos for your inspiration.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -8084,7 +8084,7 @@
 "name": "MMT STock",
 "url": "http://mmtstock.com/",
 "sec": "stock",
-"en": "high-resolution photos provided by Jeffrey Betts with Creative Commons CC0. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "high-resolution photos provided by Jeffrey Betts with Creative Commons CC0.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -8094,7 +8094,7 @@
 "name": "Moose",
 "url": "https://photos.icons8.com/",
 "sec": "stock",
-"en": "don't search for stock photos, create them. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "don't search for stock photos, create them.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -8104,7 +8104,7 @@
 "name": "New Old Stock",
 "url": "https://nos.twnsnd.co/",
 "sec": "stock",
-"en": "a vintage photos from the public archives free of known copyright restrictions. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a vintage photos from the public archives free of known copyright restrictions.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -8120,11 +8120,21 @@
 "src": "مراجعة يدوية (لينك متأكد منه)"
 },
 {
+"id": "pexels-videos-pexels",
+"name": "Pexels Videos",
+"url": "https://www.pexels.com/videos/",
+"sec": "stock",
+"en": "makes it easy to find free stock footage for your website, promo video or anything else.",
+"ar": "",
+"free": "free",
+"src": "goabstract_Awesome-Design-Tools"
+},
+{
 "id": "photo-creator-photos",
 "name": "Photo Creator",
 "url": "https://photos.icons8.com/creator",
 "sec": "stock",
-"en": "a free tool for creating realistic stock photos on your demand. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a free tool for creating realistic stock photos on your demand.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -8134,7 +8144,7 @@
 "name": "Picjumbo",
 "url": "http://picjumbo.com/",
 "sec": "stock",
-"en": "a collection of totally free photos for your commercial & personal works. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a collection of totally free photos for your commercial & personal works.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -8144,7 +8154,7 @@
 "name": "Picography",
 "url": "https://picography.co/",
 "sec": "stock",
-"en": "free stock photos by Dave Meier and various other photographers with Creative Commons CC0. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "free stock photos by Dave Meier and various other photographers with Creative Commons CC0.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -8164,7 +8174,7 @@
 "name": "Pngtree",
 "url": "https://pngtree.com/",
 "sec": "stock",
-"en": "millions of PNG images, backgrounds and vectors for free download. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "millions of PNG images, backgrounds and vectors for free download.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -8174,7 +8184,7 @@
 "name": "pxhere",
 "url": "https://pxhere.com/",
 "sec": "stock",
-"en": "free image stock. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "free image stock.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -8184,7 +8194,7 @@
 "name": "Reshot",
 "url": "https://www.reshot.com/",
 "sec": "stock",
-"en": "a massive library of handpicked free stock photos you won’t find elsewhere. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a massive library of handpicked free stock photos you won’t find elsewhere.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -8194,7 +8204,7 @@
 "name": "ShotStash",
 "url": "https://shotstash.com/",
 "sec": "stock",
-"en": "thousands of free high-resolution CC0 photos and videos. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "thousands of free high-resolution CC0 photos and videos.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -8204,7 +8214,7 @@
 "name": "SkitterPhoto",
 "url": "https://skitterphoto.com/",
 "sec": "stock",
-"en": "a wide variety of stock photos and are released under Creative Commons CC0. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a wide variety of stock photos and are released under Creative Commons CC0.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -8214,7 +8224,7 @@
 "name": "Startup Stock Photos",
 "url": "http://startupstockphotos.com/",
 "sec": "stock",
-"en": "free photos for startups, bloggers and publishers. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "free photos for startups, bloggers and publishers.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -8224,7 +8234,7 @@
 "name": "StockSnap.io",
 "url": "https://stocksnap.io/",
 "sec": "stock",
-"en": "a large selection of free stock photos and high-resolution images. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a large selection of free stock photos and high-resolution images.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -8234,7 +8244,7 @@
 "name": "StyledStock",
 "url": "https://styledstock.co/",
 "sec": "stock",
-"en": "free feminine stock photography for every woman entrepreneur. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "free feminine stock photography for every woman entrepreneur.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -8244,7 +8254,7 @@
 "name": "UI Faces",
 "url": "https://uifaces.co/",
 "sec": "stock",
-"en": "an aggregator that indexes various free avatar sources that you can use in your design mockups. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "an aggregator that indexes various free avatar sources that you can use in your design mockups.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -8260,11 +8270,21 @@
 "src": "مراجعة يدوية (لينك متأكد منه)"
 },
 {
+"id": "videezy-videezy",
+"name": "Videezy",
+"url": "https://www.videezy.com/",
+"sec": "stock",
+"en": "download millions of free and premium stock footage and motion graphics instantly.",
+"ar": "",
+"free": "free",
+"src": "goabstract_Awesome-Design-Tools"
+},
+{
 "id": "zoommy-zoommyapp",
 "name": "Zoommy",
 "url": "http://www.zoommyapp.com",
 "sec": "stock",
-"en": "helps you find awesome free stock photos for your creative product or inspiration. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "helps you find awesome free stock photos for your creative product or inspiration.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -8285,6 +8305,16 @@
 "url": "https://www.freepik.com",
 "sec": "stock",
 "en": "Stock assets plus AI image tools.",
+"ar": "",
+"free": "freemium",
+"src": "مراجعة يدوية (لينك متأكد منه)"
+},
+{
+"id": "pictory-pictory",
+"name": "Pictory",
+"url": "https://pictory.ai",
+"sec": "stock",
+"en": "Script to video with stock footage.",
 "ar": "",
 "free": "freemium",
 "src": "مراجعة يدوية (لينك متأكد منه)"
@@ -8794,7 +8824,7 @@
 "name": "MConverter",
 "url": "https://mconverter.eu/",
 "sec": "video-edit",
-"en": "Convert files in bulk. Supports many formats, including [AVIF](https://mconverter.eu/convert/to/avif/) and JXL. Extract image frames from videos. Compress PDFs. Free for 15 files per 24h, up to 100 MB",
+"en": "Convert files in bulk. Supports many formats, including [AVIF] and JXL. Extract image frames from videos. Compress PDFs. Free for 15 files per 24h, up to 100 MB",
 "ar": "",
 "free": "free",
 "src": "free-for-dev"
@@ -8874,7 +8904,7 @@
 "name": "resmush.it",
 "url": "https://resmush.it",
 "sec": "video-edit",
-"en": "reSmush.it is a FREE API that provides image optimization. reSmush.it has been implemented on the most common CMS such as WordPress, Drupal, or Magento. reSmush.it is the most used image optimization ",
+"en": "reSmush.it is a FREE API that provides image optimization. reSmush.it has been implemented on the most common CMS such as WordPress, Drupal, or Magento. reSmush.it is the most used image optimization",
 "ar": "",
 "free": "free",
 "src": "free-for-dev"
@@ -8964,7 +8994,7 @@
 "name": "UrlChart",
 "url": "https://urlchart.com",
 "sec": "video-edit",
-"en": "Legacy Google Image Charts compatible PNG rendering API (including QR codes). Free tier includes 1,000 unique renders/month per IP (edge cache hits uncounted), no signup, API key, or watermark, up to ",
+"en": "Legacy Google Image Charts compatible PNG rendering API (including QR codes). Free tier includes 1,000 unique renders/month per IP (edge cache hits uncounted), no signup, API key, or watermark, up to",
 "ar": "",
 "free": "free",
 "src": "free-for-dev"
@@ -9354,7 +9384,7 @@
 "name": "HyperFrames",
 "url": "https://hyperframes.heygen.com/",
 "sec": "video-gen",
-"en": "A framework for AI agents to render videos by writing HTML, CSS, and JavaScript. [#opensource](https://github.com/heygen-com/hyperframes)",
+"en": "A framework for AI agents to render videos by writing HTML, CSS, and JavaScript. [#opensource]",
 "ar": "",
 "free": "open",
 "src": "Awesome Generative AI"
@@ -9384,7 +9414,7 @@
 "name": "Mazwai",
 "url": "http://mazwai.com",
 "sec": "video-gen",
-"en": "great collection of free creative commons HD video clips & footages. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "great collection of free creative commons HD video clips & footages.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -9394,7 +9424,7 @@
 "name": "Motion Places",
 "url": "https://www.motionplaces.com/",
 "sec": "video-gen",
-"en": "a curated collection of beautiful footage you can use for your projects. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
+"en": "a curated collection of beautiful footage you can use for your projects.",
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
@@ -9408,16 +9438,6 @@
 "ar": "",
 "free": "free",
 "src": "Awesome Free Models"
-},
-{
-"id": "pexels-videos-pexels",
-"name": "Pexels Videos",
-"url": "https://www.pexels.com/videos/",
-"sec": "video-gen",
-"en": "makes it easy to find free stock footage for your website, promo video or anything else. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
-"ar": "",
-"free": "free",
-"src": "goabstract_Awesome-Design-Tools"
 },
 {
 "id": "pollinations-ai-pollinations",
@@ -9434,7 +9454,7 @@
 "name": "Seedance AI Video Generator",
 "url": "https://www.seeddance.io/",
 "sec": "video-gen",
-"en": "Free AI video generation in the browser. Text-to-video and image-to-video with Seedance 2.5 (4-30 s clips) and other video models in one web app. Free generations without logging in; new accounts get ",
+"en": "Free AI video generation in the browser. Text-to-video and image-to-video with Seedance 2.5 (4-30 s clips) and other video models in one web app. Free generations without logging in; new accounts get",
 "ar": "",
 "free": "free",
 "src": "Awesome Free Models"
@@ -9448,16 +9468,6 @@
 "ar": "",
 "free": "free",
 "src": "Awesome Free Models"
-},
-{
-"id": "videezy-videezy",
-"name": "Videezy",
-"url": "https://www.videezy.com/",
-"sec": "video-gen",
-"en": "download millions of free and premium stock footage and motion graphics instantly.",
-"ar": "",
-"free": "free",
-"src": "goabstract_Awesome-Design-Tools"
 },
 {
 "id": "dreamina-dreamina",
@@ -9515,16 +9525,6 @@
 "url": "https://lumalabs.ai/dream-machine",
 "sec": "video-gen",
 "en": "AI video generation from text or image.",
-"ar": "",
-"free": "freemium",
-"src": "مراجعة يدوية (لينك متأكد منه)"
-},
-{
-"id": "pictory-pictory",
-"name": "Pictory",
-"url": "https://pictory.ai",
-"sec": "video-gen",
-"en": "Script to video with stock footage.",
 "ar": "",
 "free": "freemium",
 "src": "مراجعة يدوية (لينك متأكد منه)"
@@ -9644,7 +9644,7 @@
 "name": "FLUX Video Edit (Black Forest Labs)",
 "url": "https://bfl.ai/",
 "sec": "video-gen",
-"en": "Sep 2026. Prompt-based video editing: add, remove, or replace objects/characters, rebuild the setting, edit on-screen text, change colors/materials, translate dialogue with lip sync. Preserves source ",
+"en": "Sep 2026. Prompt-based video editing: add, remove, or replace objects/characters, rebuild the setting, edit on-screen text, change colors/materials, translate dialogue with lip sync. Preserves source",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Free Models"
@@ -9834,7 +9834,7 @@
 "name": "点击进入",
 "url": "https://openai.com/sora",
 "sec": "video-gen",
-"en": "OpenAI's text-to-video model [[technical report]](https://openai.com/research/video-generation-models-as-world-simulators)",
+"en": "OpenAI's text-to-video model [[technical report]]",
 "ar": "",
 "free": "unverified",
 "src": "Awesome AI Tools (0voice)"
