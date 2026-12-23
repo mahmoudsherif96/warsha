@@ -5,20 +5,20 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
 const SECTIONS = [
-  { id: 'image-gen', ar: 'توليد صور', n: 57, ico: '✦', col: '#7fe3ff' },
-  { id: 'video-gen', ar: 'توليد فيديو', n: 50, ico: '▶', col: '#ffb86b' },
-  { id: 'video-edit', ar: 'مونتاج', n: 42, ico: '✂', col: '#c9a25c' },
-  { id: 'image-edit', ar: 'تعديل صور', n: 22, ico: '◐', col: '#9b8cff' },
-  { id: 'upscale', ar: 'رفع جودة', n: 19, ico: '⤢', col: '#6bffd2' },
-  { id: 'audio', ar: 'صوت', n: 47, ico: '♪', col: '#ff9de0' },
-  { id: 'design', ar: 'تصميم', n: 35, ico: '◈', col: '#ffd166' },
+  { id: 'image-gen', ar: 'توليد صور', n: 51, ico: '✦', col: '#7fe3ff' },
+  { id: 'video-gen', ar: 'توليد فيديو', n: 37, ico: '▶', col: '#ffb86b' },
+  { id: 'video-edit', ar: 'مونتاج', n: 79, ico: '✂', col: '#c9a25c' },
+  { id: 'image-edit', ar: 'تعديل صور', n: 63, ico: '◐', col: '#9b8cff' },
+  { id: 'upscale', ar: 'رفع جودة', n: 14, ico: '⤢', col: '#6bffd2' },
+  { id: 'audio', ar: 'صوت', n: 84, ico: '♪', col: '#ff9de0' },
+  { id: 'design', ar: 'تصميم', n: 48, ico: '◈', col: '#ffd166' },
   { id: 'animation', ar: 'أنيميشن', n: 43, ico: '◉', col: '#8affc1' },
-  { id: 'stock', ar: 'مكتبات مجانية', n: 20, ico: '▦', col: '#a8d8ff' },
-  { id: 'chroma', ar: 'كروما وخلفية', n: 31, ico: '▣', col: '#66ffc9' },
-  { id: 'transcribe', ar: 'تفريغ وكابشن', n: 42, ico: '❝', col: '#c0b3ff' },
-  { id: 'script', ar: 'كتابة وسكربت', n: 11, ico: '✎', col: '#ffe08a' },
+  { id: 'stock', ar: 'مكتبات مجانية', n: 57, ico: '▦', col: '#a8d8ff' },
+  { id: 'chroma', ar: 'كروما وخلفية', n: 25, ico: '▣', col: '#66ffc9' },
+  { id: 'transcribe', ar: 'تفريغ وكابشن', n: 39, ico: '❝', col: '#c0b3ff' },
+  { id: 'script', ar: 'كتابة وسكربت', n: 24, ico: '✎', col: '#ffe08a' },
   { id: 'social', ar: 'سوشيال', n: 6, ico: '◎', col: '#ff9fb0' },
-  { id: '3d', ar: 'ثري دي', n: 11, ico: '⬢', col: '#8ad4ff' },
+  { id: '3d', ar: 'ثري دي', n: 25, ico: '⬢', col: '#8ad4ff' },
   { id: 'avatar', ar: 'أفاتار', n: 13, ico: '☺', col: '#ffb0e8' },
 ];
 
