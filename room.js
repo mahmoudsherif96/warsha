@@ -40,7 +40,7 @@ const PORTRAIT = () => (window.innerWidth / Math.max(1, window.innerHeight)) < 1
 const PORT0 = PORTRAIT();
 let FIT = PORT0 ? 0.62 : 1;
 let GLOW = 14, CORONA = 26, coronaSprite = null, haloMesh = null;      // مضاعف نصف قطر المدارات
-const CAM_R = PORT0 ? 40 : 58;     // بعد الكاميرا في الدوران
+const CAM_R = PORT0 ? 40 : 68;     // بعد الكاميرا في الدوران
 const CAM_Y = PORT0 ? 8.5 : 13;
 let stars, starGeo, starPos, starN = 1600;
 if (LITE) starN = 300;
@@ -126,7 +126,7 @@ coronaSprite.scale.set(CORONA, CORONA, 1); scene.add(coronaSprite);
     const _yy = 1 - (i / (_N - 1)) * 2;
     const _rr = Math.sqrt(Math.max(0, 1 - _yy * _yy));
     const _th = i * 2.399963;
-    const _R = 30;
+    const _R = 35;
     const bx = Math.cos(_th) * _rr * _R, bz = Math.sin(_th) * _rr * _R, by = _yy * _R * 0.62;
     const tilt = (i % 2 ? 1 : -1) * (0.18 + (i % 3) * 0.1);
     const g = new THREE.Group(); scene.add(g);
@@ -336,7 +336,7 @@ function animate() {
     w.planet.visible = true;
     w.planet.getWorldPosition(tmp);
     const d = tmp.distanceTo(camera.position);
-    const sc = Math.max(0.55, Math.min(1.0, (PORT0 ? 11 : 13) / Math.max(6, d)));
+    const sc = Math.max(0.45, Math.min(1.0, (PORT0 ? 11 : 13) / Math.max(6, d)));
     const p = tmp.clone().project(camera);
     if (p.z > 1) { w.el.style.opacity = '0'; return; }
     const W = canvas.clientWidth, H = canvas.clientHeight;
@@ -354,8 +354,8 @@ function animate() {
   if (haloMesh) haloMesh.visible = !_P;
   if (titleEl) {
     const W = canvas.clientWidth, H = canvas.clientHeight;
-    if (_P) {
-      titleEl.style.transform = `translate3d(${(W / 2).toFixed(1)}px, 34px, 0) translate(-50%,-50%) scale(.85)`;
+    if (true) {
+      titleEl.style.transform = `translate3d(${(W / 2).toFixed(1)}px, ${_P ? 34 : 46}px, 0) translate(-50%,-50%) scale(${_P ? .85 : 1})`;
       titleEl.style.opacity = selected ? '0' : '1';
     } else {
     const p = new THREE.Vector3(0, 8.2, 0).project(camera);
