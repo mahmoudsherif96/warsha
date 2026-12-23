@@ -49,7 +49,7 @@ function holoTexture(s) {
   x.fillStyle = '#f0d9a8'; x.font = '700 42px Tajawal, system-ui, sans-serif';
   x.fillText(s.n + ' أداة', W / 2, 292);
   const t = new THREE.CanvasTexture(c);
-  t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace; t.flipY = false;
   return t;
 }
 
