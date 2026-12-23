@@ -97,15 +97,15 @@ function build() {
   sun = new THREE.Mesh(new THREE.SphereGeometry(2.8, 48, 48), new THREE.MeshBasicMaterial({ color: '#fff6d8' }));
   scene.add(sun);
   sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex('rgba(255,235,180,.95)', 'rgba(255,170,60,.35)'), transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
-  sunGlow.scale.set(17, 17, 1); scene.add(sunGlow);
-  const corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex('rgba(255,190,90,.75)', 'rgba(255,120,40,.18)'), transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
-  corona.scale.set(34, 34, 1); scene.add(corona);
+  sunGlow.scale.set(14, 14, 1); scene.add(sunGlow);
+  const corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex('rgba(255,190,90,.55)', 'rgba(255,120,40,.12)'), transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
+  corona.scale.set(26, 26, 1); scene.add(corona);
   const halo = new THREE.Mesh(new THREE.TorusGeometry(9.5, 0.055, 8, 128), new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending }));
   halo.rotation.x = Math.PI / 2.35; scene.add(halo);
 
   /* ---------- عوالم الأقسام ---------- */
   SECTIONS.forEach((s, i) => {
-    const radius = 12 + i * 3.1;
+    const radius = 17 + i * 3.6;
     const tilt = (i % 2 ? 1 : -1) * (0.18 + (i % 3) * 0.1);
     const g = new THREE.Group(); scene.add(g);
     const size = 1.15 + (i % 3) * 0.35;
@@ -270,7 +270,7 @@ function animate() {
   nebulas.forEach((n, i) => { n.material.opacity = 0.8 + 0.16 * Math.sin(t * 0.25 + i); n.material.rotation += 0.0004; });
 
   sun.rotation.y += dt * 0.08;
-  sunGlow.scale.setScalar(17 + Math.sin(t * 1.4) * 1.4);
+  sunGlow.scale.setScalar(14 + Math.sin(t * 1.4) * 1.2);
   belt.rotation.y += dt * 0.05;
 
   worlds.forEach(w => {
@@ -298,7 +298,7 @@ function animate() {
 
   /* اسم ورشة فوق الشمس */
   if (titleEl) {
-    const p = new THREE.Vector3(0, 4.4, 0).project(camera);
+    const p = new THREE.Vector3(0, 8.2, 0).project(camera);
     const W = canvas.clientWidth, H = canvas.clientHeight;
     if (p.z <= 1) {
       titleEl.style.transform = `translate3d(${((p.x * 0.5 + 0.5) * W).toFixed(1)}px, ${((-p.y * 0.5 + 0.5) * H).toFixed(1)}px, 0) translate(-50%,-50%)`;
