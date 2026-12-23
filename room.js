@@ -229,7 +229,7 @@ function animate() {
     stars.material.opacity = 0.55;
   }
 
-  nebulas.forEach((n, i) => { n.material.opacity = 0.55 + 0.2 * Math.sin(t * 0.25 + i); n.rotation += 0.0004; });
+  nebulas.forEach((n, i) => { n.material.opacity = 0.55 + 0.2 * Math.sin(t * 0.25 + i); n.material.rotation += 0.0004; });
 
   sun.rotation.y += dt * 0.08;
   sunGlow.scale.setScalar(22 + Math.sin(t * 1.4) * 1.6);
