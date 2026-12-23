@@ -8593,5 +8593,1437 @@
 ],
 "verdict": "partial",
 "note": ""
+},
+{
+"group": "فلاتر وألوان",
+"feature": "تصحيح لون الجلد بالـHSL",
+"apps": [
+"CapCut",
+"Lightroom"
+],
+"free": [
+{
+"name": "Darktable",
+"url": "https://www.darktable.org"
+},
+{
+"name": "Photopea",
+"url": "https://www.photopea.com"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "فلاتر وألوان",
+"feature": "فلتر ليلي / Neon",
+"apps": [
+"CapCut",
+"Picsart"
+],
+"free": [
+{
+"name": "Kdenlive",
+"url": "https://kdenlive.org"
+},
+{
+"name": "Photopea",
+"url": "https://www.photopea.com"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "فلاتر وألوان",
+"feature": "فلتر حنين (Vintage)",
+"apps": [
+"CapCut",
+"Picsart"
+],
+"free": [
+{
+"name": "Kdenlive",
+"url": "https://kdenlive.org"
+},
+{
+"name": "GIMP",
+"url": "https://www.gimp.org"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "فلاتر وألوان",
+"feature": "إزالة الضباب من الصورة",
+"apps": [
+"Lightroom",
+"Photoshop"
+],
+"free": [
+{
+"name": "Darktable",
+"url": "https://www.darktable.org"
+},
+{
+"name": "Photopea",
+"url": "https://www.photopea.com"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "فلاتر وألوان",
+"feature": "تحويل صورة لرسمة (Sketch)",
+"apps": [
+"Picsart",
+"Prisma"
+],
+"free": [
+{
+"name": "GIMP",
+"url": "https://www.gimp.org"
+},
+{
+"name": "Krea",
+"url": "https://www.krea.ai"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "فلاتر وألوان",
+"feature": "تحويل صورة لكارتون",
+"apps": [
+"Picsart",
+"CapCut"
+],
+"free": [
+{
+"name": "Krea",
+"url": "https://www.krea.ai"
+},
+{
+"name": "Tensor.Art",
+"url": "https://tensor.art"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "فلاتر وألوان",
+"feature": "تدرّج لوني على الصورة",
+"apps": [
+"Photoshop",
+"Canva"
+],
+"free": [
+{
+"name": "Photopea",
+"url": "https://www.photopea.com"
+},
+{
+"name": "GIMP",
+"url": "https://www.gimp.org"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "فلاتر وألوان",
+"feature": "تطبيق فلتر على جزء من الصورة",
+"apps": [
+"Photoshop",
+"Picsart"
+],
+"free": [
+{
+"name": "Photopea",
+"url": "https://www.photopea.com"
+},
+{
+"name": "GIMP",
+"url": "https://www.gimp.org"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "إيفكتات",
+"feature": "إضافة مطر أو ثلج",
+"apps": [
+"CapCut",
+"Filmora"
+],
+"free": [
+{
+"name": "Kdenlive",
+"url": "https://kdenlive.org"
+},
+{
+"name": "Blender",
+"url": "https://www.blender.org"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "إيفكتات",
+"feature": "إضافة أشعة شمس",
+"apps": [
+"Photoshop",
+"CapCut"
+],
+"free": [
+{
+"name": "GIMP",
+"url": "https://www.gimp.org"
+},
+{
+"name": "Blender",
+"url": "https://www.blender.org"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "إيفكتات",
+"feature": "خلفية متحركة خلف الكلام",
+"apps": [
+"CapCut",
+"VEED"
+],
+"free": [
+{
+"name": "Kdenlive",
+"url": "https://kdenlive.org"
+},
+{
+"name": "Blender",
+"url": "https://www.blender.org"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "إيفكتات",
+"feature": "تحويل الصورة لصورة مرسومة باليد",
+"apps": [
+"Picsart"
+],
+"free": [
+{
+"name": "Krea",
+"url": "https://www.krea.ai"
+},
+{
+"name": "GIMP",
+"url": "https://www.gimp.org"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "إيفكتات",
+"feature": "إضافة ظل للعناصر",
+"apps": [
+"Photoshop",
+"Canva"
+],
+"free": [
+{
+"name": "Photopea",
+"url": "https://www.photopea.com"
+},
+{
+"name": "GIMP",
+"url": "https://www.gimp.org"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "إيفكتات",
+"feature": "تحويل الفيديو لستايل أنمي",
+"apps": [
+"CapCut",
+"Runway"
+],
+"free": [
+{
+"name": "Krea",
+"url": "https://www.krea.ai"
+},
+{
+"name": "CapCut",
+"url": "https://www.capcut.com"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "إيفكتات",
+"feature": "تشويش الوش (Blur face)",
+"apps": [
+"CapCut",
+"Premiere"
+],
+"free": [
+{
+"name": "Kdenlive",
+"url": "https://kdenlive.org"
+},
+{
+"name": "Shotcut",
+"url": "https://shotcut.org"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "إيفكتات",
+"feature": "تتبع عنصر ولصق ستيكر عليه",
+"apps": [
+"CapCut",
+"After Effects"
+],
+"free": [
+{
+"name": "Blender",
+"url": "https://www.blender.org"
+},
+{
+"name": "Natron",
+"url": "https://natrongithub.github.io"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "تنقلات",
+"feature": "تنقل بالضوء (Flash)",
+"apps": [
+"CapCut"
+],
+"free": [
+{
+"name": "Kdenlive",
+"url": "https://kdenlive.org"
+},
+{
+"name": "FFmpeg",
+"url": "https://ffmpeg.org"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "تنقلات",
+"feature": "تنقل بالظل",
+"apps": [
+"CapCut",
+"Filmora"
+],
+"free": [
+{
+"name": "Kdenlive",
+"url": "https://kdenlive.org"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "تنقلات",
+"feature": "تنقل سريع على الإيقاع",
+"apps": [
+"CapCut"
+],
+"free": [
+{
+"name": "Kdenlive",
+"url": "https://kdenlive.org"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "تنقلات",
+"feature": "تنقل بين صور (Slideshow)",
+"apps": [
+"CapCut",
+"Canva"
+],
+"free": [
+{
+"name": "Kdenlive",
+"url": "https://kdenlive.org"
+},
+{
+"name": "Shotcut",
+"url": "https://shotcut.org"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "نص وتترات",
+"feature": "نص بخلفية ملونة",
+"apps": [
+"CapCut"
+],
+"free": [
+{
+"name": "Canva",
+"url": "https://www.canva.com/mockups/"
+},
+{
+"name": "Kdenlive",
+"url": "https://kdenlive.org"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "نص وتترات",
+"feature": "نص بيتحرك مع الموسيقى",
+"apps": [
+"CapCut"
+],
+"free": [
+{
+"name": "Kdenlive",
+"url": "https://kdenlive.org"
+},
+{
+"name": "Blender",
+"url": "https://www.blender.org"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "نص وتترات",
+"feature": "تأثير آلة كاتبة على النص",
+"apps": [
+"CapCut",
+"Filmora"
+],
+"free": [
+{
+"name": "Kdenlive",
+"url": "https://kdenlive.org"
+},
+{
+"name": "Blender",
+"url": "https://www.blender.org"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "نص وتترات",
+"feature": "نص نيون",
+"apps": [
+"CapCut",
+"Photoshop"
+],
+"free": [
+{
+"name": "Kdenlive",
+"url": "https://kdenlive.org"
+},
+{
+"name": "GIMP",
+"url": "https://www.gimp.org"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "نص وتترات",
+"feature": "نص ذهبي معدني",
+"apps": [
+"Photoshop",
+"Canva"
+],
+"free": [
+{
+"name": "GIMP",
+"url": "https://www.gimp.org"
+},
+{
+"name": "Blender",
+"url": "https://www.blender.org"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "نص وتترات",
+"feature": "توقيع/هاند رايتنغ متحرك",
+"apps": [
+"After Effects",
+"CapCut"
+],
+"free": [
+{
+"name": "Blender",
+"url": "https://www.blender.org"
+},
+{
+"name": "Krita",
+"url": "https://krita.org/en/"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "كابشن وترجمة",
+"feature": "كابشن بستايل تيك توك",
+"apps": [
+"CapCut"
+],
+"free": [
+{
+"name": "CapCut",
+"url": "https://www.capcut.com"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "كابشن وترجمة",
+"feature": "تحديد المتحدث في التفريغ",
+"apps": [
+"Descript",
+"VEED"
+],
+"free": [
+{
+"name": "Descript",
+"url": "https://www.descript.com"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "كابشن وترجمة",
+"feature": "ترجمة فورية أثناء التسجيل",
+"apps": [
+"VEED",
+"Descript"
+],
+"free": [],
+"verdict": "none",
+"note": ""
+},
+{
+"group": "كابشن وترجمة",
+"feature": "توليد كابشن من ملف صوتي",
+"apps": [
+"Descript"
+],
+"free": [
+{
+"name": "Descript",
+"url": "https://www.descript.com"
+},
+{
+"name": "Audacity",
+"url": "https://www.audacityteam.org"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "كابشن وترجمة",
+"feature": "تعديل التوقيت يدويًا",
+"apps": [
+"Premiere",
+"CapCut"
+],
+"free": [
+{
+"name": "Kdenlive",
+"url": "https://kdenlive.org"
+},
+{
+"name": "Shotcut",
+"url": "https://shotcut.org"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "صوت وموسيقى",
+"feature": "إزالة صوت الهوا",
+"apps": [
+"Premiere",
+"Descript"
+],
+"free": [
+{
+"name": "Audacity",
+"url": "https://www.audacityteam.org"
+},
+{
+"name": "Adobe Podcast",
+"url": "https://podcast.adobe.com"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "صوت وموسيقى",
+"feature": "تقوية صوت ضعيف",
+"apps": [
+"Premiere",
+"Audacity"
+],
+"free": [
+{
+"name": "Audacity",
+"url": "https://www.audacityteam.org"
+},
+{
+"name": "Ardour",
+"url": "https://ardour.org"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "صوت وموسيقى",
+"feature": "خفض الموسيقى وقت الكلام (Ducking)",
+"apps": [
+"Premiere",
+"CapCut"
+],
+"free": [
+{
+"name": "Audacity",
+"url": "https://www.audacityteam.org"
+},
+{
+"name": "Ardour",
+"url": "https://ardour.org"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "صوت وموسيقى",
+"feature": "تسجيل تعليق على الفيديو",
+"apps": [
+"CapCut"
+],
+"free": [
+{
+"name": "OBS Studio",
+"url": "https://obsproject.com"
+},
+{
+"name": "Audacity",
+"url": "https://www.audacityteam.org"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "صوت وموسيقى",
+"feature": "تحويل صوت لكلام مكتوب بلغات",
+"apps": [
+"Descript"
+],
+"free": [
+{
+"name": "Descript",
+"url": "https://www.descript.com"
+},
+{
+"name": "Audacity",
+"url": "https://www.audacityteam.org"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "صوت وموسيقى",
+"feature": "توليد تعليق صوتي عربي طبيعي",
+"apps": [
+"ElevenLabs"
+],
+"free": [
+{
+"name": "ElevenLabs",
+"url": "https://elevenlabs.io"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "صوت وموسيقى",
+"feature": "موسيقى متوافقة مع طول المقطع",
+"apps": [
+"CapCut"
+],
+"free": [
+{
+"name": "Audacity",
+"url": "https://www.audacityteam.org"
+},
+{
+"name": "Ardour",
+"url": "https://ardour.org"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "صوت وموسيقى",
+"feature": "إزالة صوت النَفَس والسكتات",
+"apps": [
+"Descript"
+],
+"free": [
+{
+"name": "Audacity",
+"url": "https://www.audacityteam.org"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "قص وتحرير فيديو",
+"feature": "تقطيع فيديو طويل لمقاطع",
+"apps": [
+"Premiere",
+"CapCut"
+],
+"free": [
+{
+"name": "Avidemux",
+"url": "https://avidemux.sourceforge.net"
+},
+{
+"name": "FFmpeg",
+"url": "https://ffmpeg.org"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "قص وتحرير فيديو",
+"feature": "دمج فيديو وصوت منفصل",
+"apps": [
+"Premiere"
+],
+"free": [
+{
+"name": "FFmpeg",
+"url": "https://ffmpeg.org"
+},
+{
+"name": "Shotcut",
+"url": "https://shotcut.org"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "قص وتحرير فيديو",
+"feature": "تكرار مشهد لعمل Loop",
+"apps": [
+"CapCut"
+],
+"free": [
+{
+"name": "Kdenlive",
+"url": "https://kdenlive.org"
+},
+{
+"name": "FFmpeg",
+"url": "https://ffmpeg.org"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "قص وتحرير فيديو",
+"feature": "تحويل مشهد ليوتيوب شورت",
+"apps": [
+"CapCut",
+"OpusClip"
+],
+"free": [
+{
+"name": "Kdenlive",
+"url": "https://kdenlive.org"
+},
+{
+"name": "HandBrake",
+"url": "https://handbrake.fr"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "قص وتحرير فيديو",
+"feature": "مزامنة صوت خارجي مع الفيديو",
+"apps": [
+"Premiere"
+],
+"free": [
+{
+"name": "Kdenlive",
+"url": "https://kdenlive.org"
+},
+{
+"name": "Audacity",
+"url": "https://www.audacityteam.org"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "قص وتحرير فيديو",
+"feature": "تحرير فيديو على الموبايل",
+"apps": [
+"CapCut",
+"InShot"
+],
+"free": [
+{
+"name": "CapCut",
+"url": "https://www.capcut.com"
+},
+{
+"name": "InShot",
+"url": "https://inshot.com"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "تصدير وجودة",
+"feature": "تصدير لإنستجرام",
+"apps": [
+"CapCut"
+],
+"free": [
+{
+"name": "HandBrake",
+"url": "https://handbrake.fr"
+},
+{
+"name": "FFmpeg",
+"url": "https://ffmpeg.org"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "تصدير وجودة",
+"feature": "تصدير لواتساب بحجم صغير",
+"apps": [
+"CapCut"
+],
+"free": [
+{
+"name": "HandBrake",
+"url": "https://handbrake.fr"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "تصدير وجودة",
+"feature": "تصدير بجودة سينمائية",
+"apps": [
+"Premiere"
+],
+"free": [
+{
+"name": "DaVinci Resolve",
+"url": "https://www.blackmagicdesign.com/products/davinciresolve"
+},
+{
+"name": "FFmpeg",
+"url": "https://ffmpeg.org"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "تصدير وجودة",
+"feature": "حفظ نسخة احتياطية للمشروع",
+"apps": [
+"Premiere"
+],
+"free": [
+{
+"name": "Kdenlive",
+"url": "https://kdenlive.org"
+},
+{
+"name": "Shotcut",
+"url": "https://shotcut.org"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "تصميم وقوالب",
+"feature": "قوالب متاجر ومنتجات",
+"apps": [
+"Canva"
+],
+"free": [
+{
+"name": "Canva",
+"url": "https://www.canva.com/mockups/"
+},
+{
+"name": "Kittl",
+"url": "https://www.kittl.com"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "تصميم وقوالب",
+"feature": "تصميم منشور مطبوع",
+"apps": [
+"InDesign"
+],
+"free": [
+{
+"name": "Scribus",
+"url": "https://www.scribus.net"
+},
+{
+"name": "Canva",
+"url": "https://www.canva.com/mockups/"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "تصميم وقوالب",
+"feature": "تصميم غلاف كتاب",
+"apps": [
+"Canva",
+"InDesign"
+],
+"free": [
+{
+"name": "Scribus",
+"url": "https://www.scribus.net"
+},
+{
+"name": "Canva",
+"url": "https://www.canva.com/mockups/"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "تصميم وقوالب",
+"feature": "تصميم شهادة",
+"apps": [
+"Canva"
+],
+"free": [
+{
+"name": "Canva",
+"url": "https://www.canva.com/mockups/"
+},
+{
+"name": "Scribus",
+"url": "https://www.scribus.net"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "تصميم وقوالب",
+"feature": "تصميم مينيو مطعم",
+"apps": [
+"Canva"
+],
+"free": [
+{
+"name": "Canva",
+"url": "https://www.canva.com/mockups/"
+},
+{
+"name": "Scribus",
+"url": "https://www.scribus.net"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "تصميم وقوالب",
+"feature": "تصميم إعلان مدفوع",
+"apps": [
+"Canva"
+],
+"free": [
+{
+"name": "Canva",
+"url": "https://www.canva.com/mockups/"
+},
+{
+"name": "Penpot",
+"url": "https://penpot.app"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "أنيميشن وثري دي",
+"feature": "تحريك شعار ثلاثي الأبعاد",
+"apps": [
+"After Effects",
+"Blender"
+],
+"free": [
+{
+"name": "Blender",
+"url": "https://www.blender.org"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "أنيميشن وثري دي",
+"feature": "إنترو للفيديو",
+"apps": [
+"After Effects"
+],
+"free": [
+{
+"name": "Blender",
+"url": "https://www.blender.org"
+},
+{
+"name": "Kdenlive",
+"url": "https://kdenlive.org"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "أنيميشن وثري دي",
+"feature": "تحريك شخصية كرتون",
+"apps": [
+"Vyond",
+"After Effects"
+],
+"free": [
+{
+"name": "Blender",
+"url": "https://www.blender.org"
+},
+{
+"name": "OpenToonz",
+"url": "https://opentoonz.github.io"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "أنيميشن وثري دي",
+"feature": "أنيميشن بيانات (Data viz)",
+"apps": [
+"After Effects"
+],
+"free": [
+{
+"name": "Blender",
+"url": "https://www.blender.org"
+},
+{
+"name": "Canva",
+"url": "https://www.canva.com/mockups/"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "توليد بالذكاء الاصطناعي",
+"feature": "توليد صورة بخلفية شفافة",
+"apps": [
+"Photoshop",
+"Leonardo"
+],
+"free": [
+{
+"name": "Krea",
+"url": "https://www.krea.ai"
+},
+{
+"name": "PhotoRoom",
+"url": "https://www.photoroom.com"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "توليد بالذكاء الاصطناعي",
+"feature": "توليد صورة بنفس وش شخص",
+"apps": [
+"Midjourney"
+],
+"free": [
+{
+"name": "Tensor.Art",
+"url": "https://tensor.art"
+},
+{
+"name": "Leonardo AI",
+"url": "https://leonardo.ai"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "توليد بالذكاء الاصطناعي",
+"feature": "توليد بانر إعلاني",
+"apps": [
+"Canva",
+"Ideogram"
+],
+"free": [
+{
+"name": "Krea",
+"url": "https://www.krea.ai"
+},
+{
+"name": "Canva",
+"url": "https://www.canva.com/mockups/"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "توليد بالذكاء الاصطناعي",
+"feature": "توليد صورة بأبعاد محددة للطباعة",
+"apps": [
+"Midjourney"
+],
+"free": [
+{
+"name": "Krea",
+"url": "https://www.krea.ai"
+},
+{
+"name": "Playground",
+"url": "https://playground.com"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "توليد بالذكاء الاصطناعي",
+"feature": "توليد فيديو بحركة كاميرا محددة",
+"apps": [
+"Runway"
+],
+"free": [
+{
+"name": "Pika",
+"url": "https://pika.art"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "خلفية ورفع جودة",
+"feature": "إزالة خلفية بشعر وحدود دقيقة",
+"apps": [
+"remove.bg"
+],
+"free": [
+{
+"name": "PhotoRoom",
+"url": "https://www.photoroom.com"
+},
+{
+"name": "Clipdrop",
+"url": "https://clipdrop.co"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "خلفية ورفع جودة",
+"feature": "تكبير فيديو بدقة أعلى",
+"apps": [
+"Topaz"
+],
+"free": [
+{
+"name": "FFmpeg",
+"url": "https://ffmpeg.org"
+},
+{
+"name": "Real-ESRGAN",
+"url": "https://github.com/xinntao/Real-ESRGAN"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "خلفية ورفع جودة",
+"feature": "تلوين صور قديمة أبيض وأسود",
+"apps": [
+"Photoshop"
+],
+"free": [
+{
+"name": "Krea",
+"url": "https://www.krea.ai"
+},
+{
+"name": "Photopea",
+"url": "https://www.photopea.com"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "خلفية ورفع جودة",
+"feature": "تحسين صورة قديمة تالفة",
+"apps": [
+"Topaz"
+],
+"free": [
+{
+"name": "GIMP",
+"url": "https://www.gimp.org"
+},
+{
+"name": "VanceAI",
+"url": "https://vanceai.com"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "خلفية ورفع جودة",
+"feature": "تغيير خلفية فيديو",
+"apps": [
+"CapCut"
+],
+"free": [
+{
+"name": "Natron",
+"url": "https://natrongithub.github.io"
+},
+{
+"name": "Kdenlive",
+"url": "https://kdenlive.org"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "إيفكتات",
+"feature": "تحويل النص لكلام داخل الفيديو",
+"apps": [
+"CapCut"
+],
+"free": [
+{
+"name": "ElevenLabs",
+"url": "https://elevenlabs.io"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "إيفكتات",
+"feature": "إضافة موسيقى تلقائيًا حسب الجو",
+"apps": [
+"CapCut"
+],
+"free": [],
+"verdict": "none",
+"note": ""
+},
+{
+"group": "قص وتحرير فيديو",
+"feature": "تحرير بالكلام (اكتب وامسح)",
+"apps": [
+"Descript"
+],
+"free": [
+{
+"name": "Descript",
+"url": "https://www.descript.com"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "صوت وموسيقى",
+"feature": "فصل صوت الكلام عن الضوضاء في مكان عام",
+"apps": [
+"Descript"
+],
+"free": [
+{
+"name": "Adobe Podcast",
+"url": "https://podcast.adobe.com"
+},
+{
+"name": "Audacity",
+"url": "https://www.audacityteam.org"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "تصدير وجودة",
+"feature": "تصدير نسخة للبث المباشر",
+"apps": [
+"Premiere"
+],
+"free": [
+{
+"name": "OBS Studio",
+"url": "https://obsproject.com"
+}
+],
+"verdict": "ok",
+"note": ""
+},
+{
+"group": "تصميم وقوالب",
+"feature": "تحويل تصميم لكود",
+"apps": [
+"Figma"
+],
+"free": [
+{
+"name": "Penpot",
+"url": "https://penpot.app"
+},
+{
+"name": "Figma",
+"url": "https://www.figma.com"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "أنيميشن وثري دي",
+"feature": "شخصية 3D جاهزة تتحرك",
+"apps": [
+"Spline"
+],
+"free": [
+{
+"name": "Mixamo",
+"url": "https://www.mixamo.com"
+},
+{
+"name": "Blender",
+"url": "https://www.blender.org"
+}
+],
+"verdict": "partial",
+"note": ""
+},
+{
+"group": "توليد بالذكاء الاصطناعي",
+"feature": "تحسين وصف التوليد تلقائيًا",
+"apps": [
+"Midjourney"
+],
+"free": [
+{
+"name": "Krea",
+"url": "https://www.krea.ai"
+},
+{
+"name": "Playground",
+"url": "https://playground.com"
+}
+],
+"verdict": "partial",
+"note": ""
 }
 ]
