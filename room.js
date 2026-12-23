@@ -348,5 +348,10 @@ function animate() {
   }
 }
 
-window.WarshaRoom = { select, reset, enter, build };
-if (document.readyState !== 'loading') build(); else window.addEventListener('DOMContentLoaded', build);
+const NOGL = new URLSearchParams(location.search).get('nogl') === '1';
+function safeBuild() {
+  if (NOGL) return;
+  try { build(); } catch (e) { console.warn('3D off', e); }
+}
+window.WarshaRoom = { select, reset, enter, build: safeBuild };
+if (document.readyState !== 'loading') safeBuild(); else window.addEventListener('DOMContentLoaded', safeBuild);
