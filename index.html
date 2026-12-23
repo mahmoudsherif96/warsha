@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ورشة — MAHMOUD SHERIF</title>
+<meta name="description" content="ورشة: كل أدوات الصور والفيديو المجانية في مكان واحد، وأدوات شغالة جوه التطبيق.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Cormorant+Garamond:wght@300;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ================= BOOT / ENTRANCE ================= -->
+<div id="boot" class="boot">
+  <div class="boot-glow"></div>
+  <div class="boot-dust" id="bootDust"></div>
+  <div class="boot-inner">
+    <div class="boot-mark">
+      <span class="boot-line"></span>
+      <h1 class="boot-title">ورشة</h1>
+      <span class="boot-line"></span>
+    </div>
+    <div class="boot-sub">MAHMOUD&nbsp;SHERIF</div>
+    <p class="boot-tag">كل أدوات الصور والفيديو المجانية… في ورشة واحدة.</p>
+    <button id="enterBtn" class="enter-btn">
+      <span>ادخل الورشة</span>
+      <i class="enter-arrow">‹</i>
+    </button>
+    <div class="boot-foot"><span id="bootCount">…</span> أداة متأكد من لينكها</div>
+  </div>
+  <div class="boot-hint">اسحب الماوس… النور بيتحرك معاك</div>
+</div>
+
+<!-- ================= SCENE ================= -->
+<div id="app" class="app" aria-hidden="true">
+  <div class="lamp" id="lamp"></div>
+  <div class="beam" id="beam"></div>
+  <div class="vignette"></div>
+  <div class="grain"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">و</div>
+      <div class="brand-txt">
+        <b>ورشة</b>
+        <span>MAHMOUD SHERIF</span>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <input id="search" type="search" placeholder="دوّر على أداة… (مثال: إزالة خلفية، مونتاج، صوت)" autocomplete="off">
+      <kbd>/</kbd>
+    </div>
+    <nav class="topnav">
+      <button class="ghost" id="featBtn">الجردة</button>
+      <button class="ghost" id="soundBtn" title="صوت">♪</button>
+    </nav>
+  </header>
+
+  <main class="stage">
+    <aside class="rail" id="rail"></aside>
+    <section class="wall-wrap">
+      <div class="wall" id="wall"></div>
+    </section>
+  </main>
+
+  <div class="bench" id="bench">
+    <div class="bench-title"><span>المِشغل</span><i>أدوات شغّالة جوه التطبيق</i></div>
+    <div class="bench-tools">
+      <button class="bench-tool" data-tool="image"><b>مولّد الصور</b><span>من وصف نصي — مجاني</span></button>
+      <button class="bench-tool" data-tool="video"><b>مولّد الفيديو</b><span>من صورة أو وصف — مجاني</span></button>
+      <button class="bench-tool" data-tool="edit"><b>المونتاج</b><span>قص · دمج · كروما · سرعة</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TOOL DRAWER ================= -->
+<div id="drawer" class="drawer" aria-hidden="true">
+  <div class="drawer-bg"></div>
+  <div class="drawer-card">
+    <button class="drawer-x" id="drawerX">✕</button>
+    <div class="drawer-sec" id="dSec"></div>
+    <h2 id="dName"></h2>
+    <p id="dDesc"></p>
+    <div class="drawer-badges" id="dBadges"></div>
+    <div class="drawer-limit" id="dLimit"></div>
+    <a id="dLink" class="cta" target="_blank" rel="noopener">افتح الأداة ↗</a>
+  </div>
+</div>
+
+<!-- ================= WORKBENCH PANEL ================= -->
+<div id="panel" class="panel" aria-hidden="true">
+  <div class="panel-head">
+    <button class="panel-x" id="panelX">✕</button>
+    <div class="panel-tabs">
+      <button class="pt active" data-panel="image">مولّد الصور</button>
+      <button class="pt" data-panel="video">مولّد الفيديو</button>
+      <button class="pt" data-panel="edit">المونتاج</button>
+    </div>
+  </div>
+
+  <div class="panel-body">
+    <!-- IMAGE -->
+    <section class="pane active" id="pane-image">
+      <div class="pane-grid">
+        <div class="pane-form">
+          <label>الوصف</label>
+          <textarea id="imgPrompt" rows="4" placeholder="اكتب اللي عايزه… مثال: قطة سوداء قاعدة على سطح مبنى في القاهرة وقت الغروب، إضاءة سينمائية"></textarea>
+          <label>المقاس</label>
+          <div class="chips" id="imgSize">
+            <button class="chip active" data-w="1024" data-h="1024">مربع</button>
+            <button class="chip" data-w="1280" data-h="720">عريض</button>
+            <button class="chip" data-w="720" data-h="1280">طولي</button>
+          </div>
+          <label>ستايل</label>
+          <div class="chips" id="imgStyle">
+            <button class="chip active" data-v="">عادي</button>
+            <button class="chip" data-v="cinematic lighting, film still, 35mm">سينمائي</button>
+            <button class="chip" data-v="photorealistic, 8k, detailed">واقعي</button>
+            <button class="chip" data-v="3d render, octane, soft studio light">ثري دي</button>
+          </div>
+          <button class="cta wide" id="imgGo">ولّد الصورة</button>
+          <div class="hint" id="imgHint">مجاني تمامًا — بدون حساب وبدون كارت.</div>
+        </div>
+        <div class="pane-out">
+          <div class="frame" id="imgFrame">
+            <div class="frame-empty">الصورة هتظهر هنا</div>
+            <img id="imgOut" alt="">
+          </div>
+          <div class="row">
+            <a id="imgDl" class="ghost" download="warsha-image.jpg">تنزيل</a>
+            <button class="ghost" id="imgToVideo">حوّلها لفيديو ›</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIDEO -->
+    <section class="pane" id="pane-video">
+      <div class="pane-grid">
+        <div class="pane-form">
+          <label>مصدر الصورة</label>
+          <div class="chips">
+            <button class="chip active" id="vSrcLast">آخر صورة ولّدتها</button>
+            <label class="chip file">ارفع صورة<input type="file" id="vFile" accept="image/*" hidden></label>
+          </div>
+          <label>الحركة</label>
+          <div class="chips" id="vMotion">
+            <button class="chip active" data-m="zoomIn">زوم داخل</button>
+            <button class="chip" data-m="zoomOut">زوم خارج</button>
+            <button class="chip" data-m="panRight">تحريك يمين</button>
+            <button class="chip" data-m="panUp">تحريك لفوق</button>
+          </div>
+          <label>المدة: <b id="vDurLbl">5</b> ثانية</label>
+          <input type="range" id="vDur" min="2" max="15" value="5">
+          <button class="cta wide" id="vGo">اعمل الفيديو</button>
+          <div class="hint">فيديو حقيقي من صورتك (حركة كاميرا) — مجاني ومحلي في المتصفح. توليد فيديو بالذكاء الاصطناعي من نص محتاج كريديت يومي من المواقع المجانية، وموجود في الكتالوج.</div>
+        </div>
+        <div class="pane-out">
+          <div class="frame" id="vFrame"><video id="vOut" controls playsinline></video></div>
+          <div class="row">
+            <a id="vDl" class="ghost" download="warsha-clip.webm">تنزيل الفيديو</a>
+            <span class="hint" id="vStatus"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDITOR -->
+    <section class="pane" id="pane-edit">
+      <div class="edit-grid">
+        <div class="edit-left">
+          <label class="drop" id="drop">
+            <input type="file" id="eFiles" accept="video/*" multiple hidden>
+            <b>ارمي الفيديوهات هنا</b>
+            <span>أو اضغط للاختيار — أكتر من ملف = دمج</span>
+          </label>
+          <div class="clips" id="clips"></div>
+        </div>
+        <div class="edit-right">
+          <div class="frame"><canvas id="eCanvas" width="640" height="360"></canvas></div>
+          <div class="ctrls">
+            <div class="ctl"><label>قص: من <b id="tStartLbl">0.0</b>s إلى <b id="tEndLbl">0.0</b>s</label>
+              <input type="range" id="tStart" min="0" max="100" value="0">
+              <input type="range" id="tEnd" min="0" max="100" value="100">
+            </div>
+            <div class="ctl"><label>السرعة: <b id="spdLbl">1</b>×</label>
+              <input type="range" id="spd" min="25" max="300" value="100"></div>
+            <div class="ctl row">
+              <label class="switch"><input type="checkbox" id="ckOn"> كروما كي</label>
+              <input type="color" id="ckColor" value="#00b140">
+              <label>حساسية <input type="range" id="ckTol" min="10" max="160" value="60"></label>
+              <input type="color" id="ckBg" value="#101015" title="لون الخلفية">
+            </div>
+            <button class="cta wide" id="eGo">صدّر الفيديو</button>
+            <div class="hint" id="eStatus">التصدير بيتم في المتصفح — مفيش رفع ولا حساب.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ================= FEATURES (الجردة) ================= -->
+<div id="features" class="features" aria-hidden="true">
+  <div class="feat-head">
+    <button class="panel-x" id="featX">✕</button>
+    <h2>الجردة — ميزة بميزة، والبديل المجاني</h2>
+    <input id="featSearch" type="search" placeholder="دوّر على ميزة… (كروما كي، كابشن تلقائي، كيفريم)">
+  </div>
+  <div class="feat-body" id="featBody"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
