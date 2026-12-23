@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Cormorant+Garamond:wght@300;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 
@@ -201,6 +201,19 @@
               <label>حساسية <input type="range" id="ckTol" min="10" max="160" value="60"></label>
               <input type="color" id="ckBg" value="#101015" title="لون الخلفية">
             </div>
+            <div class="ctl">
+              <label>اللوك (LUT مجاني جوّه المتصفح)</label>
+              <div class="luts" id="luts"></div>
+            </div>
+            <div class="ctl">
+              <label>الانتقال بين المقاطع</label>
+              <select id="eTrans">
+                <option value="cut">قطع مباشر</option>
+                <option value="fade">تلاشي للأسود</option>
+                <option value="fadein">ظهور تدريجي</option>
+                <option value="zoom">زووم خفيف</option>
+              </select>
+            </div>
             <button class="cta wide" id="eGo">صدّر الفيديو</button>
             <div class="hint" id="eStatus">التصدير بيتم في المتصفح — مفيش رفع ولا حساب.</div>
           </div>
@@ -223,7 +236,7 @@
 <script type="importmap">
 {"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js"}}
 </script>
-<script src="app.js?v=15"></script>
-<script type="module" src="room.js?v=7"></script>
+<script src="app.js?v=9"></script>
+<script type="module" src="room.js?v=8"></script>
 </body>
 </html>
