@@ -91,18 +91,35 @@ document.addEventListener('mousemove', e => {
 /* ---------- load ---------- */
 async function loadData() {
   try {
-    CAT = await (await fetch('catalog.json?v=15')).json();
+    CAT = await (await fetch('catalog.json?v=17')).json();
   } catch (e) { CAT = []; }
   pushCounts();
   try {
-    const r = await fetch('features.json?v=15');
+    const r = await fetch('features.json?v=17');
     FEATS = r.ok ? await r.json() : [];
   } catch (e) { FEATS = []; }
   CAT = CAT.filter(t => t && t.name && t.url && !/[|\u201c\u201d"]/.test(t.name));
   $('#bootCount').textContent = CAT.length.toLocaleString('ar-EG');
+  renderStats();
   if (!FEATS.length) $('#featBtn').style.display = 'none';
   renderRail();
   renderHome();
+}
+
+/* ---------- عدّادات الهيدر (من الملف نفسه) ---------- */
+function renderStats() {
+  const box = $('#stats');
+  if (!box) return;
+  const n = x => x.toLocaleString('ar-EG');
+  const total = CAT.length;
+  const noAcct = CAT.filter(t => t.acct === 'none').length;
+  const open = CAT.filter(t => t.mode === 'open').length;
+  const quota = CAT.filter(t => t.mode === 'quota').length;
+  box.innerHTML =
+    `<span class="stat"><b>${n(total)}</b><i>أداة</i></span>` +
+    `<span class="stat"><b>${n(noAcct)}</b><i>بدون حساب</i></span>` +
+    `<span class="stat"><b>${n(open)}</b><i>بلا حدود</i></span>` +
+    `<span class="stat"><b>${n(quota)}</b><i>برصيد مجاني</i></span>`;
 }
 
 /* ---------- rail ---------- */
@@ -195,7 +212,7 @@ function modeBadge(t) {
     ? '<span class="badge acct">بدون حساب</span>'
     : '<span class="badge acct2">حساب مجاني</span>';
   const main = t.mode === 'open'
-    ? `<span class="badge ok">مفتوح · ${esc(t.lim || 'بلا حدود')}</span>`
+    ? '<span class="badge ok">مفتوح · بلا حدود</span>'
     : `<span class="badge free">رصيد مجاني · ${esc(t.lim || '')}</span>`;
   return main + acct;
 }
