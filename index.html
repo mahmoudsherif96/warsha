@@ -62,6 +62,7 @@
     </div>
     <nav class="topnav">
       <button class="ghost install-btn" id="installBtn" hidden>ثبّت التطبيق</button>
+      <button class="ghost" id="projBtn">مشاريعي</button>
       <a class="ghost nav-link" href="tools.html">كل الأدوات</a>
       <a class="ghost nav-link" href="templates.html">قوالب فيديو</a>
       <button class="ghost" id="featBtn">الجردة</button>
@@ -259,6 +260,33 @@
       </div>
     </section>
 
+
+    <!-- SOCIAL -->
+    <section class="pane" id="pane-social">
+      <div class="pane-grid">
+        <div class="pane-form">
+          <label>مقاس السوشيال</label>
+          <div class="chips" id="soSize">
+            <button class="chip active" data-w="1080" data-h="1920">ريلز ٩:١٦</button>
+            <button class="chip" data-w="1080" data-h="1080">مربع ١:١</button>
+            <button class="chip" data-w="1920" data-h="1080">يوتيوب ١٦:٩</button>
+          </div>
+          <label>الصورة</label>
+          <label class="drop sm"><input type="file" id="soFile" accept="image/*" hidden><b>ارفع صورة</b><span>أو استخدم آخر صورة ولّدتها</span></label>
+          <label>نص على الفيديو (اختياري)</label>
+          <input type="text" id="soText" placeholder="اكتب سطر يظهر فوق الصورة">
+          <label>المدة: <b id="soDurLbl">6</b> ثانية</label>
+          <input type="range" id="soDur" min="3" max="15" value="6" oninput="document.getElementById('soDurLbl').textContent=this.value">
+          <button class="cta wide" id="soGo">اعمل فيديو السوشيال</button>
+          <div class="hint" id="soStatus">بيتم في المتصفح — مجاني بلا حدود ومفيش مية مائية.</div>
+        </div>
+        <div class="pane-out">
+          <div class="frame" id="soFrame"><div class="frame-empty">الفيديو هيظهر هنا</div><video id="soOut" controls playsinline hidden></video></div>
+          <div class="row"><a id="soDl" class="ghost" hidden download="warsha-social.webm">تنزيل</a><span class="hint" id="soProg"></span></div>
+        </div>
+      </div>
+    </section>
+
     <!-- CAPTIONS -->
     <section class="pane" id="pane-caption">
       <div class="pane-grid">
@@ -380,6 +408,20 @@
         </div>
       </div>
     </section>
+  </div>
+</div>
+
+<div id="projModal" class="proj-modal" hidden>
+  <div class="proj-card">
+    <div class="proj-head"><b>مشاريعي</b><button id="projX">✕</button></div>
+    <div class="proj-list" id="projList"></div>
+    <div class="proj-foot">
+      <button class="cta" id="projSave">احفظ الحالة الحالية</button>
+      <button class="ghost" id="projExport">صدّر JSON</button>
+      <label class="ghost">افتح من ملف<input type="file" id="projImport" accept="application/json" hidden></label>
+      <a class="ghost" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">Google Drive ↗</a>
+    </div>
+    <div class="hint" id="projStatus">المشاريع متخزنة على جهازك (IndexedDB) — مفيش سيرفر ومفيش فلوس. تصدير JSON يترفع على درايف ويرجع منه.</div>
   </div>
 </div>
 
