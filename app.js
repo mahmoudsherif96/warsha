@@ -14,9 +14,13 @@ const SECS = [
   { id: 'design', ar: 'تصميم', ico: '◈', d: 'قوالب، فيكتور، هوية، سوشيال' },
   { id: 'animation', ar: 'أنيميشن', ico: '◉', d: 'أفاتار، موشن، ثري دي' },
   { id: 'stock', ar: 'صور وفيديو مجانية', ico: '▦', d: 'مكتبات مجانية جاهزة' },
+  { id: 'script', ar: 'كتابة وسكربت', ico: '✎', d: 'سكربت وأفكار ومحتوى' },
+  { id: 'social', ar: 'سوشيال', ico: '◎', d: 'جدولة ونشر وبوستات' },
+  { id: '3d', ar: 'ثري دي', ico: '⬢', d: 'موديلات ومشاهد ثلاثية الأبعاد' },
+  { id: 'avatar', ar: 'أفاتار', ico: '☺', d: 'شخصيات رقمية ناطقة' },
 ];
 
-const ROOM_SECS = ['image-gen', 'video-gen', 'video-edit', 'image-edit', 'upscale', 'audio', 'design', 'animation', 'stock'];
+const ROOM_SECS = SECS.map(s => s.id);
 
 const SYN = {
   'صور': 'image photo picture', 'صورة': 'image photo', 'فيديو': 'video', 'مونتاج': 'edit editing editor cut',
@@ -35,6 +39,12 @@ const SYN = {
 };
 
 let CAT = [], FEATS = [], curSec = null, lastImage = null;
+function pushCounts() {
+  if (!window.WarshaRoom || !window.WarshaRoom.setCounts) return;
+  const m = {};
+  SECS.forEach(s => { m[s.id] = CAT.filter(t => t.sec === s.id).length; });
+  window.WarshaRoom.setCounts(m);
+}
 
 /* ---------- boot ---------- */
 (function dust() {
@@ -72,8 +82,9 @@ document.addEventListener('mousemove', e => {
 /* ---------- load ---------- */
 async function loadData() {
   try {
-    CAT = await (await fetch('catalog.json?v=12')).json();
+    CAT = await (await fetch('catalog.json?v=13')).json();
   } catch (e) { CAT = []; }
+  pushCounts();
   try {
     const r = await fetch('features.json?v=15');
     FEATS = r.ok ? await r.json() : [];
@@ -171,8 +182,13 @@ function freeBadge(f) {
 }
 
 function modeBadge(t) {
-  if (t.mode === 'open') return `<span class="badge ok">مفتوح · ${esc(t.lim || 'بلا حدود')}</span>`;
-  return `<span class="badge free">رصيد مجاني · ${esc(t.lim || 'محدود')}</span>`;
+  const acct = t.acct === 'none'
+    ? '<span class="badge acct">بدون حساب</span>'
+    : '<span class="badge acct2">حساب مجاني</span>';
+  const main = t.mode === 'open'
+    ? `<span class="badge ok">مفتوح · ${esc(t.lim || 'بلا حدود')}</span>`
+    : `<span class="badge free">رصيد مجاني · ${esc(t.lim || '')}</span>`;
+  return main + acct;
 }
 
 function renderSec(s, list) {
@@ -233,7 +249,9 @@ function openDrawer(t) {
   $('#dSec').textContent = sec.ar;
   $('#dName').textContent = t.name;
   $('#dDesc').textContent = t.ar || t.kw || '—';
-  $('#dBadges').innerHTML = (t.mode === 'open' ? '<span class="badge ok">مفتوح — بلا حدود</span>' : '<span class="badge free">رصيد مجاني</span>') + (t.free === 'open' ? '<span class="badge open">مفتوح المصدر</span>' : '');
+  $('#dBadges').innerHTML = (t.mode === 'open' ? '<span class="badge ok">مفتوح — بلا حدود</span>' : '<span class="badge free">رصيد مجاني</span>')
+    + (t.acct === 'none' ? '<span class="badge acct">بدون حساب</span>' : '<span class="badge acct2">حساب مجاني</span>')
+    + (t.free === 'open' ? '<span class="badge open">مفتوح المصدر</span>' : '');
   const notes = {
     open: 'مفتوح المصدر ومجاني بالكامل — تقدر تستخدمه من غير ما تدفع.',
     free: 'مجاني بالكامل حسب المصدر.',
