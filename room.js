@@ -50,6 +50,7 @@ function holoTexture(s) {
   x.fillText(s.n + ' أداة', W / 2, 292);
   const t = new THREE.CanvasTexture(c);
   t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1;
   return t;
 }
 
