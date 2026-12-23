@@ -65,10 +65,10 @@ document.addEventListener('mousemove', e => {
 /* ---------- load ---------- */
 async function loadData() {
   try {
-    CAT = await (await fetch('catalog.json?v=7')).json();
+    CAT = await (await fetch('catalog.json?v=11')).json();
   } catch (e) { CAT = []; }
   try {
-    const r = await fetch('features.json?v=7');
+    const r = await fetch('features.json?v=11');
     FEATS = r.ok ? await r.json() : [];
   } catch (e) { FEATS = []; }
   CAT = CAT.filter(t => t && t.name && t.url && !/[|\u201c\u201d"]/.test(t.name));
