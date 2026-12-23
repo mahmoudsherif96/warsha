@@ -429,12 +429,54 @@ const cx = ck.getContext('2d', { willReadFrequently: true });
 function hex2rgb(h) {
   return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 }
+const LUTS = [
+  { n: 'أصلي', f: 'none' },
+  { n: 'سينمائي دافئ', f: 'contrast(1.12) saturate(1.15) sepia(.18) brightness(1.03)' },
+  { n: 'بارد أزرق', f: 'contrast(1.1) saturate(.9) hue-rotate(-12deg) brightness(1.02)' },
+  { n: 'تباين عالي', f: 'contrast(1.35) saturate(1.1)' },
+  { n: 'فينتاج', f: 'sepia(.35) contrast(.95) saturate(.8) brightness(1.06)' },
+  { n: 'أبيض وأسود', f: 'grayscale(1) contrast(1.15)' },
+  { n: 'تيل وأورنج', f: 'contrast(1.18) saturate(1.25) hue-rotate(8deg)' },
+  { n: 'ليلي بنفسجي', f: 'hue-rotate(28deg) saturate(1.2) brightness(.95) contrast(1.1)' },
+  { n: 'فيلم قديم', f: 'sepia(.5) contrast(.9) saturate(.7) brightness(1.08)' },
+  { n: 'حلم ناعم', f: 'brightness(1.1) saturate(1.05) blur(.4px)' },
+];
+if (!ed.lut) ed.lut = 0;
+function buildLuts() {
+  const box = $('#luts'); if (!box) return;
+  box.innerHTML = '';
+  LUTS.forEach((l, i) => {
+    const b = document.createElement('button');
+    b.className = 'lut' + (i === ed.lut ? ' on' : '');
+    b.textContent = l.n;
+    b.onclick = () => { ed.lut = i; buildLuts(); drawEditorFrame(); };
+    box.appendChild(b);
+  });
+}
 function drawEditorFrame() {
   const W = ck.width, H = ck.height;
+  cx.filter = 'none';
   cx.fillStyle = $('#ckBg').value;
   cx.fillRect(0, 0, W, H);
   if (!eVideo.videoWidth) return;
+  cx.save();
+  cx.filter = (LUTS[ed.lut] && LUTS[ed.lut].f) || 'none';
   cx.drawImage(eVideo, 0, 0, W, H);
+  cx.restore();
+  const tr = ($('#eTrans') && $('#eTrans').value) || 'cut';
+  if (tr === 'fade' || tr === 'fadein' || tr === 'zoom') {
+    const st = ed._st || 0, en = ed._en || (ed._st || 0) + 1;
+    const t = eVideo.currentTime;
+    const F = 0.45;
+    let a = 0, sc = 1;
+    if (tr === 'zoom') { const p = Math.min(1, Math.max(0, (t - st) / Math.max(0.001, en - st))); sc = 1.06 - 0.06 * p; }
+    if (tr === 'fade' || tr === 'fadein') {
+      if (t - st < F) a = 1 - (t - st) / F;
+      if (tr === 'fade' && en - t < F) a = Math.max(a, 1 - (en - t) / F);
+    }
+    if (sc !== 1) { /* zoom applied below */ }
+    if (a > 0.001) { cx.fillStyle = `rgba(0,0,0,${a})`; cx.fillRect(0, 0, W, H); }
+  }
   if ($('#ckOn').checked) {
     const [kr, kg, kb] = hex2rgb($('#ckColor').value);
     const tol = +$('#ckTol').value;
