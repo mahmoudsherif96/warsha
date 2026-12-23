@@ -1,4 +1,4 @@
-/* ورشة — قاعة مدارية: هولوجرامات طايرة في الفراغ */
+/* ورشة — قاعة مدارية: خلفية Three.js + هولوجرامات DOM */
 import * as THREE from 'three';
 
 const SECTIONS = [
@@ -13,44 +13,31 @@ const SECTIONS = [
   { id: 'stock', ar: 'مكتبات مجانية', n: 41, ico: '▦' },
 ];
 
-const canvas = document.getElementById('room3d');
-let renderer, scene, camera, plaques = [], raycaster, pointer = new THREE.Vector2(0, 0);
-let hovered = null, selected = null, clock, intro = false, camTween = null, dust, dustPos, neon = [];
-const tmpV = new THREE.Vector3();
+const SPOTS = [
+  [-4.9, 2.3, 8.0], [4.9, 1.6, 4.6], [-5.1, 0.8, 1.0], [5.0, 2.4, -2.6],
+  [-5.0, 1.3, -6.4], [5.1, 0.7, -10.4], [-5.0, 2.2, -14.6], [5.0, 1.5, -19.0], [0, 1.9, -23.6],
+];
 
-/* ---------- هولوجرام ---------- */
-function holoTexture(s) {
-  const W = 640, H = 380, c = document.createElement('canvas');
-  c.width = W; c.height = H;
-  const x = c.getContext('2d');
-  x.clearRect(0, 0, W, H);
-  // لوح زجاجي
-  const g = x.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, 'rgba(20,52,86,.55)');
-  g.addColorStop(.5, 'rgba(9,22,40,.35)');
-  g.addColorStop(1, 'rgba(28,70,104,.5)');
-  x.fillStyle = g; x.fillRect(0, 0, W, H);
-  // إطار نيون
-  x.strokeStyle = 'rgba(120,225,255,.95)'; x.lineWidth = 4; x.strokeRect(3, 3, W - 6, H - 6);
-  x.strokeStyle = 'rgba(120,225,255,.28)'; x.lineWidth = 1;
-  for (let i = 1; i < 5; i++) { x.beginPath(); x.moveTo(0, (H / 5) * i); x.lineTo(W, (H / 5) * i); x.stroke(); }
-  // شرائح زاوية
-  x.strokeStyle = 'rgba(201,162,92,.9)'; x.lineWidth = 6;
-  [[0,0,1,1],[W,0,-1,1],[0,H,1,-1],[W,H,-1,-1]].forEach(([px,py,dx,dy]) => {
-    x.beginPath(); x.moveTo(px + dx*46, py); x.lineTo(px, py); x.lineTo(px, py + dy*46); x.stroke();
+const canvas = document.getElementById('room3d');
+const layer = document.getElementById('holoLayer');
+let renderer, scene, camera, clock, intro = false, camTween = null, dust, dustPos, neon = [];
+const holos = [];
+let selected = null;
+
+function buildHolos() {
+  if (!layer) return;
+  layer.innerHTML = '';
+  SECTIONS.forEach((s, i) => {
+    const el = document.createElement('div');
+    el.className = 'holo';
+    el.dataset.id = s.id;
+    el.innerHTML = `<span class="cnr tl"></span><span class="cnr br"></span>
+      <span class="ico">${s.ico}</span><span class="ttl">${s.ar}</span><span class="cnt">${s.n} أداة</span>`;
+    el.addEventListener('click', (e) => { e.stopPropagation(); select(s.id); });
+    layer.appendChild(el);
+    const [x, y, z] = SPOTS[i];
+    holos.push({ el, id: s.id, base: new THREE.Vector3(x, y, z), ph: i * 1.7, recede: false });
   });
-  x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.shadowColor = 'rgba(120,225,255,.95)'; x.shadowBlur = 26;
-  x.fillStyle = '#eafaff'; x.font = '700 62px Tajawal, system-ui, sans-serif';
-  x.fillText(s.ico, W / 2, 96);
-  x.fillStyle = '#ffffff'; x.font = '800 74px Tajawal, system-ui, sans-serif';
-  x.fillText(s.ar, W / 2, 200);
-  x.shadowBlur = 16; x.shadowColor = 'rgba(201,162,92,.9)';
-  x.fillStyle = '#f0d9a8'; x.font = '700 42px Tajawal, system-ui, sans-serif';
-  x.fillText(s.n + ' أداة', W / 2, 292);
-  const t = new THREE.CanvasTexture(c);
-  t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace; t.flipY = false;
-  return t;
 }
 
 function build() {
@@ -61,25 +48,23 @@ function build() {
 
   scene = new THREE.Scene();
   scene.background = new THREE.Color('#03040a');
-  scene.fog = new THREE.Fog('#03040a', 14, 46);
-  scene.add(new THREE.AmbientLight('#6f8fd0', 0.7));
-  scene.add(new THREE.HemisphereLight('#9ec8ff', '#0a0f1c', 0.9));
+  scene.fog = new THREE.Fog('#03040a', 16, 50);
 
-  camera = new THREE.PerspectiveCamera(52, 1, 0.1, 120);
+  camera = new THREE.PerspectiveCamera(52, 1, 0.1, 140);
   camera.position.set(0, 2.4, 19);
+  camera.lookAt(0, 1.6, -6);
 
-  // أرضية عاكسة
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(90, 140),
     new THREE.MeshStandardMaterial({ color: '#070a14', metalness: 0.96, roughness: 0.22 })
   );
   floor.rotation.x = -Math.PI / 2; floor.position.y = -1.6; scene.add(floor);
+  scene.add(new THREE.AmbientLight('#6f8fd0', 0.7));
+  scene.add(new THREE.HemisphereLight('#9ec8ff', '#0a0f1c', 0.9));
 
-  // شبكة الأرضية
   const grid = new THREE.GridHelper(90, 60, '#1d3f66', '#122238');
   grid.position.y = -1.58; grid.material.transparent = true; grid.material.opacity = 0.55; scene.add(grid);
 
-  // أعمدة نيون طولية
   for (let i = 0; i < 14; i++) {
     const side = i % 2 ? 1 : -1, z = 14 - Math.floor(i / 2) * 6;
     const bar = new THREE.Mesh(
@@ -91,7 +76,6 @@ function build() {
     pl.position.set(side * 6.4, 2.4, z); scene.add(pl);
   }
 
-  // جزيئات طايرة
   const N = 1400;
   dustPos = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) {
@@ -104,49 +88,10 @@ function build() {
   dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: '#9fe6ff', size: 0.045, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false }));
   scene.add(dust);
 
-  // الهولوجرامات في ممر
-  const spots = [
-    [-4.9, 2.3, 8.0], [4.9, 1.6, 4.6], [-5.1, 0.8, 1.0], [5.0, 2.4, -2.6],
-    [-5.0, 1.3, -6.4], [5.1, 0.7, -10.4], [-5.0, 2.2, -14.6], [5.0, 1.5, -19.0], [0, 1.9, -23.6],
-  ];
-  SECTIONS.forEach((s, i) => {
-    const [px, py, pz] = spots[i];
-    const mat = new THREE.MeshBasicMaterial({
-      map: holoTexture(s), transparent: true, opacity: 0.96,
-      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
-    });
-    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: mat.map, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false }));
-    m.scale.set(2.55, 1.52, 1);
-    m.position.set(px, py, pz);
-    m.userData = { id: s.id, base: new THREE.Vector3(px, py, pz), s, ph: i * 1.7 };
-    scene.add(m); plaques.push(m);
-    // هالة خلفية
-    const halo = new THREE.Sprite(new THREE.SpriteMaterial({
-      color: '#4fc9ff', transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false,
-    }));
-    halo.scale.set(2.95, 1.92, 1);
-    halo.position.copy(m.position); halo.position.z -= 0.05;
-    m.userData.halo = halo; scene.add(halo);
-    const sc = document.createElement('canvas'); sc.width = 8; sc.height = 128;
-    const sx = sc.getContext('2d');
-    for (let y = 0; y < 128; y += 4) { sx.fillStyle = 'rgba(170,240,255,.5)'; sx.fillRect(0, y, 8, 1); }
-    const st = new THREE.CanvasTexture(sc);
-    st.wrapT = THREE.RepeatWrapping; st.repeat.set(1, 9);
-    const scan = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: st, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false,
-    }));
-    scan.scale.set(2.55, 1.52, 1);
-    scan.position.copy(m.position); scan.position.z += 0.02;
-    m.userData.scan = scan; scene.add(scan);
-  });
-
-  raycaster = new THREE.Raycaster();
+  buildHolos();
   clock = new THREE.Clock();
   animate();
   window.addEventListener('resize', resize);
-  canvas.addEventListener('pointermove', onMove);
-  canvas.addEventListener('pointerdown', onMove);
-  canvas.addEventListener('pointerup', onUp);
   resize();
 }
 
@@ -158,52 +103,50 @@ function resize() {
   camera.updateProjectionMatrix();
 }
 
-function onMove(e) {
-  const r = canvas.getBoundingClientRect();
-  pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
-  pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
-  if (!intro || selected) return;
-  raycaster.setFromCamera(pointer, camera);
-  const hit = raycaster.intersectObjects(plaques)[0];
-  const obj = hit ? hit.object : null;
-  if (obj !== hovered) {
-    if (hovered) hovered.userData.hover = false;
-    hovered = obj;
-    if (hovered) hovered.userData.hover = true;
-    canvas.style.cursor = hovered ? 'pointer' : 'default';
-  }
-}
-
-function onUp() {
-  if (!intro || selected) return;
-  raycaster.setFromCamera(pointer, camera);
-  const hit = raycaster.intersectObjects(plaques)[0];
-  const id = hit ? hit.object.userData.id : (hovered && hovered.userData.id);
-  if (id) select(id);
+const v3 = new THREE.Vector3();
+function projectHolos(t) {
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  holos.forEach(h => {
+    const bob = Math.sin(t * 0.8 + h.ph) * 0.10;
+    const zOff = h.recede && selected !== h ? -3.2 : 0;
+    v3.set(h.base.x, h.base.y + bob, h.base.z + zOff);
+    const dist = v3.distanceTo(camera.position);
+    const p = v3.clone().project(camera);
+    if (p.z > 1) { h.el.style.opacity = '0'; return; }
+    const sx = (p.x * 0.5 + 0.5) * W, sy = (-p.y * 0.5 + 0.5) * H;
+    const sc = Math.max(0.42, Math.min(1.25, 13 / Math.max(4, dist)));
+    const yaw = ((sx / W) - 0.5) * -16;
+    const op = h.el.classList.contains('on') ? 1 : Math.max(0.28, Math.min(1, 1.25 - dist / 34)) * (h.recede && selected !== h ? 0.45 : 1);
+    h.el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%,-50%) perspective(900px) rotateY(${yaw.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+    h.el.style.opacity = op.toFixed(2);
+    h.el.style.zIndex = String(1000 - Math.round(dist * 10));
+  });
 }
 
 export function select(id) {
-  const m = plaques.find(p => p.userData.id === id);
-  if (!m || selected) return;
-  selected = m;
-  plaques.forEach(p => { if (p !== m) p.userData.recede = true; });
-  const dir = new THREE.Vector3().subVectors(camera.position, m.position).normalize();
-  const to = m.position.clone().add(dir.multiplyScalar(4.6)).add(new THREE.Vector3(-0.9, 0.05, 0));
-  camTween = { from: camera.position.clone(), to, lookFrom: new THREE.Vector3(0, 1.6, camera.position.z - 10), lookTo: m.position.clone(), t: 0 };
+  if (selected) return;
+  const h = holos.find(x => x.id === id);
+  if (!h) return;
+  selected = h;
+  h.el.classList.add('on');
+  holos.forEach(o => { if (o !== h) o.recede = true; });
+  const dir = new THREE.Vector3().subVectors(camera.position, h.base).normalize();
+  const to = h.base.clone().add(dir.multiplyScalar(7.2)).add(new THREE.Vector3(-1.4, 0, 0));
+  camTween = { from: camera.position.clone(), to, lookFrom: new THREE.Vector3(0, 1.6, camera.position.z - 10), lookTo: h.base.clone(), t: 0 };
   setTimeout(() => window.Warsha && window.Warsha.onSection(id), 1050);
 }
 
 export function reset() {
   if (!selected) return;
   selected = null;
-  plaques.forEach(p => { p.userData.recede = false; });
-  camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, 2.2, 15.5), lookFrom: camera.position.clone(), lookTo: new THREE.Vector3(0, 1.6, 0), t: 0 };
+  holos.forEach(h => { h.recede = false; h.el.classList.remove('on'); });
+  camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, 2.2, 15.5), lookFrom: camera.position.clone(), lookTo: new THREE.Vector3(0, 1.6, -4), t: 0 };
   setTimeout(() => window.Warsha && window.Warsha.onBack(), 60);
 }
 
 export function enter() {
   intro = true;
-  camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, 1.9, 13.2), lookFrom: new THREE.Vector3(0, 2.6, 0), lookTo: new THREE.Vector3(0, 1.5, -6), t: 0 };
+  camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, 2.0, 13.2), lookFrom: new THREE.Vector3(0, 2.4, 0), lookTo: new THREE.Vector3(0, 1.6, -8), t: 0 };
 }
 
 function animate() {
@@ -211,11 +154,9 @@ function animate() {
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.elapsedTime;
 
-  // جزيئات
   if (dustPos) {
     for (let i = 0; i < dustPos.length; i += 3) {
       dustPos[i + 1] += dt * 0.14;
-      dustPos[i] += Math.sin(t * 0.3 + i) * dt * 0.05;
       if (dustPos[i + 1] > 10.5) dustPos[i + 1] = -1.4;
     }
     dust.geometry.attributes.position.needsUpdate = true;
@@ -223,48 +164,15 @@ function animate() {
   neon.forEach((b, i) => { b.material.opacity = 0.6 + 0.35 * Math.sin(t * 1.6 + i); });
 
   if (camTween) {
-    camTween.t = Math.min(1, camTween.t + dt * 1.1);
+    camTween.t = Math.min(1, camTween.t + dt * 1.05);
     const e = camTween.t < 0.5 ? 2 * camTween.t * camTween.t : 1 - Math.pow(-2 * camTween.t + 2, 2) / 2;
     camera.position.lerpVectors(camTween.from, camTween.to, e);
     camera.lookAt(new THREE.Vector3().lerpVectors(camTween.lookFrom, camTween.lookTo, e));
     if (camTween.t >= 1) camTween = null;
-  } else if (intro && !selected) {
-    // نظرة تتبع الماوس
-    const lx = camera.position.x * 0.2 + pointer.x * 1.6;
-    const ly = 1.5 + pointer.y * 1.1;
-    camera.lookAt(lx, ly, camera.position.z - 8);
   }
 
-  plaques.forEach(p => {
-    const u = p.userData;
-    const bob = Math.sin(t * 0.8 + u.ph) * 0.09;
-    const d = p.position.distanceTo(camera.position);
-    const near = Math.max(0, 1 - d / 9);
-    let op = 0.72 + near * 0.28;
-    let sc = 1 + near * 0.14;
-    if (u.hover) { op = 1; sc = 1.2; }
-    if (p === selected) { op = 1; sc = 1.1; }
-    p.material.opacity += (op - p.material.opacity) * (1 - Math.pow(0.02, dt));
-    p.scale.lerp(new THREE.Vector3(sc, sc, 1), 1 - Math.pow(0.02, dt));
-    const zOff = p === selected ? 0 : (u.recede ? -1.6 : 0);
-    p.position.z += ((u.base.z + zOff) - p.position.z) * (1 - Math.pow(0.03, dt));
-    p.position.y += ((u.base.y + bob + (u.recede ? -0.25 : 0)) - p.position.y) * (1 - Math.pow(0.03, dt));
-
-    if (u.scan) {
-      u.scan.position.copy(p.position); u.scan.position.z += 0.02;
-u.scan.scale.set(2.55 * p.scale.x, 1.52 * p.scale.y, 1);
-      u.scan.material.map.offset.y -= dt * 0.12;
-      u.scan.material.opacity = 0.10 + (u.hover ? 0.12 : 0);
-    }
-    if (u.halo) {
-      u.halo.position.copy(p.position);
-      u.halo.position.z -= 0.06;
-      u.halo.scale.set(2.95 * p.scale.x, 1.92 * p.scale.y, 1);
-      u.halo.material.opacity = 0.05 + (u.hover ? 0.22 : 0) + near * 0.1;
-    }
-  });
-
   renderer.render(scene, camera);
+  projectHolos(t);
 }
 
 window.WarshaRoom = { select, reset, enter, build };
