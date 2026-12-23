@@ -537,21 +537,49 @@ $('#eGo').onclick = async () => {
       const c = ed.clips[i];
       $('#eStatus').textContent = `بيصدّر المقطع ${i + 1} من ${ed.clips.length}…`;
       eVideo.src = c.url;
-      await new Promise(r => { eVideo.onloadedmetadata = r; });
-      const st = (+$('#tStart').value / 100) * c.dur || 0;
-      const en = (+$('#tEnd').value / 100) * c.dur || c.dur;
+      eVideo.load();
+      if (eVideo.readyState < 1) {
+        await new Promise(r => { eVideo.onloadedmetadata = r; setTimeout(r, 3000); });
+      }
+      const dur = (c.dur && isFinite(c.dur)) ? c.dur : (eVideo.duration || 0);
+      const st = Math.min(dur, (+$('#tStart').value / 100) * dur || 0);
+      const en = Math.min(dur, (+$('#tEnd').value / 100) * dur || dur);
       eVideo.currentTime = st;
-      await new Promise(r => { eVideo.onseeked = r; });
+      await new Promise(r => { eVideo.onseeked = r; setTimeout(r, 800); });
       eVideo.playbackRate = ed.speed;
       await eVideo.play().catch(() => { });
-      await new Promise(resolve => {
-        const step = () => {
-          drawEditorFrame();
-          if (eVideo.currentTime >= en || eVideo.ended) { eVideo.pause(); resolve(); }
-          else requestAnimationFrame(step);
+      // لو المتصفح رفض التشغيل التلقائي: نسحب الفريمات بالـseek بدل الانتظار
+      const advanced = await new Promise(res => {
+        const t0 = performance.now();
+        const chk = () => {
+          if (eVideo.currentTime > st + 0.005 || eVideo.ended) return res(true);
+          if (performance.now() - t0 > 1500) return res(false);
+          setTimeout(chk, 100);
         };
-        requestAnimationFrame(step);
+        chk();
       });
+      if (advanced) {
+        await new Promise(resolve => {
+          const t0 = performance.now();
+          let lastT = eVideo.currentTime, lastMove = performance.now();
+          const step = () => {
+            drawEditorFrame();
+            if (eVideo.currentTime >= en || eVideo.ended) { eVideo.pause(); return resolve(); }
+            if (Math.abs(eVideo.currentTime - lastT) > 0.001) { lastT = eVideo.currentTime; lastMove = performance.now(); }
+            if (performance.now() - lastMove > 2500 || performance.now() - t0 > 120000) { eVideo.pause(); return resolve(); }
+            requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        });
+      } else {
+        const fps = 24, frames = Math.max(1, Math.round(((en - st) / ed.speed) * fps));
+        for (let f = 0; f < frames; f++) {
+          eVideo.currentTime = st + (en - st) * (f / frames);
+          await new Promise(r => { eVideo.onseeked = r; setTimeout(r, 120); });
+          drawEditorFrame();
+          await new Promise(r => setTimeout(r, 1000 / fps));
+        }
+      }
     }
     rec.stop();
     await stopped;
