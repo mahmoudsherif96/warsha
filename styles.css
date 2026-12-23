@@ -357,3 +357,34 @@ input[type=color]{width:38px;height:30px;border:1px solid var(--line);border-rad
   .galaxy-title b{font-size:38px}
   .stage{height:calc(100dvh - 118px)}
 }
+
+/* ---------- استوديوهات ---------- */
+.studios{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);
+  gap:1px;background:linear-gradient(180deg,rgba(8,12,24,.55),rgba(6,9,18,.96));
+  border-top:1px solid rgba(201,162,92,.35);backdrop-filter:blur(14px);transition:transform .35s ease,opacity .35s ease}
+.studios.hide{transform:translateY(110%);opacity:0;pointer-events:none}
+.st-btn{background:none;border:0;color:#cbd6ea;font-family:inherit;padding:12px 8px 14px;display:flex;flex-direction:column;
+  align-items:center;gap:3px;cursor:pointer;transition:background .2s ease,color .2s ease}
+.st-btn i{font-style:normal;font-size:18px;color:#ffd9a0;text-shadow:0 0 14px rgba(255,190,110,.7)}
+.st-btn b{font-size:14px;color:#fff}
+.st-btn span{font-size:10.5px;color:#8fa0bd;letter-spacing:.2px}
+.st-btn:hover,.st-btn:active{background:rgba(201,162,92,.12)}
+.studio-head{display:flex;align-items:center;gap:8px}
+.studio-head span{color:#ffd9a0;font-size:18px}
+.studio-head h3{font-size:16px;color:#fff;margin:0}
+.st-chips{display:flex;gap:6px;flex-wrap:wrap}
+.st-chip{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);color:#c9d5ea;
+  border-radius:999px;padding:6px 14px;font-family:inherit;font-size:12.5px;cursor:pointer}
+.st-chip.active{background:rgba(201,162,92,.2);border-color:rgba(201,162,92,.7);color:#ffe3ad}
+.free-list{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.free-list a{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;text-decoration:none;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}
+.free-list a b{color:#ffe3ad;font-size:13.5px}
+.free-list a span{color:#9fb0cc;font-size:11.5px}
+.drop.sm{padding:18px}
+.flash{outline:2px solid rgba(201,162,92,.9);outline-offset:6px;border-radius:12px;transition:outline-color .3s}
+.frame.checker{background-image:linear-gradient(45deg,#1b2130 25%,transparent 25%),linear-gradient(-45deg,#1b2130 25%,transparent 25%),
+  linear-gradient(45deg,transparent 75%,#1b2130 75%),linear-gradient(-45deg,transparent 75%,#1b2130 75%);
+  background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0}
+#bgOut,#upOut{max-width:100%;max-height:100%;object-fit:contain}
+.panel .panel-body{padding-bottom:76px}
