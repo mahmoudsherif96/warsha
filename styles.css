@@ -466,3 +466,49 @@ input[type=color]{width:38px;height:30px;border:1px solid var(--line);border-rad
 /* ===== أثناء الدخول: الواجهة مخفية لحد ما الشبكة تتكوّن ===== */
 .topbar,.rail,.studios{transition:opacity .5s ease}
 .app.warping .topbar,.app.warping .rail,.app.warping .studios{opacity:0}
+
+/* ============ إصلاحات الدفعة ============ */
+/* شريط أخطاء وقت الفحص — أي خطأ في الكونسول بيبان هنا */
+.err-bar{position:fixed;inset-inline:0;top:0;z-index:120;display:none;align-items:center;gap:10px;
+  background:rgba(122,24,24,.96);color:#ffe6e6;font-size:12px;line-height:1.5;padding:9px 16px;
+  direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;border-bottom:1px solid #ff8f8f;cursor:pointer}
+.err-bar.on{display:block}
+/* كارت «الحد الحقيقي» */
+.limit-card{display:flex;flex-direction:column;gap:3px;padding:12px 15px;border-radius:13px;
+  border:1px solid rgba(201,162,92,.45);background:linear-gradient(180deg,rgba(201,162,92,.16),rgba(201,162,92,.03))}
+.limit-card b{font-size:11.5px;font-weight:500;color:#ffd9a0}
+.limit-card span{font-size:15px;font-weight:800;color:#fff}
+/* إطار الفيديو العمودي: محدود الارتفاع والصورة كاملة جواه */
+.frame.fit video{width:100%;height:100%;max-height:100%;object-fit:contain;background:#05060f}
+#soFrame{aspect-ratio:9/16;height:min(58vh,520px);width:auto;max-width:100%;margin-inline:auto}
+#soFrame video{width:100%;height:100%;object-fit:contain;background:#05060f}
+/* صندوق SRT لازم LTR عشان التوقيتات متقلبش */
+#capText{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.9}
+/* آخر عناصر القائمة اليمنى متتخباش تحت شريط الاستوديوهات */
+.rail{padding-bottom:104px}
+/* وسوم الميزات المكررة جوه الكارت */
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}
+.tag{font-size:10px;padding:2px 8px;border-radius:999px;background:rgba(201,162,92,.12);
+  border:1px solid rgba(201,162,92,.32);color:#e8c98e;white-space:nowrap}
+/* وضع بسيط: كروت HTML عادية لو الـ3D أو الـCDN مش متاح */
+.fallback-wall{position:absolute;inset:0;z-index:4;overflow:auto;padding:20px 16px 30px;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;align-content:start;
+  background:radial-gradient(90% 70% at 50% 0%,#0b1024,#05060f 70%)}
+.fallback-wall[hidden]{display:none}
+.fb-note{grid-column:1/-1;font-size:11.5px;color:#e8c98e;border:1px dashed rgba(201,162,92,.45);
+  border-radius:12px;padding:9px 13px;background:rgba(201,162,92,.07)}
+.fb-card{display:flex;flex-direction:column;gap:6px;text-align:right;cursor:pointer;
+  padding:16px 15px;border-radius:16px;border:1px solid rgba(255,255,255,.1);
+  background:linear-gradient(180deg,rgba(24,32,58,.9),rgba(10,14,28,.95));color:#ece8de;font-family:inherit;
+  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.fb-card:hover{transform:translateY(-3px);border-color:rgba(201,162,92,.6);
+  box-shadow:0 16px 40px -22px rgba(201,162,92,.9)}
+.fb-card i{font-style:normal;font-size:19px;color:#ffd9a0}
+.fb-card b{font-size:15px;color:#fff}
+.fb-card span{font-size:11.5px;color:#c9a25c}
+.fb-card em{font-style:normal;font-size:11px;color:rgba(236,232,222,.5);line-height:1.6}
+@media (max-width:900px){
+  .rail{padding-bottom:8px}
+  #soFrame{height:min(52vh,420px)}
+  .fallback-wall{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));padding:12px 10px 96px;gap:10px}
+}
