@@ -370,16 +370,6 @@
 "src": "goabstract_Awesome-Design-Tools"
 },
 {
-"id": "eleven-labs-beta-blog",
-"name": "Eleven Labs Beta",
-"url": "https://blog.elevenlabs.io/the_first_ai_that_can_laugh/",
-"sec": "animation",
-"en": "a TTS service that adds emotion to the generated voice",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
 "id": "flow-createwithflow",
 "name": "Flow",
 "url": "https://createwithflow.com/",
@@ -418,6 +408,16 @@
 "ar": "",
 "free": "unverified",
 "src": "goabstract_Awesome-Design-Tools"
+},
+{
+"id": "magic-hour-magichour",
+"name": "Magic Hour",
+"url": "https://magichour.ai/",
+"sec": "animation",
+"en": "Magic Hour offers a single API for AI video (Sora 2, Veo 3.1, Kling 3.0, Seedance, WAN) and image generation (GPT-image, Nano Banana Pro, Flux), plus face swap, lip sync and talking photo |",
+"ar": "",
+"free": "unverified",
+"src": "foss42__awesome-generative-ai-apis"
 },
 {
 "id": "maya-autodesk",
@@ -580,6 +580,16 @@
 "src": "Awesome AI Tools (0voice)"
 },
 {
+"id": "zack-d-films-ai-video-generator-github",
+"name": "🎬 Zack D Films AI Video Generator",
+"url": "https://github.com/Anil-matcha/zack-d-films-ai-video-generator",
+"sec": "animation",
+"en": "New — turn one topic into a finished 3D animated explainer short with consistent characters, Veo motion, narration, and captions | [GitHub](https://github.com/Anil-matcha/zack-d-films-ai-video-generat",
+"ar": "",
+"free": "unverified",
+"src": "Anil-matcha__awesome-generative-ai-apps"
+},
+{
 "id": "ardour-ardour",
 "name": "Ardour",
 "url": "https://ardour.org",
@@ -618,6 +628,16 @@
 "ar": "",
 "free": "open",
 "src": "Awesome AI Tools (mahseema)"
+},
+{
+"id": "chatterbox-resemble-ai-github",
+"name": "Chatterbox (Resemble AI)",
+"url": "https://github.com/resemble-ai/chatterbox",
+"sec": "audio",
+"en": "26.6K★. SOTA open-source TTS. Multilingual V3 (23+ languages, 0.5B). Turbo: 350M for low-latency agents. Paralinguistic tags. MIT.",
+"ar": "",
+"free": "open",
+"src": "Awesome Free Models"
 },
 {
 "id": "freesound-freesound",
@@ -830,6 +850,16 @@
 "src": "Awesome AI Tools (mahseema)"
 },
 {
+"id": "free-ai-free",
+"name": "Free.ai",
+"url": "https://free.ai/developer/",
+"sec": "audio",
+"en": "400+ AI tools via a single OpenAI-compatible API. Free tier: 30,000 free tokens/day on self-hosted models plus 1,000 requests/month (60 RPM), no credit card required. Chat, image, video, music, voice,",
+"ar": "",
+"free": "free",
+"src": "Awesome Free Models"
+},
+{
 "id": "fugue-music-icons8",
 "name": "Fugue Music",
 "url": "https://icons8.com/music",
@@ -1000,16 +1030,6 @@
 "src": "Awesome AI Tools (mahseema)"
 },
 {
-"id": "ai-for-game-development-huggingface",
-"name": "AI for Game Development",
-"url": "https://huggingface.co/blog/ml-for-games-1",
-"sec": "audio",
-"en": "Creating a Farming Game in 5 Days. Part 1",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
 "id": "ai-mastering-aimastering",
 "name": "AI Mastering",
 "url": "https://aimastering.com",
@@ -1120,16 +1140,6 @@
 "src": "Awesome AI Tools (mahseema)"
 },
 {
-"id": "bradyfu-awesome-multimodal-large-languag-github",
-"name": "BradyFU/Awesome-Multimodal-Large-Language-Models",
-"url": "https://github.com/BradyFU/Awesome-Multimodal-Large-Language-Models",
-"sec": "audio",
-"en": "Latest Papers and Datasets on Multimodal Large Language Models, and Their Evaluation.",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
 "id": "chatfuel-chatfuel",
 "name": "Chatfuel",
 "url": "https://www.chatfuel.com/",
@@ -1180,6 +1190,26 @@
 "src": "Awesome AI Tools (mahseema)"
 },
 {
+"id": "deapi-ai-deapi",
+"name": "deAPI.ai",
+"url": "https://deapi.ai/",
+"sec": "audio",
+"en": "Unified AI inference API on decentralized GPU infrastructure — image generation (Flux), TTS, transcription (Whisper), video generation, OCR, upscaling, background removal, and embeddings |",
+"ar": "",
+"free": "unverified",
+"src": "foss42__awesome-generative-ai-apis"
+},
+{
+"id": "deepbrain-ai-deepbrain",
+"name": "Deepbrain AI",
+"url": "https://www.deepbrain.io/",
+"sec": "audio",
+"en": "DeepBrain AI offers natural text-to-speech capabilities & a powerful video generator that converts various inputs like text prompts, URLs, PDFs, and articles into engaging, professional-quality videos",
+"ar": "",
+"free": "unverified",
+"src": "foss42__awesome-generative-ai-apis"
+},
+{
 "id": "descript-overdub-descript",
 "name": "Descript Overdub",
 "url": "https://www.descript.com/overdub",
@@ -1218,6 +1248,16 @@
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI (filipecalegario)"
+},
+{
+"id": "faster-whisper-github",
+"name": "Faster-Whisper",
+"url": "https://github.com/SYSTRAN/faster-whisper",
+"sec": "audio",
+"en": "25.6K★. CTranslate2-based Whisper for 4x faster transcription. MIT.",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Free Models"
 },
 {
 "id": "ggerganov-whisper-cpp-github",
@@ -1260,16 +1300,6 @@
 "src": "Awesome Generative AI (filipecalegario)"
 },
 {
-"id": "introducing-universal-1-assemblyai",
-"name": "Introducing Universal-1",
-"url": "https://www.assemblyai.com/blog/announcing-universal-1-speech-recognition-model/",
-"sec": "audio",
-"en": "multilingual speech-to-text",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
 "id": "ispeech-ispeech",
 "name": "iSpeech",
 "url": "https://www.ispeech.org/",
@@ -1298,16 +1328,6 @@
 "ar": "",
 "free": "unverified",
 "src": "Awesome AI Tools (eudk)"
-},
-{
-"id": "lemur-assemblyai",
-"name": "LeMUR",
-"url": "https://www.assemblyai.com/blog/lemur/",
-"sec": "audio",
-"en": "a single API, enabling developers to reason over their spoken data with a few lines of code",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
 },
 {
 "id": "logicballs-logicballs",
@@ -1380,6 +1400,16 @@
 "src": "Awesome Generative AI"
 },
 {
+"id": "moss-tts-family-mosi-ai-openmoss-github",
+"name": "MOSS-TTS Family (MOSI.AI/OpenMOSS)",
+"url": "https://github.com/OpenMOSS/MOSS-TTS",
+"sec": "audio",
+"en": "4.1K★. 8B flagship + 100M Nano (CPU). Voice cloning, dialogue generation, sound effects, realtime streaming. Apache 2.0.",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Free Models"
+},
+{
 "id": "murf-murf",
 "name": "Murf",
 "url": "https://murf.ai",
@@ -1400,6 +1430,16 @@
 "src": "Awesome AI Tools (eudk)"
 },
 {
+"id": "muse-voice-transcribe-1-0-meta-openrouter",
+"name": "Muse Voice Transcribe 1.0 (Meta)",
+"url": "https://openrouter.ai/meta/muse-voice-transcribe-1.0",
+"sec": "audio",
+"en": "Sep 2026. Synchronous speech-to-text for push-to-talk, endpointing, and speaker-aware transcription. Keyword biasing for domain terms and language-name hints. Accepts mono 16-bit PCM WAV (16/24 kHz, u",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Free Models"
+},
+{
 "id": "mutiny-mutinyhq",
 "name": "Mutiny",
 "url": "https://www.mutinyhq.com/",
@@ -1408,6 +1448,26 @@
 "ar": "",
 "free": "unverified",
 "src": "Awesome AI Tools (mahseema)"
+},
+{
+"id": "neutts-neuphonic-github",
+"name": "NeuTTS (Neuphonic)",
+"url": "https://github.com/neuphonic/neutts",
+"sec": "audio",
+"en": "6.3K★. On-device TTS with instant voice cloning. GGUF quantized for CPU/mobile. 120M Nano and 360M Air variants. Apache 2.0.",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Free Models"
+},
+{
+"id": "orpheus-tts-canopy-labs-github",
+"name": "Orpheus-TTS (Canopy Labs)",
+"url": "https://github.com/canopyai/Orpheus-TTS",
+"sec": "audio",
+"en": "6.3K★. Llama-3b backbone, human-like speech, zero-shot voice cloning, emotion tags. ~200ms streaming latency. Apache 2.0.",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Free Models"
 },
 {
 "id": "phrasee-phrasee",
@@ -1468,16 +1528,6 @@
 "ar": "",
 "free": "unverified",
 "src": "Awesome AI Tools (eudk)"
-},
-{
-"id": "roboflow-awesome-openai-vision-api-exper-github",
-"name": "roboflow/awesome-openai-vision-api-experiments",
-"url": "https://github.com/roboflow/awesome-openai-vision-api-experiments",
-"sec": "audio",
-"en": "Examples showing how to use the OpenAI vision API to run inference on images, video files and webcam streams",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
 },
 {
 "id": "rosie-heyrosie",
@@ -1558,6 +1608,16 @@
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI"
+},
+{
+"id": "unifically-unifically",
+"name": "UnificAlly",
+"url": "https://unifically.com",
+"sec": "audio",
+"en": "One API for 100+ AI video, image, music, and speech models (Veo 3.1, Kling, SeeDance, Nano Banana, Suno, ElevenLabs). |",
+"ar": "",
+"free": "unverified",
+"src": "foss42__awesome-generative-ai-apis"
 },
 {
 "id": "vaibhavs10-insanely-fast-whisper-github",
@@ -2728,16 +2788,6 @@
 "ar": "",
 "free": "free",
 "src": "free-for-dev"
-},
-{
-"id": "fontspark-fontspark",
-"name": "FontSpark",
-"url": "https://fontspark.app/",
-"sec": "design",
-"en": "a simple tool to help designers quickly find the best fonts for their projects. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg)",
-"ar": "",
-"free": "free",
-"src": "goabstract_Awesome-Design-Tools"
 },
 {
 "id": "free-logo-design-freelogodesign",
@@ -4640,6 +4690,16 @@
 "src": "Awesome AI Tools (mahseema)"
 },
 {
+"id": "magic-slides-magicslides",
+"name": "Magic Slides",
+"url": "https://www.magicslides.app/",
+"sec": "design",
+"en": "Professional Presentations in Seconds with AI. |",
+"ar": "",
+"free": "unverified",
+"src": "foss42__awesome-generative-ai-apis"
+},
+{
 "id": "maze-maze",
 "name": "Maze",
 "url": "https://maze.design/",
@@ -5830,16 +5890,6 @@
 "src": "مراجعة يدوية (لينك متأكد منه)"
 },
 {
-"id": "emu-video-meta-emu-video",
-"name": "[Emu Video | Meta",
-"url": "https://emu-video.metademolab.com/",
-"sec": "image-edit",
-"en": "](https://emu-video.metademolab.com/demo#/demo): state-of-the-art text-to-video generation",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
 "id": "ailab-cvc-videocrafter-github",
 "name": "AILab-CVC/VideoCrafter",
 "url": "https://github.com/ailab-cvc/videocrafter",
@@ -5865,16 +5915,6 @@
 "url": "https://research.nvidia.com/labs/toronto-ai/VideoLDM/",
 "sec": "image-edit",
 "en": "high-resolution video synthesis with latent diffusion models [[arxiv]](https://arxiv.org/abs/2304.08818)",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "an-early-look-our-ai-music-experiment-yo-blog",
-"name": "An early look our AI Music experiment - YouTube Blog",
-"url": "https://blog.youtube/inside-youtube/ai-and-music-experiment/",
-"sec": "image-edit",
-"en": "",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI (filipecalegario)"
@@ -6040,16 +6080,6 @@
 "src": "Awesome Generative AI (filipecalegario)"
 },
 {
-"id": "jukebox-openai",
-"name": "Jukebox",
-"url": "https://openai.com/blog/jukebox/",
-"sec": "image-edit",
-"en": "\"a neural net that generates music, including rudimentary singing, as raw audio in a variety of genres and artist styles\"",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
 "id": "keyla-ai-keyla",
 "name": "Keyla.AI",
 "url": "https://keyla.ai/",
@@ -6065,16 +6095,6 @@
 "url": "https://github.com/lucidrains/musiclm-pytorch",
 "sec": "image-edit",
 "en": "Implementation of MusicLM, Google's new SOTA model for music generation using attention networks, in Pytorch",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "lyria-by-google-deepmind-deepmind",
-"name": "Lyria by Google DeepMind",
-"url": "https://deepmind.google/discover/blog/transforming-the-future-of-music-creation/",
-"sec": "image-edit",
-"en": "\"transforming the future of music creation\"",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI (filipecalegario)"
@@ -6105,16 +6125,6 @@
 "url": "https://melies.co/",
 "sec": "image-edit",
 "en": "All-in-one AI filmmaking software",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "modelscope-a-hugging-face-space-by-damo--huggingface",
-"name": "ModelScope - a Hugging Face Space by damo-vilab",
-"url": "https://huggingface.co/spaces/damo-vilab/modelscope-text-to-video-synthesis",
-"sec": "image-edit",
-"en": "text-to-video synthesis [[page]](https://www.modelscope.cn/models/damo/text-to-video-synthesis/summary)",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI (filipecalegario)"
@@ -6250,16 +6260,6 @@
 "src": "Awesome Generative AI (filipecalegario)"
 },
 {
-"id": "segment-anything-meta-ai-segment-anything",
-"name": "Segment Anything | Meta AI",
-"url": "https://segment-anything.com/",
-"sec": "image-edit",
-"en": "\"a new AI model from Meta AI that can \"cut out\" any object, in any image, with a single click\"",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
 "id": "shotty-meetshotty",
 "name": "Shotty",
 "url": "https://meetshotty.com",
@@ -6290,26 +6290,6 @@
 "src": "Awesome Generative AI (filipecalegario)"
 },
 {
-"id": "stable-animation-sdk-stability",
-"name": "Stable Animation SDK",
-"url": "https://stability.ai/blog/stable-animation-sdk",
-"sec": "image-edit",
-"en": "a text-to-animation tool for developers by Stability AI [[dev platform]](https://platform.stability.ai/docs/features/animation)",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "stemgen-a-music-generation-model-that-li-julian-parker",
-"name": "StemGen: A music generation model that listens",
-"url": "https://julian-parker.github.io/stemgen/",
-"sec": "image-edit",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
 "id": "suno-ai-suno",
 "name": "Suno AI",
 "url": "https://www.suno.ai/",
@@ -6325,16 +6305,6 @@
 "url": "https://github.com/TencentARC/GFPGAN",
 "sec": "image-edit",
 "en": "GFPGAN aims at developing Practical Algorithms for Real-world Face Restoration",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "text2video-zero-a-hugging-face-space-by--huggingface",
-"name": "Text2Video-Zero - a Hugging Face Space by PAIR",
-"url": "https://huggingface.co/spaces/PAIR/Text2Video-Zero",
-"sec": "image-edit",
-"en": "zero-shot text-to-video synthesis diffusion framework [[tweet]](https://twitter.com/akhaliq/status/1639062868850266112) [[arxiv]](https://arxiv.org/abs/2303.13439)",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI (filipecalegario)"
@@ -6490,7 +6460,7 @@
 "src": "goabstract_Awesome-Design-Tools"
 },
 {
-"id": "comfyui-github",
+"id": "comfyui-github-2",
 "name": "ComfyUI",
 "url": "https://github.com/comfyanonymous/ComfyUI",
 "sec": "image-gen",
@@ -6508,16 +6478,6 @@
 "ar": "",
 "free": "open",
 "src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "draw-drawbang",
-"name": "Draw!",
-"url": "http://www.drawbang.com/",
-"sec": "image-gen",
-"en": "open-source and free web-based pixel art and GIF editor. ![free.svg](https://github.com/LisaDziuba/Awesome-Design-Tools/blob/master/Media/free.svg) ![open-source.svg](https://github.com/LisaDziuba/Awe",
-"ar": "",
-"free": "open",
-"src": "goabstract_Awesome-Design-Tools"
 },
 {
 "id": "goya-jackschaedler",
@@ -6694,7 +6654,7 @@
 "name": "prompt-to-asset",
 "url": "https://github.com/MohamedAbdallah-14/prompt-to-asset",
 "sec": "image-gen",
-"en": "MCP server that routes image generation prompts across 30+ models (Flux, DALL-E, Stable Diffusion, etc). Zero API key required for first run via free tiers. npm install -g prompt-to-asset.",
+"en": "MCP server that generates production-ready visual assets (app icons, favicons, OG images, logos, wordmarks) by routing prompts across 30+ image generation models. Zero API key required for first run v",
 "ar": "",
 "free": "free",
 "src": "Awesome AI Tools (eudk)"
@@ -6825,16 +6785,6 @@
 "url": "https://github.com/apple/ml-no-token-left-behind",
 "sec": "image-gen",
 "en": "PyTorch Implementation of No Token Left Behind: Explainability-Aided Image Classification and Generation",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "arki-s-stable-diffusion-guides-stablediffusionguides",
-"name": "Arki's Stable Diffusion Guides",
-"url": "https://stablediffusionguides.carrd.co/#one",
-"sec": "image-gen",
-"en": "",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI (filipecalegario)"
@@ -7010,26 +6960,6 @@
 "src": "Awesome Generative AI (filipecalegario)"
 },
 {
-"id": "dall-e-openai",
-"name": "DALL·E",
-"url": "https://openai.com/blog/dall-e/",
-"sec": "image-gen",
-"en": "Creating Images from Text",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "dall-e-2-openai",
-"name": "DALL·E 2",
-"url": "https://openai.com/blog/dall-e-2/",
-"sec": "image-gen",
-"en": "Announcement of the release of DALL·E 2, an advanced image generation system with improved resolution, expanded image creation capabilities, and various safety mitigations. OpenAI blog, April 6, 2022.",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI"
-},
-{
 "id": "dall-e-3-openai-2",
 "name": "DALL·E 3",
 "url": "https://openai.com/index/dall-e-3/",
@@ -7098,16 +7028,6 @@
 "ar": "",
 "free": "unverified",
 "src": "Awesome Image Generation AI"
-},
-{
-"id": "diffusion-models-in-vision-a-survey-deep-deepai",
-"name": "Diffusion Models in Vision: A Survey | DeepAI",
-"url": "https://deepai.org/publication/diffusion-models-in-vision-a-survey",
-"sec": "image-gen",
-"en": "paper about the diffusion techniques which also discuss the relation with other generative deep learning models",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
 },
 {
 "id": "diffusionbee-diffusionbee",
@@ -7440,16 +7360,6 @@
 "src": "Awesome Generative AI (filipecalegario)"
 },
 {
-"id": "outfitanyone-a-hugging-face-space-by-hum-huggingface",
-"name": "OutfitAnyone - a Hugging Face Space by HumanAIGC",
-"url": "https://huggingface.co/spaces/HumanAIGC/OutfitAnyone",
-"sec": "image-gen",
-"en": "Ultra-high quality virtual try-on for Any Clothing and Any Person",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
 "id": "parrot-zone-proximacentaurib",
 "name": "Parrot Zone",
 "url": "https://proximacentaurib.notion.site/proximacentaurib/parrot-zone-74a5c04d4feb4f12b52a41fc8750b205",
@@ -7488,6 +7398,16 @@
 "ar": "",
 "free": "unverified",
 "src": "Awesome AI Tools (mahseema)"
+},
+{
+"id": "pixelapi-pixelapi",
+"name": "PixelAPI",
+"url": "https://pixelapi.dev",
+"sec": "image-gen",
+"en": "Pay-per-use AI image API offering SDXL, FLUX image generation, background removal, and 4x upscaling. Python and JS SDKs available. |",
+"ar": "",
+"free": "unverified",
+"src": "foss42__awesome-generative-ai-apis"
 },
 {
 "id": "pixelz-ai-art-generator-pixelz",
@@ -7570,16 +7490,6 @@
 "src": "Awesome Generative AI"
 },
 {
-"id": "prompthero-midjourney-v4-diffusion-huggi-huggingface",
-"name": "prompthero/midjourney-v4-diffusion · Hugging Face",
-"url": "https://huggingface.co/prompthero/midjourney-v4-diffusion",
-"sec": "image-gen",
-"en": "Stable Diffusion fine tuned on Midjourney v4 images, by [PromptHero](https://prompthero.com/)",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
 "id": "prosepainter-prosepainter",
 "name": "ProsePainter",
 "url": "https://www.prosepainter.com/",
@@ -7650,16 +7560,6 @@
 "src": "Awesome Generative AI (filipecalegario)"
 },
 {
-"id": "sd-guide-for-artists-and-non-artists-goo-docs",
-"name": "SD GUIDE FOR ARTISTS AND NON-ARTISTS - Google Docs",
-"url": "https://docs.google.com/document/d/1R2UZi5G-DXiz2HcCrfAFLYJoer_JPDEoZmV7wy1tEz0/edit#",
-"sec": "image-gen",
-"en": "a Google Docs with in-depth tips, tricks, tutorials and more related to Stable Diffusion",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
 "id": "stability-ai-rest-api-documentation-api",
 "name": "Stability.ai REST API Documentation",
 "url": "https://api.stability.ai/docs",
@@ -7680,16 +7580,6 @@
 "src": "Awesome AI Tools (eudk)"
 },
 {
-"id": "stable-diffusion-stability",
-"name": "Stable Diffusion",
-"url": "https://stability.ai/blog/stable-diffusion-announcement",
-"sec": "image-gen",
-"en": "Stability.Ai's text-to-image model that is a breakthrough in speed and quality meaning that it can run on consumer GPUs",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
 "id": "stable-diffusion-stability-ai-github",
 "name": "Stable Diffusion (Stability AI)",
 "url": "https://github.com/Stability-AI/generative-models",
@@ -7700,16 +7590,6 @@
 "src": "Awesome Image Generation AI"
 },
 {
-"id": "stable-diffusion-akashic-records-maks-s--github",
-"name": "Stable Diffusion Akashic Records | Maks-s/sd-akashic",
-"url": "https://github.com/Maks-s/sd-akashic",
-"sec": "image-gen",
-"en": "A compendium of information regarding Stable Diffusion (SD)",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
 "id": "stable-diffusion-klmc2-animation-ipynb-colab",
 "name": "Stable Diffusion KLMC2 Animation.ipynb",
 "url": "https://colab.research.google.com/drive/1m8ovBpO2QilE2o4O-p2PONSwqGn4_x2G",
@@ -7718,26 +7598,6 @@
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "stable-diffusion-klmc2-animation-ipynb-f-colab",
-"name": "Stable Diffusion KLMC2 Animation.ipynb forked",
-"url": "https://colab.research.google.com/github/dmarx/notebooks/blob/main/Stable_Diffusion_KLMC2_Animation.ipynb",
-"sec": "image-gen",
-"en": "fork by [@DigThatData](https://twitter.com/DigThatData)",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "stable-diffusion-public-release-stability",
-"name": "Stable Diffusion Public Release",
-"url": "https://stability.ai/news-updates/stable-diffusion-public-release",
-"sec": "image-gen",
-"en": "Announcement of the public release of Stable Diffusion, an AI-based image generation model trained on a broad internet scrape and licensed under a Creative ML OpenRAIL-M license. Stable Diffusion blog",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI"
 },
 {
 "id": "stable-diffusion-webui-forge-github",
@@ -7760,31 +7620,11 @@
 "src": "Awesome AI Tools (mahseema)"
 },
 {
-"id": "stable-warpfusion-v0-5-restricted-to-pat-patreon",
-"name": "Stable WarpFusion v0.5 (restricted to patreons)",
-"url": "https://www.patreon.com/sxela",
-"sec": "image-gen",
-"en": "conditioning video frames with Stable Diffusion by [@devdef](https://twitter.com/devdef)",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
 "id": "stablediffusionwebuisimplified-ipynb-colab",
 "name": "StableDiffusionWebUISimplified.ipynb",
 "url": "https://colab.research.google.com/github/filipecalegario/awesome-generative-deep-art/blob/main/StableDiffusion_WebUI_Simplified.ipynb",
 "sec": "image-gen",
 "en": "versão em português do notebook para rodar a Web UI do Stable Diffusion no Google Colab de graça",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "stablediffusionwebuisimplified-ipynb-col-colab",
-"name": "StableDiffusionWebUiSimplified.ipynb - Colaboratory",
-"url": "https://colab.research.google.com/github/pinilpypinilpy/sd-webui-colab-simplified/blob/main/Stable_Diffusion_WebUi_Simplified.ipynb#scrollTo=gk1TyBA0Arxt",
-"sec": "image-gen",
-"en": "",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI (filipecalegario)"
@@ -7798,16 +7638,6 @@
 "ar": "",
 "free": "unverified",
 "src": "Awesome Image Generation AI"
-},
-{
-"id": "tencentarc-gfpgan-run-with-an-api-on-rep-replicate",
-"name": "tencentarc/gfpgan – Run with an API on Replicate",
-"url": "https://replicate.com/tencentarc/gfpgan",
-"sec": "image-gen",
-"en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
 },
 {
 "id": "the-flux-1-family-of-models-replicate-replicate",
@@ -7865,16 +7695,6 @@
 "url": "https://github.com/eps696/aphantasia",
 "sec": "image-gen",
 "en": "CLIP + FFT/DWT/RGB = text to image/video",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "voldy-guide-rentry",
-"name": "Voldy Guide",
-"url": "https://rentry.co/voldy",
-"sec": "image-gen",
-"en": "detailed beginners guide for Stable Diffusion",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI (filipecalegario)"
@@ -8560,31 +8380,11 @@
 "src": "Awesome Generative AI (filipecalegario)"
 },
 {
-"id": "https-www-topazlabs-com-flight",
-"name": "https://www.topazlabs.com/",
-"url": "https://flight.beehiiv.net/v2/clicks/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1cmwiOiJodHRwczovL3RvcGF6bGFicy5jb20vcmVmLzIwODIvP3V0bV9zb3VyY2U9bmVqY3N1c2VjLmJlZWhpaXYuY29tJnV0bV9tZWRpdW09cmVmZXJyYWwmdXRtX2NhbXBhaWduPXdoeS15b3Utc2hvdWxkLXVwc2NhbGUteW91ci1pbWFnZXMiLCJwb3N0X2lkIjoiZWI2OWY3OTItMTNmZC00ZmViLWFjZTYtYWQ5M2YyM2Y2ZDRmIiwicHVibGljYXRpb25faWQiOiI2NDU2OWQyOC1jYzhjLTQ1N2YtOGZlNy03Y2JiYjdiOWExZWEiLCJ2aXNpdF90b2tlbiI6ImE3YjE1NzNmLTljNzMtNDFlNy1hNzUyLWQ3ODQ2NWQ3ZWQ4OCIsImlhdCI6MTY4ODM5Nzg2NS44NzksImlzcyI6Im9yY2hpZCJ9.oISexuNHzvMdv2CGWolS6doN8qRFGTjuICBq8z908Yc",
-"sec": "upscale",
-"en": "): \"professional grade workflow, with many features\" (this is an affiliate link by nejcsusec.beehiiv.com).",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
 "id": "image-super-resolution-idealo",
 "name": "Image Super-Resolution",
 "url": "https://idealo.github.io/image-super-resolution/",
 "sec": "upscale",
 "en": "",
-"ar": "",
-"free": "unverified",
-"src": "Awesome Generative AI (filipecalegario)"
-},
-{
-"id": "model-database-upscale-wiki-upscale",
-"name": "Model Database - Upscale Wiki",
-"url": "https://upscale.wiki/wiki/Model_Database",
-"sec": "upscale",
-"en": "list of models for upscaling images",
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI (filipecalegario)"
@@ -9540,6 +9340,16 @@
 "src": "Awesome AI Tools (0voice)"
 },
 {
+"id": "hyperframes-github",
+"name": "HyperFrames",
+"url": "https://github.com/heygen-com/hyperframes",
+"sec": "video-gen",
+"en": "98K★. Open-source AI video editor: a coding agent (Claude Code, Codex, OpenCode with free models) writes the video as HTML, and it renders to MP4 on your computer. Studio app for Mac, Windows and Linu",
+"ar": "",
+"free": "open",
+"src": "Awesome Free Models"
+},
+{
 "id": "hyperframes-hyperframes",
 "name": "HyperFrames",
 "url": "https://hyperframes.heygen.com/",
@@ -9548,6 +9358,26 @@
 "ar": "",
 "free": "open",
 "src": "Awesome Generative AI"
+},
+{
+"id": "openimagegen-hugging-face-huggingface",
+"name": "OpenImageGen (Hugging Face)",
+"url": "https://huggingface.co/spaces/OpenImageGen/OpenImageGen",
+"sec": "video-gen",
+"en": "Free, open-source image generation playground. Supports multiple community models via diffusers. Apache 2.0. Note: login/auth may be required (HTTP 401 at check time).",
+"ar": "",
+"free": "open",
+"src": "Awesome Free Models"
+},
+{
+"id": "kavel-kavel",
+"name": "Kavel",
+"url": "https://www.kavel.ai/",
+"sec": "video-gen",
+"en": "Free image generation API. No API key or signup: send a prompt with any client id and poll for the image. Free output is 1K with a watermark and a small daily allowance per IP; an API key lifts it and",
+"ar": "",
+"free": "free",
+"src": "Awesome Free Models"
 },
 {
 "id": "mazwai-mazwai",
@@ -9570,6 +9400,16 @@
 "src": "goabstract_Awesome-Design-Tools"
 },
 {
+"id": "movoa-movoa",
+"name": "Movoa",
+"url": "https://movoa.ai/",
+"sec": "video-gen",
+"en": "Free AI video clip with synchronized sound. Unlimited AI video generator with sound: on paid plans the tenth take of a shot costs what the first did, and your first clip is free to make right now. Tex",
+"ar": "",
+"free": "free",
+"src": "Awesome Free Models"
+},
+{
 "id": "pexels-videos-pexels",
 "name": "Pexels Videos",
 "url": "https://www.pexels.com/videos/",
@@ -9578,6 +9418,36 @@
 "ar": "",
 "free": "free",
 "src": "goabstract_Awesome-Design-Tools"
+},
+{
+"id": "pollinations-ai-pollinations",
+"name": "Pollinations.ai",
+"url": "https://pollinations.ai/",
+"sec": "video-gen",
+"en": "Free image generation API. No API key or signup needed. Text-to-image, image-to-image. OpenAI-compatible. Integrates with ComfyUI.",
+"ar": "",
+"free": "free",
+"src": "Awesome Free Models"
+},
+{
+"id": "seedance-ai-video-generator-seeddance",
+"name": "Seedance AI Video Generator",
+"url": "https://www.seeddance.io/",
+"sec": "video-gen",
+"en": "Free AI video generation in the browser. Text-to-video and image-to-video with Seedance 2.5 (4-30 s clips) and other video models in one web app. Free generations without logging in; new accounts get ",
+"ar": "",
+"free": "free",
+"src": "Awesome Free Models"
+},
+{
+"id": "veida-ai-veida",
+"name": "Veida AI",
+"url": "https://veida.ai/",
+"sec": "video-gen",
+"en": "Unlimited free AI image generator. Sign in with Google to make pictures and edit your own photos on Veida AI Image v1 with no limit and no card. Browser-based text-to-image generation and natural-lang",
+"ar": "",
+"free": "free",
+"src": "Awesome Free Models"
 },
 {
 "id": "videezy-videezy",
@@ -9740,6 +9610,26 @@
 "src": "Awesome AI Tools (mahseema)"
 },
 {
+"id": "comfyui-github",
+"name": "ComfyUI",
+"url": "https://github.com/Comfy-Org/ComfyUI",
+"sec": "video-gen",
+"en": "135K★. Node-based image and video generation UI. Run FLUX, Stable Diffusion, and more locally. GPL-3.0.",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Free Models"
+},
+{
+"id": "ernie-image-ernie-image-turbo-baidu-github",
+"name": "ERNIE-Image / ERNIE-Image-Turbo (Baidu)",
+"url": "https://github.com/baidu/ernie-image",
+"sec": "video-gen",
+"en": "0.5K★. 8B DiT SOTA among open-weight models. Strong text rendering, layout control. Turbo: 8-step generation. Apache 2.0.",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Free Models"
+},
+{
 "id": "fliki-fliki",
 "name": "Fliki",
 "url": "https://fliki.ai/",
@@ -9748,6 +9638,26 @@
 "ar": "",
 "free": "unverified",
 "src": "Awesome Generative AI"
+},
+{
+"id": "flux-video-edit-black-forest-labs-bfl",
+"name": "FLUX Video Edit (Black Forest Labs)",
+"url": "https://bfl.ai/",
+"sec": "video-gen",
+"en": "Sep 2026. Prompt-based video editing: add, remove, or replace objects/characters, rebuild the setting, edit on-screen text, change colors/materials, translate dialogue with lip sync. Preserves source ",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Free Models"
+},
+{
+"id": "flux-2-dev-black-forest-labs-github",
+"name": "FLUX.2-dev (Black Forest Labs)",
+"url": "https://github.com/black-forest-labs/flux2",
+"sec": "video-gen",
+"en": "2.6K★. 32B rectified flow transformer. SOTA open T2I, single/multi-reference editing, in/out-painting. Updated VAE. FLUX.1-dev Non-Commercial License.",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Free Models"
 },
 {
 "id": "google-flow-labs-2",
@@ -9860,6 +9770,16 @@
 "src": "Awesome AI Tools (eudk)"
 },
 {
+"id": "seedance-watermark-remover-github",
+"name": "Seedance Watermark Remover",
+"url": "https://github.com/SamurAIGPT/seedance-2.0-watermark-remover",
+"sec": "video-gen",
+"en": "Remove the Seedance 2.0 (AI生成) watermark from videos — no GPU required | Manual editing, paid removers | — |",
+"ar": "",
+"free": "unverified",
+"src": "Anil-matcha__awesome-generative-ai-apps"
+},
+{
 "id": "sisif-sisif",
 "name": "Sisif",
 "url": "https://sisif.ai/",
@@ -9878,6 +9798,16 @@
 "ar": "",
 "free": "unverified",
 "src": "Awesome AI Tools (eudk)"
+},
+{
+"id": "z-image-tongyi-lab-alibaba-github",
+"name": "Z-Image (Tongyi Lab / Alibaba)",
+"url": "https://github.com/Tongyi-MAI/Z-Image",
+"sec": "video-gen",
+"en": "12.1K★. Open-weight T2I with strong GenEval scores. Z-Image-Turbo for 4-step generation. Apache 2.0.",
+"ar": "",
+"free": "unverified",
+"src": "Awesome Free Models"
 },
 {
 "id": "tool-seedance",
@@ -10034,7 +9964,7 @@
 "name": "点击进入",
 "url": "https://github.com/QwenLM/Qwen3-TTS",
 "sec": "video-gen",
-"en": "Speech / voice generation",
+"en": "13.6K★. Voice cloning, voice design, 10 languages. Streaming support with 97ms TTFB. 0.6B/1.7B. Apache 2.0.",
 "ar": "",
 "free": "unverified",
 "src": "Awesome AI Tools (0voice)"
