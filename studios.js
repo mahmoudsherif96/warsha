@@ -208,6 +208,8 @@
 
 
 
+    window.__recordClip = recordClip;
+
     /* ---------- فيديو سوشيال ---------- */
     let soSize = { w: 1080, h: 1920 }, soImg = null;
     $$('#soSize .chip').forEach(c => c.onclick = () => {
