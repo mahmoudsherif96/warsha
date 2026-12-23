@@ -1,5 +1,8 @@
 /* ورشة — مجرة: انطلاق بسرعة الضوء، شمس مركزية، عوالم بتدور، هولوجرامات HTML */
 import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
 const SECTIONS = [
   { id: 'image-gen', ar: 'توليد صور', n: 90, ico: '✦', col: '#7fe3ff' },
@@ -16,7 +19,7 @@ const SECTIONS = [
 const canvas = document.getElementById('room3d');
 const layer = document.getElementById('holoLayer');
 const beamEl = document.getElementById('beam');
-let renderer, scene, camera, clock, raycaster;
+let renderer, scene, camera, clock, raycaster, composer, flashEl, flashT = 0;
 let stars, starGeo, starPos, starN = 1600;
 let sun, sunGlow, worlds = [], holos = [], dust, dustPos, nebulas = [], shooters = [], belt;
 let intro = false, warp = 0, camTween = null, hovered = null, selected = null, titleEl;
@@ -36,18 +39,21 @@ function build() {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.25;
+  renderer.toneMappingExposure = 1.5;
+  flashEl = document.createElement('div'); flashEl.id = 'flash'; document.body.appendChild(flashEl);
 
   scene = new THREE.Scene();
   scene.background = new THREE.Color('#02030a');
-  scene.fog = new THREE.FogExp2('#04061a', 0.006);
+  scene.fog = new THREE.FogExp2('#0a0a24', 0.0035);
 
   camera = new THREE.PerspectiveCamera(58, 1, 0.1, 600);
   camera.position.set(0, 3, 58);
   camera.lookAt(0, 0, 0);
 
-  scene.add(new THREE.AmbientLight('#7f9cd8', 0.85));
-  const key = new THREE.PointLight('#ffe1a8', 220, 90, 2); key.position.set(0, 0, 0); scene.add(key);
+  scene.add(new THREE.AmbientLight('#8fa8e8', 1.15));
+  const key = new THREE.PointLight('#ffe1a8', 320, 120, 2); key.position.set(0, 0, 0); scene.add(key);
+  const rimA = new THREE.PointLight('#7a4dff', 160, 120, 2); rimA.position.set(-38, 26, -30); scene.add(rimA);
+  const rimB = new THREE.PointLight('#33d9ff', 140, 120, 2); rimB.position.set(40, -18, 24); scene.add(rimB);
 
   /* ---------- نجوم + انطلاق بسرعة الضوء ---------- */
   starPos = new Float32Array(starN * 6);
@@ -64,37 +70,43 @@ function build() {
 
   /* ---------- سديم ملوّن ---------- */
   const nebs = [
-    ['rgba(150,90,255,.55)', 'rgba(80,40,160,.18)', 130, -70, -150],
-    ['rgba(80,220,255,.45)', 'rgba(20,90,150,.16)', 110, 80, -120],
-    ['rgba(255,200,120,.40)', 'rgba(150,90,30,.14)', 95, -40, -190],
-    ['rgba(255,120,220,.32)', 'rgba(120,30,90,.12)', 80, 60, -60],
+    ['rgba(160,100,255,.85)', 'rgba(80,40,170,.30)', 210, -85, -150],
+    ['rgba(80,225,255,.75)', 'rgba(20,90,160,.26)', 185, 95, -110],
+    ['rgba(255,205,130,.70)', 'rgba(160,95,30,.24)', 160, -55, -195],
+    ['rgba(255,120,220,.55)', 'rgba(120,30,90,.20)', 140, 70, -55],
+    ['rgba(120,140,255,.55)', 'rgba(50,50,170,.18)', 150, 10, -240],
+    ['rgba(255,240,200,.45)', 'rgba(200,150,60,.16)', 120, -120, -40],
   ];
   nebs.forEach(([a, b, s, x, z]) => {
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex(a, b), transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex(a, b), transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
     sp.scale.set(s, s, 1); sp.position.set(x, (Math.random() - 0.5) * 40, z);
     scene.add(sp); nebulas.push(sp);
   });
 
   /* ---------- الشمس ---------- */
-  sun = new THREE.Mesh(new THREE.SphereGeometry(2.6, 48, 48), new THREE.MeshBasicMaterial({ color: '#fff2c4' }));
+  sun = new THREE.Mesh(new THREE.SphereGeometry(3.5, 48, 48), new THREE.MeshBasicMaterial({ color: '#fff6d8' }));
   scene.add(sun);
   sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex('rgba(255,235,180,.95)', 'rgba(255,170,60,.35)'), transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
-  sunGlow.scale.set(22, 22, 1); scene.add(sunGlow);
+  sunGlow.scale.set(30, 30, 1); scene.add(sunGlow);
+  const corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex('rgba(255,190,90,.75)', 'rgba(255,120,40,.18)'), transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
+  corona.scale.set(58, 58, 1); scene.add(corona);
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(9.5, 0.055, 8, 128), new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending }));
+  halo.rotation.x = Math.PI / 2.35; scene.add(halo);
 
   /* ---------- عوالم الأقسام ---------- */
   SECTIONS.forEach((s, i) => {
-    const radius = 7.5 + i * 2.35;
+    const radius = 8.5 + i * 2.5;
     const tilt = (i % 2 ? 1 : -1) * (0.18 + (i % 3) * 0.1);
     const g = new THREE.Group(); scene.add(g);
-    const size = 0.75 + (i % 3) * 0.22;
+    const size = 1.15 + (i % 3) * 0.35;
     const planet = new THREE.Mesh(
       new THREE.SphereGeometry(size, 32, 32),
-      new THREE.MeshStandardMaterial({ color: s.col, emissive: new THREE.Color(s.col).multiplyScalar(0.45), roughness: 0.55, metalness: 0.25 })
+      new THREE.MeshStandardMaterial({ color: s.col, emissive: new THREE.Color(s.col).multiplyScalar(0.85), roughness: 0.45, metalness: 0.3 })
     );
     planet.userData = { id: s.id };
     g.add(planet);
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex('rgba(255,255,255,.8)', s.col.replace(')', ',.35)').replace('#', 'rgba(').length > 4 ? 'rgba(120,200,255,.3)' : 'rgba(120,200,255,.3)'), transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
-    glow.scale.set(size * 6, size * 6, 1); planet.add(glow);
+    glow.scale.set(size * 7, size * 7, 1); planet.add(glow);
     // حلقة لكل تالت عالم
     if (i % 3 === 0) {
       const ring = new THREE.Mesh(new THREE.TorusGeometry(size * 1.7, size * 0.06, 8, 64), new THREE.MeshBasicMaterial({ color: s.col, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending }));
@@ -111,13 +123,21 @@ function build() {
   });
 
   /* ---------- حزام كويكبات ---------- */
-  belt = new THREE.Group(); scene.add(belt);
-  for (let i = 0; i < 260; i++) {
-    const a = Math.random() * Math.PI * 2, r = 26 + Math.random() * 6;
-    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.12 + Math.random() * 0.22, 0), new THREE.MeshStandardMaterial({ color: '#8a7f6a', roughness: 0.9 }));
-    m.position.set(Math.cos(a) * r, (Math.random() - 0.5) * 1.6, Math.sin(a) * r);
-    belt.add(m);
+  const rockGeo = new THREE.IcosahedronGeometry(1, 0);
+  const rockMat = new THREE.MeshStandardMaterial({ color: '#b9a98c', emissive: '#3a2f1e', roughness: 0.85 });
+  belt = new THREE.InstancedMesh(rockGeo, rockMat, 320);
+  const mtx = new THREE.Matrix4(), qq = new THREE.Quaternion(), sv = new THREE.Vector3(), pv = new THREE.Vector3();
+  for (let i = 0; i < 320; i++) {
+    const a = Math.random() * Math.PI * 2, r = 27 + Math.random() * 7;
+    pv.set(Math.cos(a) * r, (Math.random() - 0.5) * 1.8, Math.sin(a) * r);
+    const sc2 = 0.14 + Math.random() * 0.3;
+    qq.setFromEuler(new THREE.Euler(Math.random() * 3, Math.random() * 3, Math.random() * 3));
+    sv.set(sc2, sc2, sc2);
+    mtx.compose(pv, qq, sv);
+    belt.setMatrixAt(i, mtx);
   }
+  belt.instanceMatrix.needsUpdate = true;
+  scene.add(belt);
 
   /* ---------- غبار ---------- */
   const N = 1200;
@@ -155,6 +175,7 @@ function resize() {
   const r = canvas.parentElement.getBoundingClientRect();
   if (!r.width || !r.height) return;
   renderer.setSize(r.width, r.height, false);
+  if (composer) composer.setSize(r.width, r.height);
   camera.aspect = r.width / r.height;
   camera.updateProjectionMatrix();
 }
@@ -199,8 +220,8 @@ export function reset() {
 
 export function enter() {
   intro = true; warp = 0.0001;
-  camera.position.set(0, 2, 70);
-  camTween = { from: new THREE.Vector3(0, 2, 70), to: new THREE.Vector3(0, 6, 26), lookFrom: new THREE.Vector3(0, 2, 0), lookTo: new THREE.Vector3(0, 0, 0), t: 0 };
+  camera.position.set(0, 2, 96);
+  camTween = { from: new THREE.Vector3(0, 2, 96), to: new THREE.Vector3(0, 6, 21), lookFrom: new THREE.Vector3(0, 2, 0), lookTo: new THREE.Vector3(0, 0, 0), t: 0 };
 }
 
 const tmp = new THREE.Vector3();
@@ -210,9 +231,9 @@ function animate() {
   const t = clock.elapsedTime;
 
   /* انطلاق بسرعة الضوء لأول ~2.4 ثانية */
-  if (warp > 0 && warp < 2.4) {
+  if (warp > 0 && warp < 1.7) {
     warp += dt;
-    const sp = 30 + warp * 90;
+    const sp = 60 + warp * 190;
     const arr = starGeo.attributes.position.array;
     for (let i = 0; i < starN; i++) {
       let z = arr[i * 6 + 2] + sp * dt;
@@ -221,28 +242,34 @@ function animate() {
       arr[i * 6 + 5] = z + Math.min(26, sp * 0.16);
     }
     starGeo.attributes.position.needsUpdate = true;
-    stars.material.opacity = 0.95;
-  } else if (warp >= 2.4) {
+    stars.material.opacity = 1;
+  } else if (warp >= 1.7) {
+    if (flashT === 0) { flashT = 1; if (flashEl) { flashEl.style.opacity = '0.9'; setTimeout(() => { flashEl.style.opacity = '0'; }, 60); } }
     const arr = starGeo.attributes.position.array;
     for (let i = 0; i < starN; i++) arr[i * 6 + 5] = arr[i * 6 + 2] + 0.35;
     starGeo.attributes.position.needsUpdate = true;
     stars.material.opacity = 0.55;
   }
 
-  nebulas.forEach((n, i) => { n.material.opacity = 0.55 + 0.2 * Math.sin(t * 0.25 + i); n.material.rotation += 0.0004; });
+  nebulas.forEach((n, i) => { n.material.opacity = 0.8 + 0.16 * Math.sin(t * 0.25 + i); n.material.rotation += 0.0004; });
 
   sun.rotation.y += dt * 0.08;
-  sunGlow.scale.setScalar(22 + Math.sin(t * 1.4) * 1.6);
+  sunGlow.scale.setScalar(30 + Math.sin(t * 1.4) * 2.2);
   belt.rotation.y += dt * 0.05;
 
   worlds.forEach(w => {
     w.angle += dt * w.speed;
     const x = Math.cos(w.angle) * w.radius, z = Math.sin(w.angle) * w.radius;
-    w.group.position.set(x, Math.sin(w.angle * 1.7) * w.radius * w.tilt, z);
+    const yPos = Math.sin(w.angle * 1.7) * w.radius * w.tilt;
+    const want = new THREE.Vector3(x, yPos, z);
+    if (hovered === w) want.add(camera.position.clone().sub(want).normalize().multiplyScalar(3.4));
+    w.group.position.lerp(want, 0.1);
+    const wantS = hovered === w ? 1.45 : 1;
+    w.planet.scale.setScalar(w.planet.scale.x + (wantS - w.planet.scale.x) * 0.12);
     w.planet.rotation.y += dt * 0.5;
     w.planet.getWorldPosition(tmp);
     const d = tmp.distanceTo(camera.position);
-    const sc = Math.max(0.35, Math.min(1.05, 11 / Math.max(6, d)));
+    const sc = Math.max(0.6, Math.min(1.25, 15 / Math.max(6, d)));
     const p = tmp.clone().project(camera);
     if (p.z > 1) { w.el.style.opacity = '0'; return; }
     const W = canvas.clientWidth, H = canvas.clientHeight;
@@ -278,20 +305,26 @@ function animate() {
   dust.rotation.y += dt * 0.02;
 
   if (camTween) {
-    camTween.t = Math.min(1, camTween.t + dt * 0.55);
+    camTween.t = Math.min(1, camTween.t + dt * 0.8);
     const e = camTween.t < 0.5 ? 2 * camTween.t * camTween.t : 1 - Math.pow(-2 * camTween.t + 2, 2) / 2;
     camera.position.lerpVectors(camTween.from, camTween.to, e);
     camera.lookAt(new THREE.Vector3().lerpVectors(camTween.lookFrom, camTween.lookTo, e));
     if (camTween.t >= 1) camTween = null;
   } else if (intro && !selected) {
-    const a = t * 0.06;
-    camera.position.set(Math.sin(a) * 26, 6 + Math.sin(t * 0.22) * 2.2, Math.cos(a) * 26);
+    const a = t * 0.075;
+    camera.position.set(Math.sin(a) * 21, 5 + Math.sin(t * 0.22) * 2.4, Math.cos(a) * 21);
     camera.lookAt(0, 0, 0);
   }
 
   const dpr = Math.min(devicePixelRatio || 1, 2);
   if (Math.abs(canvas.width - Math.round(canvas.clientWidth * dpr)) > 2 || Math.abs(canvas.height - Math.round(canvas.clientHeight * dpr)) > 2) resize();
-  renderer.render(scene, camera);
+  if (!composer) {
+    composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    composer.addPass(new UnrealBloomPass(new THREE.Vector2(canvas.clientWidth || 800, canvas.clientHeight || 500), 0.85, 0.75, 0.55));
+    composer.setSize(canvas.clientWidth || 800, canvas.clientHeight || 500);
+  }
+  composer.render();
 }
 
 window.WarshaRoom = { select, reset, enter, build };
