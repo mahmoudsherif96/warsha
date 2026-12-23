@@ -82,7 +82,7 @@ document.addEventListener('mousemove', e => {
 /* ---------- load ---------- */
 async function loadData() {
   try {
-    CAT = await (await fetch('catalog.json?v=13')).json();
+    CAT = await (await fetch('catalog.json?v=14')).json();
   } catch (e) { CAT = []; }
   pushCounts();
   try {
