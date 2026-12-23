@@ -133,12 +133,14 @@ export function select(id) {
   const dir = new THREE.Vector3().subVectors(camera.position, h.base).normalize();
   const to = h.base.clone().add(dir.multiplyScalar(7.2)).add(new THREE.Vector3(-1.4, 0, 0));
   camTween = { from: camera.position.clone(), to, lookFrom: new THREE.Vector3(0, 1.6, camera.position.z - 10), lookTo: h.base.clone(), t: 0 };
+  setTimeout(() => { if (layer) layer.style.opacity = '0'; }, 900);
   setTimeout(() => window.Warsha && window.Warsha.onSection(id), 1050);
 }
 
 export function reset() {
   if (!selected) return;
   selected = null;
+  if (layer) layer.style.opacity = '1';
   holos.forEach(h => { h.recede = false; h.el.classList.remove('on'); });
   camTween = { from: camera.position.clone(), to: new THREE.Vector3(0, 2.2, 15.5), lookFrom: camera.position.clone(), lookTo: new THREE.Vector3(0, 1.6, -4), t: 0 };
   setTimeout(() => window.Warsha && window.Warsha.onBack(), 60);
