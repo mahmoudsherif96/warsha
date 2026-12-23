@@ -105,7 +105,7 @@ function build() {
 
   /* ---------- عوالم الأقسام ---------- */
   SECTIONS.forEach((s, i) => {
-    const radius = 17 + i * 3.6;
+    const radius = 13.5 + i * 2.7;
     const tilt = (i % 2 ? 1 : -1) * (0.18 + (i % 3) * 0.1);
     const g = new THREE.Group(); scene.add(g);
     const size = 1.15 + (i % 3) * 0.35;
@@ -232,7 +232,7 @@ export function reset() {
 export function enter() {
   intro = true; warp = 0.0001;
   camera.position.set(0, 2, 96);
-  camTween = { from: new THREE.Vector3(0, 2, 96), to: new THREE.Vector3(0, 6, 21), lookFrom: new THREE.Vector3(0, 2, 0), lookTo: new THREE.Vector3(0, 0, 0), t: 0 };
+  camTween = { from: new THREE.Vector3(0, 2, 96), to: new THREE.Vector3(0, 6, 24), lookFrom: new THREE.Vector3(0, 2, 0), lookTo: new THREE.Vector3(0, 0, 0), t: 0 };
 }
 
 const tmp = new THREE.Vector3();
@@ -328,7 +328,7 @@ function animate() {
     if (camTween.t >= 1) camTween = null;
   } else if (intro && !selected) {
     const a = t * 0.075;
-    camera.position.set(Math.sin(a) * 21, 5 + Math.sin(t * 0.22) * 2.4, Math.cos(a) * 21);
+    camera.position.set(Math.sin(a) * 24, 5.5 + Math.sin(t * 0.22) * 2.4, Math.cos(a) * 24);
     camera.lookAt(0, 0, 0);
   }
 
