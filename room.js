@@ -94,7 +94,7 @@ function build() {
   SECTIONS.forEach((s, i) => {
     const geo = new THREE.BoxGeometry(2.3, 1.46, 0.09);
     const mat = new THREE.MeshStandardMaterial({
-      map: labelTexture(s), color: '#ffffff', metalness: 0.72, roughness: 0.34,
+      map: labelTexture(s), color: '#ffffff', metalness: 0.34, roughness: 0.52,
       emissive: new THREE.Color('#c9a25c'), emissiveIntensity: 0.0,
     });
     const m = new THREE.Mesh(geo, mat);
@@ -180,7 +180,7 @@ function animate() {
   if (intro) {
     tmpV.set(pointer.x * 4.2, 1.6 + pointer.y * 2.2, 0);
     target.position.lerp(tmpV, 1 - Math.pow(0.001, dt));
-    light.intensity += (70 - light.intensity) * (1 - Math.pow(0.02, dt));
+    light.intensity += (46 - light.intensity) * (1 - Math.pow(0.02, dt));
     light.position.x += (target.position.x * 0.55 - light.position.x) * (1 - Math.pow(0.05, dt));
   }
 
@@ -198,9 +198,9 @@ function animate() {
   plaques.forEach(p => {
     const d = p.position.distanceTo(target.position);
     const near = Math.max(0, 1 - d / 3.4);
-    let want = near * 0.45;
-    if (p.userData.hover) want = 1.1;
-    if (p === selected) want = 1.5;
+    let want = near * 0.26;
+    if (p.userData.hover) want = 0.6;
+    if (p === selected) want = 0.42;
     p.material.emissiveIntensity += (want - p.material.emissiveIntensity) * (1 - Math.pow(0.02, dt));
     const s = p.userData.hover || p === selected ? 1.06 : 1;
     p.scale.lerp(new THREE.Vector3(s, s, 1), 1 - Math.pow(0.01, dt));
