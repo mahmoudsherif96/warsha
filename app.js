@@ -6,13 +6,17 @@ const SECS = [
   { id: 'image-gen', ar: 'توليد صور', ico: '✦', d: 'موديلات بتعمل صورة من وصف نصي' },
   { id: 'video-gen', ar: 'توليد فيديو', ico: '▶', d: 'فيديو من نص أو من صورة' },
   { id: 'video-edit', ar: 'مونتاج', ico: '✂', d: 'قص، دمج، كابشن، تصدير' },
+  { id: 'chroma', ar: 'كروما وخلفية', ico: '▣', d: 'إزالة الخلفية والكروما الخضرا' },
   { id: 'image-edit', ar: 'تعديل صور', ico: '◐', d: 'إزالة خلفية، تنظيف، تعديل' },
   { id: 'upscale', ar: 'رفع جودة', ico: '⤢', d: 'تكبير وتحسين الدقة' },
   { id: 'audio', ar: 'صوت', ico: '♪', d: 'تعليق صوتي، موسيقى، فصل مسارات' },
+  { id: 'transcribe', ar: 'تفريغ وكابشن', ico: '❝', d: 'كلام لنص، كابشن عربي، ترجمة' },
   { id: 'design', ar: 'تصميم', ico: '◈', d: 'قوالب، فيكتور، هوية، سوشيال' },
   { id: 'animation', ar: 'أنيميشن', ico: '◉', d: 'أفاتار، موشن، ثري دي' },
   { id: 'stock', ar: 'صور وفيديو مجانية', ico: '▦', d: 'مكتبات مجانية جاهزة' },
 ];
+
+const ROOM_SECS = ['image-gen', 'video-gen', 'video-edit', 'image-edit', 'upscale', 'audio', 'design', 'animation', 'stock'];
 
 const SYN = {
   'صور': 'image photo picture', 'صورة': 'image photo', 'فيديو': 'video', 'مونتاج': 'edit editing editor cut',
@@ -26,6 +30,9 @@ const SYN = {
   'ستيكر': 'sticker', 'نص': 'text title caption', 'هوية': 'brand logo identity', 'لوجو': 'logo', 'شعار': 'logo',
   'فيكتور': 'vector svg', 'ايقونات': 'icon icons', 'أيقونات': 'icon icons', 'خطوط': 'font typography',
   'مجاني': 'free open', 'توليد': 'generat', 'ذكاء': 'ai', 'ازالة خلفية': 'background remove',
+  'تفريغ': 'transcribe transcript whisper subtitle', 'تفريغ صوت': 'transcribe whisper',
+  'خضرا': 'green screen chroma', 'خضراء': 'green screen chroma', 'سبتايتل': 'subtitle caption srt',
+  'سابتايتل': 'subtitle caption', 'كلام': 'speech transcript voice',
 };
 
 let CAT = [], FEATS = [], curSec = null, lastImage = null;
@@ -66,7 +73,7 @@ document.addEventListener('mousemove', e => {
 /* ---------- load ---------- */
 async function loadData() {
   try {
-    CAT = await (await fetch('catalog.json?v=11')).json();
+    CAT = await (await fetch('catalog.json?v=12')).json();
   } catch (e) { CAT = []; }
   try {
     const r = await fetch('features.json?v=15');
@@ -95,6 +102,11 @@ function renderRail() {
     b.onclick = () => pickSection(s, b);
     rail.appendChild(b);
   });
+  const tpl = document.createElement('button');
+  tpl.innerHTML = '<span>قوالب فيديو</span><small>▤</small>';
+  tpl.style.cssText = 'margin-top:10px;border:1px solid rgba(201,162,92,.45);background:linear-gradient(180deg,rgba(201,162,92,.16),rgba(201,162,92,.03));color:#f2dfb4';
+  tpl.onclick = () => { location.href = 'templates.html'; };
+  rail.appendChild(tpl);
 }
 function setActive(btn) {
   $$('#rail button').forEach(b => b.classList.remove('on'));
@@ -106,8 +118,10 @@ function pickSection(s, btn) {
   if (btn) setActive(btn);
   curSec = s.id;
   $('#secPanel').classList.remove('on');
-  if (window.WarshaRoom) { window.WarshaRoom.select(s.id); }
-  else { openSection(s); }
+  if (window.WarshaRoom && ROOM_SECS.includes(s.id)) {
+    window.WarshaRoom.select(s.id);
+    setTimeout(() => { if (curSec === s.id && !$('#secPanel').classList.contains('on')) openSection(s); }, 1700);
+  } else { openSection(s); }
 }
 
 function openSection(s, list) {
@@ -157,6 +171,11 @@ function freeBadge(f) {
   return '<span class="badge unk">محتاج تأكيد</span>';
 }
 
+function modeBadge(t) {
+  if (t.mode === 'open') return `<span class="badge ok">مفتوح · ${esc(t.lim || 'بلا حدود')}</span>`;
+  return `<span class="badge free">رصيد مجاني · ${esc(t.lim || 'محدود')}</span>`;
+}
+
 function renderSec(s, list) {
   const wall = $('#wall');
   const items = list || CAT.filter(t => t.sec === s.id);
@@ -169,8 +188,8 @@ function renderSec(s, list) {
     const el = document.createElement('div');
     el.className = 'tool';
     el.style.animationDelay = Math.min(i * 18, 500) + 'ms';
-    el.innerHTML = `<b>${esc(t.name)}</b><span>${esc(t.ar || t.en || '')}</span>
-      <div class="badges">${freeBadge(t.free)}</div>`;
+    el.innerHTML = `<b>${esc(t.name)}</b><span>${esc(t.ar || '')}</span>
+      <div class="badges">${modeBadge(t)}</div>`;
     el.onclick = () => openDrawer(t);
     wall.appendChild(el);
   });
@@ -197,7 +216,7 @@ $('#search').addEventListener('input', e => {
     const qq = arQuery(q);
     const terms = qq.split(/\s+/).filter(Boolean);
     const hits = CAT.filter(t => {
-      const hay = (t.name + ' ' + t.en + ' ' + t.ar + ' ' + t.sec).toLowerCase();
+      const hay = (t.name + ' ' + (t.kw || '') + ' ' + (t.ar || '') + ' ' + (t.lim || '') + ' ' + t.sec).toLowerCase();
       return terms.some(term => hay.includes(term));
     });
     const sec = { id: 'search', ar: 'نتايج البحث' };
@@ -214,16 +233,16 @@ function openDrawer(t) {
   const sec = SECS.find(s => s.id === t.sec) || { ar: t.sec };
   $('#dSec').textContent = sec.ar;
   $('#dName').textContent = t.name;
-  $('#dDesc').textContent = t.ar || t.en || '—';
-  if (t.ar && t.en) $('#dDesc').textContent = t.ar + ' — ' + t.en;
-  $('#dBadges').innerHTML = freeBadge(t.free);
+  $('#dDesc').textContent = t.ar || t.kw || '—';
+  $('#dBadges').innerHTML = (t.mode === 'open' ? '<span class="badge ok">مفتوح — بلا حدود</span>' : '<span class="badge free">رصيد مجاني</span>') + (t.free === 'open' ? '<span class="badge open">مفتوح المصدر</span>' : '');
   const notes = {
     open: 'مفتوح المصدر ومجاني بالكامل — تقدر تستخدمه من غير ما تدفع.',
     free: 'مجاني بالكامل حسب المصدر.',
     freemium: 'فيه خطة مجانية بحدود يومية أو شهرية. الحدود بتتغير من وقت للتاني — اتأكد من صفحة الأداة قبل ما تعتمد عليها.',
     unverified: 'الأداة مذكورة في قائمة مجانية، بس حدّها المجاني مش موثّق. اتأكد من صفحتها الأول.',
   };
-  $('#dLimit').textContent = notes[t.free] || notes.unverified;
+  $('#dLimit').textContent = (t.mode === 'open' ? 'مفتوح بلا حدود — ' : 'رصيد مجاني — ') + (t.lim || '') +
+    (t.mode === 'open' ? '. مش محتاج كارت ولا اشتراك.' : '. الحدود بتتغير من وقت للتاني — اتأكد من صفحة الأداة.');
   $('#dLink').href = t.url;
   $('#drawer').classList.add('on');
   $('#drawer').setAttribute('aria-hidden', 'false');
