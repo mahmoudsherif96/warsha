@@ -302,3 +302,25 @@ input[type=color]{width:38px;height:30px;border:1px solid var(--line);border-rad
 .back-btn:hover{background:rgba(201,162,92,.16)}
 .sec-panel .wall{overflow:auto;padding:16px 18px 24px;flex:1;transform:none}
 @media (max-width:900px){ #room3d{min-height:52vh} .sec-panel .wall{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))} }
+
+/* ---------- هولوجرامات DOM فوق الكانفس ---------- */
+#holoLayer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.holo{position:absolute;left:0;top:0;width:216px;height:130px;pointer-events:auto;cursor:pointer;
+  transform-origin:50% 50%;border-radius:12px;
+  background:linear-gradient(135deg,rgba(24,62,102,.62),rgba(8,20,38,.42) 55%,rgba(30,78,116,.55));
+  border:1px solid rgba(120,225,255,.55);
+  box-shadow:0 0 22px rgba(80,200,255,.28), inset 0 0 26px rgba(60,170,230,.18);
+  backdrop-filter:blur(2px);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;transition:box-shadow .25s ease,border-color .25s ease;will-change:transform,opacity}
+.holo::after{content:"";position:absolute;inset:0;border-radius:12px;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(170,240,255,.16) 0 1px,transparent 1px 4px);
+  animation:scanmove 6s linear infinite}
+@keyframes scanmove{from{background-position-y:0}to{background-position-y:64px}}
+.holo .ico{font-size:20px;color:#bfeeff;text-shadow:0 0 12px rgba(120,225,255,.9)}
+.holo .ttl{font-size:17px;font-weight:800;color:#fff;text-shadow:0 0 14px rgba(120,225,255,.75);direction:rtl}
+.holo .cnt{font-size:11px;color:#f0d9a8;letter-spacing:.3px}
+.holo .cnr{position:absolute;width:14px;height:14px;border:2px solid rgba(201,162,92,.9)}
+.holo .cnr.tl{top:-1px;right:-1px;border-left:0;border-bottom:0}
+.holo .cnr.br{bottom:-1px;left:-1px;border-right:0;border-top:0}
+.holo:hover,.holo.on{border-color:rgba(160,240,255,.95);
+  box-shadow:0 0 40px rgba(110,215,255,.6), inset 0 0 34px rgba(90,200,255,.3)}
