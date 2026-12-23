@@ -24,6 +24,7 @@ function holoTexture(s) {
   c.width = W; c.height = H;
   const x = c.getContext('2d');
   x.clearRect(0, 0, W, H);
+  x.translate(W, 0); x.scale(-1, 1);
   // لوح زجاجي
   const g = x.createLinearGradient(0, 0, W, H);
   g.addColorStop(0, 'rgba(20,52,86,.55)');
@@ -50,7 +51,6 @@ function holoTexture(s) {
   x.fillText(s.n + ' أداة', W / 2, 292);
   const t = new THREE.CanvasTexture(c);
   t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace;
-  t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1;
   return t;
 }
 
