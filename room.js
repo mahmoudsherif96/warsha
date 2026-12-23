@@ -122,6 +122,12 @@ coronaSprite.scale.set(CORONA, CORONA, 1); scene.add(coronaSprite);
   SECTIONS.forEach((s, i) => {
     const baseRadius = 11 + i * 2.2;
     const radius = baseRadius * FIT;
+    const _N = SECTIONS.length;
+    const _yy = 1 - (i / (_N - 1)) * 2;
+    const _rr = Math.sqrt(Math.max(0, 1 - _yy * _yy));
+    const _th = i * 2.399963;
+    const _R = 30;
+    const bx = Math.cos(_th) * _rr * _R, bz = Math.sin(_th) * _rr * _R, by = _yy * _R * 0.62;
     const tilt = (i % 2 ? 1 : -1) * (0.18 + (i % 3) * 0.1);
     const g = new THREE.Group(); scene.add(g);
     const size = 1.15 + (i % 3) * 0.35;
@@ -144,7 +150,7 @@ coronaSprite.scale.set(CORONA, CORONA, 1); scene.add(coronaSprite);
     el.addEventListener('click', (e) => { e.stopPropagation(); select(s.id); });
     el.addEventListener('mouseenter', () => { hovered = w; });
     layer.appendChild(el);
-    const w = { id: s.id, group: g, planet, el, radius, baseRadius, tilt, angle: (i / SECTIONS.length) * Math.PI * 2, speed: 0.06 + (i % 4) * 0.012, size };
+    const w = { id: s.id, group: g, planet, el, radius, baseRadius, bx, by, bz, tilt, angle: (i / SECTIONS.length) * Math.PI * 2, speed: 0.06 + (i % 4) * 0.012, size };
     worlds.push(w); holos.push(w);
   });
 
@@ -304,9 +310,10 @@ function animate() {
   belt.rotation.y += dt * 0.05;
 
   worlds.forEach(w => {
-    w.angle += dt * w.speed;
-    const x = Math.cos(w.angle) * w.radius, z = Math.sin(w.angle) * w.radius;
-    const yPos = Math.sin(w.angle * 1.7) * w.radius * w.tilt;
+    w.angle += dt * w.speed * 0.30;
+    const _ca = Math.cos(w.angle), _sa = Math.sin(w.angle);
+    const x = w.bx * _ca - w.bz * _sa, z = w.bx * _sa + w.bz * _ca;
+    const yPos = w.by;
     const want = new THREE.Vector3(x, yPos, z);
     if (hovered === w) want.add(camera.position.clone().sub(want).normalize().multiplyScalar(3.4));
     w.group.position.lerp(want, 0.1);
