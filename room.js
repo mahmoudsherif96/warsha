@@ -52,6 +52,35 @@ let introT0 = 0, revealAll = false, revealStart = 1.02;
 const pointer = new THREE.Vector2(0, 0);
 const clockStart = () => performance.now() / 1000;
 
+
+/* ---------- لوحة ألوان الأوضة حسب الثيم (فاتح/غامق) ---------- */
+const THEME_LIGHT = () => document.documentElement.getAttribute('data-theme') === 'light';
+function palette() {
+  const L = THEME_LIGHT();
+  const B = THREE.NormalBlending, A = THREE.AdditiveBlending;
+  return L ? {
+    light: true,
+    bg: '#F6F6F3', fog: '#EDEDE8', fogD: 0.0022, exp: 1.02,
+    amb: '#ffffff', ambI: 1.9, key: '#ffffff', keyI: 210, rimA: '#c9d6d2', rimAI: 90, rimB: '#d8e4ef', rimBI: 80,
+    star: '#8A8F96', starO: 0.45, blend: B,
+    nebO: 0.20, sun: '#0F6B5C', glowO: 0.16, coronaO: 0.12, halo: '#0F6B5C', haloO: 0.34,
+    emi: 0.30, pglowO: 0.14, ringO: 0.35,
+    rock: '#B9B4A6', rockEmi: '#8C8578',
+    dust: '#6B7280', dustO: 0.30,
+  } : {
+    light: false,
+    bg: '#02030a', fog: '#0a0a24', fogD: 0.0035, exp: 1.5,
+    amb: '#8fa8e8', ambI: 1.15, key: '#ffe1a8', keyI: 320, rimA: '#7a4dff', rimAI: 160, rimB: '#33d9ff', rimBI: 140,
+    star: '#cfe9ff', starO: 0.9, blend: A,
+    nebO: 0.95, sun: '#fff6d8', glowO: 0.95, coronaO: 0.6, halo: '#ffd98a', haloO: 0.5,
+    emi: 0.85, pglowO: 0.55, ringO: 0.55,
+    rock: '#b9a98c', rockEmi: '#3a2f1e',
+    dust: '#bfe6ff', dustO: 0.6,
+  };
+}
+let P = palette();
+let roomLights = [];
+
 function radialTex(inner, outer, size = 256) {
   const c = document.createElement('canvas'); c.width = c.height = size;
   const x = c.getContext('2d');
@@ -65,21 +94,21 @@ function build() {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(LITE ? 0.5 : Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.5;
+  renderer.toneMappingExposure = P.exp;
   flashEl = document.createElement('div'); flashEl.id = 'flash'; document.body.appendChild(flashEl);
 
   scene = new THREE.Scene();
-  scene.background = new THREE.Color('#02030a');
-  if (!LITE) scene.fog = new THREE.FogExp2('#0a0a24', 0.0035);
+  scene.background = new THREE.Color(P.bg);
+  if (!LITE) scene.fog = new THREE.FogExp2(P.fog, P.fogD);
 
   camera = new THREE.PerspectiveCamera(58, 1, 0.1, 600);
   camera.position.set(0, PORT0 ? 4 : 6, PORT0 ? 74 : 104);
   camera.lookAt(0, 0, 0);
 
-  scene.add(new THREE.AmbientLight('#8fa8e8', 1.15));
-  const key = new THREE.PointLight('#ffe1a8', 320, 120, 2); key.position.set(0, 0, 0); scene.add(key);
-  const rimA = new THREE.PointLight('#7a4dff', 160, 120, 2); rimA.position.set(-38, 26, -30); scene.add(rimA);
-  const rimB = new THREE.PointLight('#33d9ff', 140, 120, 2); rimB.position.set(40, -18, 24); scene.add(rimB);
+  const ambL = new THREE.AmbientLight(P.amb, P.ambI); scene.add(ambL); roomLights.push(ambL);
+  const key = new THREE.PointLight(P.key, P.keyI, 120, 2); key.position.set(0, 0, 0); scene.add(key); roomLights.push(key);
+  const rimA = new THREE.PointLight(P.rimA, P.rimAI, 120, 2); rimA.position.set(-38, 26, -30); scene.add(rimA); roomLights.push(rimA);
+  const rimB = new THREE.PointLight(P.rimB, P.rimBI, 120, 2); rimB.position.set(40, -18, 24); scene.add(rimB); roomLights.push(rimB);
 
   /* ---------- نجوم + انطلاق بسرعة الضوء ---------- */
   starPos = new Float32Array(starN * 6);
@@ -91,7 +120,7 @@ function build() {
   }
   starGeo = new THREE.BufferGeometry();
   starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-  stars = new THREE.LineSegments(starGeo, new THREE.LineBasicMaterial({ color: '#cfe9ff', transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending }));
+  stars = new THREE.LineSegments(starGeo, new THREE.LineBasicMaterial({ color: P.star, transparent: true, opacity: P.starO, blending: P.blend }));
   scene.add(stars);
 
   /* ---------- سديم ملوّن ---------- */
@@ -104,21 +133,21 @@ function build() {
     ['rgba(255,240,200,.45)', 'rgba(200,150,60,.16)', 120, -120, -40],
   ];
   (LITE ? nebs.slice(0, 2) : nebs).forEach(([a, b, s, x, z]) => {
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex(a, b), transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex(a, b), transparent: true, opacity: P.nebO, blending: P.blend, depthWrite: false }));
     sp.scale.set(s, s, 1); sp.position.set(x, (Math.random() - 0.5) * 40, z);
     scene.add(sp); nebulas.push(sp);
   });
 
   /* ---------- الشمس ---------- */
-  sun = new THREE.Mesh(new THREE.SphereGeometry(PORT0 ? 2.0 : 2.8, 48, 48), new THREE.MeshBasicMaterial({ color: '#fff6d8' }));
+  sun = new THREE.Mesh(new THREE.SphereGeometry(PORT0 ? 2.0 : 2.8, 48, 48), new THREE.MeshBasicMaterial({ color: P.sun }));
   scene.add(sun);
-  sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex('rgba(255,235,180,.95)', 'rgba(255,170,60,.35)'), transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
+  sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex('rgba(255,235,180,.95)', 'rgba(255,170,60,.35)'), transparent: true, opacity: P.glowO, blending: P.blend, depthWrite: false }));
   GLOW = PORT0 ? 8.5 : 14;
 sunGlow.scale.set(GLOW, GLOW, 1); scene.add(sunGlow);
-  coronaSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex('rgba(255,190,90,.55)', 'rgba(255,120,40,.12)'), transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
+  coronaSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex('rgba(255,190,90,.55)', 'rgba(255,120,40,.12)'), transparent: true, opacity: P.coronaO, blending: P.blend, depthWrite: false }));
   CORONA = PORT0 ? 15 : 26;
 coronaSprite.scale.set(CORONA, CORONA, 1); scene.add(coronaSprite);
-  haloMesh = new THREE.Mesh(new THREE.TorusGeometry(PORT0 ? 6.4 : 9.5, 0.055, 8, 128), new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending }));
+  haloMesh = new THREE.Mesh(new THREE.TorusGeometry(PORT0 ? 6.4 : 9.5, 0.055, 8, 128), new THREE.MeshBasicMaterial({ color: P.halo, transparent: true, opacity: P.haloO, blending: P.blend }));
   haloMesh.rotation.x = Math.PI / 2.35; scene.add(haloMesh);
 
   /* ---------- عوالم الأقسام ---------- */
@@ -136,15 +165,15 @@ coronaSprite.scale.set(CORONA, CORONA, 1); scene.add(coronaSprite);
     const size = 1.15 + (i % 3) * 0.35;
     const planet = new THREE.Mesh(
       new THREE.SphereGeometry(size, 32, 32),
-      new THREE.MeshStandardMaterial({ color: s.col, emissive: new THREE.Color(s.col).multiplyScalar(0.85), roughness: 0.45, metalness: 0.3 })
+      new THREE.MeshStandardMaterial({ color: s.col, emissive: new THREE.Color(s.col).multiplyScalar(P.emi), roughness: 0.45, metalness: 0.3 })
     );
     planet.userData = { id: s.id };
     g.add(planet);
-    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex('rgba(255,255,255,.8)', s.col.replace(')', ',.35)').replace('#', 'rgba(').length > 4 ? 'rgba(120,200,255,.3)' : 'rgba(120,200,255,.3)'), transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex('rgba(255,255,255,.8)', s.col.replace(')', ',.35)').replace('#', 'rgba(').length > 4 ? 'rgba(120,200,255,.3)' : 'rgba(120,200,255,.3)'), transparent: true, opacity: P.pglowO, blending: P.blend, depthWrite: false }));
     glow.scale.set(size * 7, size * 7, 1); planet.add(glow);
     // حلقة لكل تالت عالم
     if (i % 3 === 0) {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(size * 1.7, size * 0.06, 8, 64), new THREE.MeshBasicMaterial({ color: s.col, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending }));
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(size * 1.7, size * 0.06, 8, 64), new THREE.MeshBasicMaterial({ color: s.col, transparent: true, opacity: P.ringO, blending: P.blend }));
       ring.rotation.x = Math.PI / 2.2; planet.add(ring);
     }
     const el = document.createElement('div');
@@ -182,7 +211,7 @@ coronaSprite.scale.set(CORONA, CORONA, 1); scene.add(coronaSprite);
 
   /* ---------- حزام كويكبات ---------- */
   const rockGeo = new THREE.IcosahedronGeometry(1, 0);
-  const rockMat = new THREE.MeshStandardMaterial({ color: '#b9a98c', emissive: '#3a2f1e', roughness: 0.85 });
+  const rockMat = new THREE.MeshStandardMaterial({ color: P.rock, emissive: P.rockEmi, roughness: 0.85 });
   const ROCKN = LITE ? 40 : 320;
   belt = new THREE.InstancedMesh(rockGeo, rockMat, ROCKN);
   const mtx = new THREE.Matrix4(), qq = new THREE.Quaternion(), sv = new THREE.Vector3(), pv = new THREE.Vector3();
@@ -206,7 +235,7 @@ coronaSprite.scale.set(CORONA, CORONA, 1); scene.add(coronaSprite);
     dustPos[i * 3] = Math.cos(a) * r; dustPos[i * 3 + 1] = (Math.random() - 0.5) * 16; dustPos[i * 3 + 2] = Math.sin(a) * r;
   }
   const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-  dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: '#bfe6ff', size: 0.09, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
+  dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: P.dust, size: 0.09, transparent: true, opacity: P.dustO, blending: P.blend, depthWrite: false }));
   scene.add(dust);
 
   /* ---------- شُهب ---------- */
@@ -514,3 +543,38 @@ function safeBuild() {
 }
 window.WarshaRoom = { select, reset, enter, setCounts, build: safeBuild };
 if (document.readyState !== 'loading') safeBuild(); else window.addEventListener('DOMContentLoaded', safeBuild);
+
+/* تبديل الثيم على نفس المشهد — مفيش إعادة بناء ولا تحميل تاني */
+function applyTheme() {
+  P = palette();
+  if (typeof scene === 'undefined' || !scene) return;
+  if (scene.background && scene.background.set) scene.background.set(P.bg);
+  if (scene.fog) { scene.fog.color.set(P.fog); scene.fog.density = P.fogD; }
+  if (renderer) renderer.toneMappingExposure = P.exp;
+  roomLights.forEach((l, i) => {
+    if (i === 0) { l.color.set(P.amb); l.intensity = P.ambI; }
+    else if (i === 1) { l.color.set(P.key); l.intensity = P.keyI; }
+    else if (i === 2) { l.color.set(P.rimA); l.intensity = P.rimAI; }
+    else { l.color.set(P.rimB); l.intensity = P.rimBI; }
+  });
+  if (stars) { stars.material.color.set(P.star); stars.material.opacity = P.starO; stars.material.blending = P.blend; stars.material.needsUpdate = true; }
+  nebulas.forEach(sp => { sp.material.opacity = P.nebO; sp.material.blending = P.blend; sp.material.needsUpdate = true; });
+  if (sun) sun.material.color.set(P.sun);
+  if (sunGlow) { sunGlow.material.opacity = P.glowO; sunGlow.material.blending = P.blend; sunGlow.material.needsUpdate = true; }
+  if (coronaSprite) { coronaSprite.material.opacity = P.coronaO; coronaSprite.material.blending = P.blend; coronaSprite.material.needsUpdate = true; }
+  if (haloMesh) { haloMesh.material.color.set(P.halo); haloMesh.material.opacity = P.haloO; haloMesh.material.blending = P.blend; haloMesh.material.needsUpdate = true; }
+  worlds.forEach(w => {
+    if (w.planet) {
+      w.planet.material.emissive.copy(new THREE.Color(SECTIONS.find(s => s.id === w.id)?.col || '#ffffff')).multiplyScalar(P.emi);
+      w.planet.material.needsUpdate = true;
+      w.planet.children.forEach(ch => {
+        if (ch.material && ch.isSprite) { ch.material.opacity = P.pglowO; ch.material.blending = P.blend; ch.material.needsUpdate = true; }
+        else if (ch.material && ch.geometry && ch.geometry.type === 'TorusGeometry') { ch.material.opacity = P.ringO; ch.material.blending = P.blend; ch.material.needsUpdate = true; }
+      });
+    }
+  });
+  if (belt) { belt.material.color.set(P.rock); belt.material.emissive.set(P.rockEmi); belt.material.needsUpdate = true; }
+  if (dust) { dust.material.color.set(P.dust); dust.material.opacity = P.dustO; dust.material.blending = P.blend; dust.material.needsUpdate = true; }
+}
+window.__roomApplyTheme = applyTheme;
+window.addEventListener('warsha:theme', () => { try { applyTheme(); } catch (e) { if (window.__warshaErr) window.__warshaErr('THEME-ROOM: ' + e.message); } });
