@@ -12,13 +12,14 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a0e22">
+<script>(function(){try{var t=localStorage.getItem("warsha.theme.v1");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ورشة">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="styles.css?v=47">
+<link rel="stylesheet" href="styles.css?v=48">
 </head>
 <body>
 <div class="err-bar" id="errBar" title="اضغط تخفيها"></div>
@@ -65,6 +66,7 @@
       <kbd>/</kbd>
     </div>
     <nav class="topnav">
+      <button class="ghost theme-btn" id="themeBtn" aria-pressed="false" title="بدّل الثيم"><i>☀</i><span>أبيض</span></button>
       <button class="ghost install-btn" id="installBtn" hidden>ثبّت التطبيق</button>
       <button class="ghost" id="projBtn">مشاريعي</button>
       <a class="ghost nav-link" href="atlas.html">كل الأدوات</a>
@@ -469,7 +471,7 @@
 <script type="importmap">
 {"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}
 </script>
-<script src="app.js?v=39"></script>
+<script src="app.js?v=40"></script>
 <script src="studios.js?v=3"></script>
 <script type="module" src="room.js?v=65"></script>
 <div id="iosHint" class="ios-hint" hidden>
