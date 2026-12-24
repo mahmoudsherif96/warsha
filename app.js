@@ -234,7 +234,8 @@ function closeSection() {
    الأدوات الداخلية (جوّه ورشة) بتيجي الأول، وبعدها اللي بتفتح موقع برّه. */
 const GROUPS = [
   { id: 'image', ar: 'صور', ico: '✦', secs: ['image-gen', 'image-edit', 'upscale', 'chroma', 'avatar', 'stock'],
-    inapp: ['image'], d: 'توليد · تعديل · تفريغ · رفع جودة · كروما · أفاتار' },
+    inapp: ['image'], inappIds: ['gen-image', 'gen-upscale', 'gen-rmbg', 'gen-inpaint', 'gen-restore'],
+    d: 'توليد · تعديل · تفريغ · رفع جودة · كروما · أفاتار' },
   { id: 'video', ar: 'فيديو', ico: '▶', secs: ['video-gen'], inapp: ['video'],
     d: 'توليد فيديو من نص أو صورة · ضغط وتحويل' },
   { id: 'edit', ar: 'مونتاج', ico: '✂', secs: ['video-edit', 'transcribe', 'script'], inapp: ['text'],
@@ -243,13 +244,14 @@ const GROUPS = [
     inapp: [], d: 'تصميم · موشن · سوشيال' },
   { id: 'anim', ar: 'أنيميشن', ico: '◉', secs: ['3d'], inapp: [],
     d: 'ثري دي · رندر ومشاهد' },
-  { id: 'audio', ar: 'صوت', ico: '♪', secs: ['audio'], inapp: ['audio'],
+  { id: 'audio', ar: 'صوت', ico: '♪', secs: ['audio'], inapp: ['audio'], inappIds: ['gen-tts', 'gen-denoise'],
     d: 'نطق · تنقية · مؤثرات · موسيقى' }
 ];
 function groupTools(g) {
   const ext = CAT.filter(t => g.secs.indexOf(t.sec) >= 0);
+  const ids = g.inappIds || [];
   const inapp = (window.WarshaInTools && window.WarshaInTools.TOOLS)
-    ? window.WarshaInTools.TOOLS.filter(t => g.inapp.indexOf(t.cat) >= 0) : [];
+    ? window.WarshaInTools.TOOLS.filter(t => g.inapp.indexOf(t.cat) >= 0 || ids.indexOf(t.id) >= 0) : [];
   return { ext: ext, inapp: inapp, total: ext.length + inapp.length };
 }
 function openGroup(g) {
