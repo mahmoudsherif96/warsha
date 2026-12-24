@@ -13,7 +13,7 @@
   const waiting = new Map();
   function worker() {
     if (wk) return wk;
-    wk = new Worker('intools-worker.js?v=1');
+    wk = new Worker('intools-worker.js?v=5');
     wk.onmessage = e => {
       const m = e.data || {};
       const w = waiting.get(m.id);
@@ -243,8 +243,10 @@
   const CATS = {
     image: { ar: 'صور', ico: '✦' },
     video: { ar: 'فيديو', ico: '▶' },
-    audio: { ar: 'صوت', ico: '♪' },
-    text: { ar: 'نص وبيانات', ico: '❝' }
+    editing: { ar: 'مونتاج', ico: '❝' },
+    motion: { ar: 'موشن جرافيك', ico: '◉' },
+    anim: { ar: 'أنيميشن', ico: '✦' },
+    audio: { ar: 'صوت', ico: '♪' }
   };
 
   /* ============ صور ============ */
@@ -673,31 +675,124 @@
   });
 
   add({
-    id: 'vid-unmark', cat: 'video', ar: 'شيل علامة من فيديو', ico: '⌫',
-    d: 'حدّد مكان العلامة على فريم، والتطبيق بيملاها أو ينعّمها في كل فريم أثناء التصدير.',
-    hint: 'نفس فكرة الصورة: تعبئة من البكسل اللي حوالين المنطقة (أو بلر) — مش إعادة بناء بالذكاء الاصطناعي. بيشتغل على فيديو كامل، وبياخد وقت قريب من مدة الفيديو.',
+    id: 'vid-unmark', pin: true, cat: 'video', ar: 'شيل علامة من فيديو', ico: '⌫', pin: 1,
+    d: 'خمس طرق في أداة واحدة: ترميم مرة واحدة (موصى بها) · ترميم لكل فريم · قص المنطقة · تنعيم · ميديان.',
+    hint: 'الترميم مرة واحدة: بيمسح العلامة من فريم واحد ويلزّق النتيجة على كل الفريمات — أسرع وأوضح حل لعلامة ثابتة على خلفية شبه ثابتة. الترميم لكل فريم: نفس الفكرة لكل فريم لو الخلفية ورا العلامة بتتحرك — أدق وأبطأ. القص: أسرع وأضمن بس بيشيل جزء من الصورة. التنعيم: بيطمس العلامة ومش بيرجّع التفاصيل. الميديان: بيشيل العناصر المتحركة من مشهد ثابت — ومش بيشيل علامة ثابتة معتمة، لأنها موجودة في كل العيّنات.',
+    modes: ['normal'],
     inputs: [
       { k: 'file', t: 'video', label: 'الفيديو' },
       { k: 'rect', t: 'regionVideo', label: 'حدّد العلامة على الفريم' },
-      { k: 'mode', t: 'select', label: 'الطريقة', opts: [['patch', 'تعبئة من اللي حواليها'], ['blur', 'تنعيم (بلر)']], val: 'patch' },
-      { k: 'strength', t: 'range', label: 'القوة', min: 20, max: 100, val: 70, step: 10 },
+      { k: 'method', t: 'select', label: 'الطريقة', opts: [['static', 'ترميم مرة واحدة (موصى بها)'], ['inpaint', 'ترميم لكل فريم (بطيء)'], ['crop', 'قص المنطقة'], ['blur', 'تنعيم المنطقة'], ['median', 'ميديان على الفريمات (لعناصر متحركة)']], val: 'static' },
+      { k: 'samples', t: 'select', label: 'عدد فريمات الميديان', opts: [['8', '٨'], ['12', '١٢'], ['20', '٢٠']], val: '12' },
+      { k: 'strength', t: 'range', label: 'قوة الترميم/التنعيم', min: 20, max: 100, val: 70, step: 10 },
     ],
     async run(ctx) {
       const f = ctx.files.file;
       const rect = ctx.opts.rect || { x: 0.7, y: 0.85, w: 0.25, h: 0.12 };
+      const method = ctx.opts.method || 'static';
       const v = await videoEl(f);
-      const vw = v.videoWidth, vh = v.videoHeight;
+      const vw = v.videoWidth, vh = v.videoHeight, dur = v.duration || 0;
       URL.revokeObjectURL(v.src);
-      const mode = ctx.opts.mode, strength = (+ctx.opts.strength || 70) / 100;
-      // رقعة ثابتة: بنحسبها مرة واحدة من فريم في نص المقطع (أنضف من فريم أول ممكن يكون أسود)
-      const patch = await makePatch(f, rect, mode, strength);
       const mime = recMime('webm');
-      const draw = (x, vid, t) => {
-        x.drawImage(vid, 0, 0, vw, vh);
-        x.drawImage(patch.canvas, patch.dx, patch.dy, patch.w, patch.h);
-      };
-      const r = await reencode(ctx, { file: f, W: vw, H: vh, fps: 30, mime, vbps: 3000000, draw, label: 'شيل العلامة' });
-      return { blob: r.blob, name: 'warsha-unmarked.webm', info: { ...r.info, mode, rect } };
+      const rx = Math.round(rect.x * vw), ry = Math.round(rect.y * vh);
+      const rw = Math.max(4, Math.round(rect.w * vw)), rh = Math.max(4, Math.round(rect.h * vh));
+      const t0 = performance.now();
+
+      if (method === 'crop') {
+        const opts = [
+          { x: 0, y: 0, w: rx, h: vh }, { x: rx + rw, y: 0, w: vw - (rx + rw), h: vh },
+          { x: 0, y: 0, w: vw, h: ry }, { x: 0, y: ry + rh, w: vw, h: vh - (ry + rh) }
+        ].filter(o => o.w > 16 && o.h > 16);
+        if (!opts.length) throw new Error('العلامة واخدة الصورة كلها — مفيش جزء ينفع نقصّه.');
+        opts.sort((p2, q) => q.w * q.h - p2.w * p2.h);
+        const o = opts[0];
+        const W = Math.round(o.w / 2) * 2, Hh = Math.round(o.h / 2) * 2;
+        const draw = (x, vid) => x.drawImage(vid, o.x, o.y, o.w, o.h, 0, 0, W, Hh);
+        const r = await reencode(ctx, { file: f, W, H: Hh, fps: 30, mime, vbps: 3000000, draw, label: 'قص' });
+        return { blob: r.blob, name: 'warsha-unmark-crop.webm', info: { ...r.info, method, crop: o, seconds: +((performance.now() - t0) / 1000).toFixed(1) } };
+      }
+
+      if (method === 'static') {
+        const patch = await makePatch(f, rect, 'patch', 0.25 + ((+ctx.opts.strength || 70) / 100) * 0.45);
+        const draw = (x, vid) => { x.drawImage(vid, 0, 0, vw, vh); x.drawImage(patch.canvas, patch.dx, patch.dy, patch.w, patch.h); };
+        const r = await reencode(ctx, { file: f, W: vw, H: vh, fps: 30, mime, vbps: 3000000, draw, label: 'ترميم' });
+        return { blob: r.blob, name: 'warsha-unmark.webm', info: { ...r.info, method: 'static', seconds: +((performance.now() - t0) / 1000).toFixed(1) } };
+      }
+
+      if (method === 'median') {
+        const K = Math.min(30, Math.max(3, +ctx.opts.samples || 12));
+        const c = document.createElement('canvas');
+        c.width = vw; c.height = vh;
+        const x = c.getContext('2d', { willReadFrequently: true });
+        const vv = await videoEl(f);
+        const stack = [];
+        for (let i = 0; i < K; i++) {
+          await seek(vv, dur * (i + 0.5) / K);
+          x.drawImage(vv, 0, 0);
+          ctx.progress(0.05 + 0.35 * (i / K), `عيّنة ${i + 1}/${K}`);
+          stack.push(x.getImageData(rx, ry, rw, rh).data.slice());
+        }
+        URL.revokeObjectURL(vv.src);
+        const med = new Uint8ClampedArray(rw * rh * 4);
+        const vals = [0, 0, 0];
+        for (let p2 = 0; p2 < rw * rh; p2++) {
+          for (let ch = 0; ch < 3; ch++) {
+            const arr = new Array(K);
+            for (let k = 0; k < K; k++) arr[k] = stack[k][p2 * 4 + ch];
+            arr.sort((a2, b2) => a2 - b2);
+            vals[ch] = arr[K >> 1];
+          }
+          med[p2 * 4] = vals[0]; med[p2 * 4 + 1] = vals[1]; med[p2 * 4 + 2] = vals[2]; med[p2 * 4 + 3] = 255;
+        }
+        const patch = document.createElement('canvas');
+        patch.width = rw; patch.height = rh;
+        patch.getContext('2d').putImageData(new ImageData(med, rw, rh), 0, 0);
+        const draw = (x2, vid) => {
+          x2.drawImage(vid, 0, 0, vw, vh);
+          x2.globalAlpha = 0.94;
+          x2.drawImage(patch, rx, ry);
+          x2.globalAlpha = 1;
+        };
+        const r = await reencode(ctx, { file: f, W: vw, H: vh, fps: 30, mime, vbps: 3000000, draw, label: 'ميديان' });
+        return { blob: r.blob, name: 'warsha-unmark-median.webm', info: { ...r.info, method, samples: K, seconds: +((performance.now() - t0) / 1000).toFixed(1) } };
+      }
+
+      if (method === 'inpaint') {
+        const fps = 24;
+        const maxFrames = 150;
+        const total = Math.min(maxFrames, Math.max(2, Math.round(dur * fps)));
+        if (Math.round(dur * fps) > maxFrames) {
+          throw new Error(`الترميم لكل فريم بيعالج ${maxFrames} فريم كحد أقصى (${(maxFrames / fps).toFixed(1)} ثانية). قسّم المقطع الأول أو استخدم الميديان.`);
+        }
+        const vv = await videoEl(f);
+        const c = document.createElement('canvas');
+        c.width = vw; c.height = vh;
+        const x = c.getContext('2d');
+        const frames = [];
+        for (let i = 0; i < total; i++) {
+          await seek(vv, (i / fps) + 0.001);
+          x.drawImage(vv, 0, 0);
+          const bm = await createImageBitmap(c);
+          const r = await call('img.unmark', { bitmap: bm, rect, mode: 'patch', strength: 0.25 + ((+ctx.opts.strength || 70) / 100) * 0.45, mime: 'image/png' }, [bm]);
+          const patched = await createImageBitmap(new Blob([r.buf], { type: 'image/png' }));
+          frames.push(patched);
+          ctx.progress(0.05 + 0.7 * (i / total), `ترميم فريم ${i + 1}/${total}`);
+        }
+        URL.revokeObjectURL(vv.src);
+        const out = await T.helpers.recordFrames(ctx, {
+          W: vw, H: vh, dur: total / fps, mime, label: 'تجميع',
+          draw: (x2, t) => {
+            const idx = Math.min(frames.length - 1, Math.floor(t * fps));
+            x2.drawImage(frames[idx], 0, 0);
+          }
+        });
+        return { blob: out.blob, name: 'warsha-unmark-inpaint.webm', info: { ...out.info, method, frames: total, seconds: +((performance.now() - t0) / 1000).toFixed(1) } };
+      }
+
+      const patch = await makePatch(f, rect, 'blur', (+ctx.opts.strength || 70) / 100);
+      const draw = (x, vid) => { x.drawImage(vid, 0, 0, vw, vh); x.drawImage(patch.canvas, patch.dx, patch.dy, patch.w, patch.h); };
+      const r = await reencode(ctx, { file: f, W: vw, H: vh, fps: 30, mime, vbps: 3000000, draw, label: 'تنعيم' });
+      return { blob: r.blob, name: 'warsha-unmark-blur.webm', info: { ...r.info, method: 'blur', seconds: +((performance.now() - t0) / 1000).toFixed(1) } };
     }
   });
 
@@ -879,7 +974,7 @@
 
   /* ============ نص وبيانات ============ */
   add({
-    id: 'ocr', cat: 'text', ar: 'قراءة نص من صورة (OCR)', ico: '❝',
+    id: 'ocr', cat: 'editing', ar: 'قراءة نص من صورة (OCR)', ico: '❝',
     d: 'بيقرا النص من صورة ويطلّعه ملف نصي — عربي وإنجليزي.',
     hint: 'موديل Tesseract بيشتغل جوّه المتصفح. أول مرة بينزّل ~٦ ميجا (الموديل + بيانات اللغة) وبعدها بيتخزن. أفضل نتيجة مع صور نضيفة وإضاءة مستوية؛ الخطوط المزخرفة والأيدي مكتوبة بخط اليد أقل دقة.',
     modes: ['ai'],
@@ -898,7 +993,7 @@
   });
 
   add({
-    id: 'stt', cat: 'text', ar: 'كلام لنص (تفريغ صوت)', ico: '❝',
+    id: 'stt', cat: 'editing', ar: 'كلام لنص (تفريغ صوت)', ico: '❝',
     d: 'بيفرّغ الصوت أو الفيديو لنص مكتوب، مع توقيتات تتحول SRT.',
     hint: 'موديل Whisper tiny (٤١ ميجا) بيتحمّل أول مرة وبعدها بيشتغل أوفلاين. دقته معروفة: كويس مع كلام واضح، وأضعف مع لهجة قوية أو ضوضاء عالية — نضّف الصوت الأول لو تقدر.',
     modes: ['ai'],
@@ -923,6 +1018,12 @@
     }
   });
 
+  function channelsToF32(chs) {
+    let n = 0; for (const c of chs) n += c.length;
+    const out = new Float32Array(n); let o = 0;
+    for (const c of chs) { out.set(c, o); o += c.length; }
+    return out;
+  }
   function mixdown(channels) {
     if (channels.length === 1) return channels[0];
     const n = channels[0].length;
@@ -966,5 +1067,5 @@
 
   T.TOOLS = TOOLS;
   T.CATS = CATS;
-  T.helpers = { bitmap, bitmaps, decodeAudio, videoEl, seek, call, recMime, parseSrt, drawCaption };
+  T.helpers = { bitmap, bitmaps, decodeAudio, videoEl, seek, call, recMime, parseSrt, drawCaption, reencode, drawFit, finishAudio, mixdown, cropAround, channelsToF32 };
 })();
