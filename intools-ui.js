@@ -204,13 +204,14 @@
     float.onclick = open;
     document.body.appendChild(float);
     /* يختفي مع السكرول لتحت ويرجع لما تطلع — عشان مبيغطيش الكروت */
-    let lastY = window.scrollY || 0;
-    addEventListener('scroll', () => {
-      const y = window.scrollY || 0;
+    let lastY = 0;
+    document.addEventListener('scroll', (ev) => {
+      const el = (ev.target && typeof ev.target.scrollTop === 'number' && ev.target !== document) ? ev.target : document.documentElement;
+      const y = el.scrollTop || 0;
       if (y > 60 && y > lastY + 4) float.classList.add('hide');
       else if (y < lastY - 4 || y < 60) float.classList.remove('hide');
       lastY = y;
-    }, { passive: true });
+    }, { capture: true, passive: true });
 
     /* ملاحظة صريحة في درج الأداة الخارجية */
     const drawer = document.getElementById('drawer');
