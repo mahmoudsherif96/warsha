@@ -1,5 +1,5 @@
 /* ورشة — service worker */
-const V = 'warsha-v19';
+const V = 'warsha-v20';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './studios.js',
   './catalog.json', './features.json', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png',
@@ -14,11 +14,18 @@ const SHELL = ['./', './index.html', './styles.css', './app.js', './studios.js',
   './intools-worker.js', './intools-gen.js', './lib/qrcode.js', './lib/lame.min.js'];
 
 self.addEventListener('install', e => {
+  /* نستلم فورًا: من غير ما نستنى تحميل الـSHELL كله، عشان النسخة الجديدة تاخد مكان القديمة أول ما التطبيق يتفتح */
+  self.skipWaiting();
   e.waitUntil((async () => {
     const c = await caches.open(V);
     for (const u of SHELL) { try { await c.add(new Request(u, { cache: 'reload' })); } catch (err) {} }
-    self.skipWaiting();
   })());
+});
+
+/* الصفحة بتسأل: إنت أنهي إصدار؟ (للتأكد بالتجربة إن النسخة الجديدة هي اللي شغالة) */
+self.addEventListener('message', e => {
+  if (e.data === 'version' && e.source) e.source.postMessage({ warsha: V });
+  if (e.data === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', e => {
