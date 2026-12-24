@@ -1,5 +1,5 @@
 /* ورشة — service worker */
-const V = 'warsha-v22';
+const V = 'warsha-v23';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './studios.js',
   './catalog.json', './features.json', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png',
@@ -14,6 +14,17 @@ const SHELL = ['./', './index.html', './styles.css', './app.js', './studios.js',
   './intools-worker.js', './intools-gen.js', './lib/qrcode.js', './lib/lame.min.js'];
 
 /* نستلم فورًا: التثبيت مبيستناش تحميل أي ملف — النسخة الجديدة تاخد السيطرة أول ما التطبيق يتفتح */
+/* كاش وقت الاستخدام لملفات lib/ (محرّكات كبيرة زي pdf.js): تتخزّن أول ما تتطلب، وبعدها تفتح أوفلاين */
+const runtimeCache = V + '-runtime';
+async function runtimeFetch(req) {
+  const cache = await caches.open(runtimeCache);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res && res.ok && res.type !== 'opaque') { try { await cache.put(req, res.clone()); } catch (err) {} }
+  return res;
+}
+
 self.addEventListener('install', e => {
   self.skipWaiting();
 });
@@ -41,7 +52,7 @@ self.addEventListener('message', e => {
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== V).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k !== V && k !== runtimeCache).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
   /* الكاش في الخلفية — مش معطّل للاستلام */
@@ -55,6 +66,11 @@ self.addEventListener('fetch', e => {
   /* خدمات التوليد المجانية: متعديش على الـSW (مش عايزين نخزّن صور كبيرة في الكاش، ولا نحوّل خطأ الشبكة لرد فاضي) */
   if (/^(image\.pollinations\.ai|text\.pollinations\.ai|freeapi\.pro|cleverutils\.com)$/.test(url.hostname)) return;
   if (url.origin === location.origin) {
+    /* ملفات lib/ (محرّكات): كاش أول مرة وبعدها من الكاش — عشان تفتح أوفلاين ومتتحمّلش كل مرة */
+    if (url.pathname.indexOf('/lib/') >= 0) {
+      e.respondWith(runtimeFetch(req).catch(async () => (await caches.match(req)) || Response.error()));
+      return;
+    }
     if (req.mode === 'navigate') {
       e.respondWith((async () => {
         try {
