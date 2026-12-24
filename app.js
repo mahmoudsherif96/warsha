@@ -673,18 +673,26 @@ $('#eGo').onclick = async () => {
   try {
     const W = ck.width, H = ck.height;
     const stream = ck.captureStream(30);
-    let audioCtx = null, dest = null;
+    let audioCtx = null, dest = null, hasAudio = false;
     try {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      await audioCtx.resume();
       const srcNode = audioCtx.createMediaElementSource(eVideo);
       dest = audioCtx.createMediaStreamDestination();
       srcNode.connect(dest); srcNode.connect(audioCtx.destination);
-      dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
-    } catch (e) { /* silent video */ }
-    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' : 'video/webm';
+      const at = dest.stream.getAudioTracks();
+      at.forEach(t => stream.addTrack(t));
+      hasAudio = at.length > 0;
+    } catch (e) { hasAudio = false; /* فيديو بدون صوت */ }
+    /* لو مسار الصوت مش شغال منجبرش كوديك opus — كان بيطلع ملف فاضي */
+    const cand = hasAudio ? ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp9', 'video/webm']
+                          : ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    const mime = cand.find(m => MediaRecorder.isTypeSupported(m)) || 'video/webm';
     const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000 });
     const chunks = [];
+    let recErr = null;
     rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    rec.onerror = e => { recErr = (e && e.error && e.error.name) || 'recorder error'; };
     const stopped = new Promise(r => rec.onstop = r);
     rec.start(200);
 
@@ -748,9 +756,10 @@ $('#eGo').onclick = async () => {
     rec.stop();
     await stopped;
     const blob = new Blob(chunks, { type: 'video/webm' });
+    if (!blob.size) throw new Error('المتصفح ماسجّلش ولا فريم (recorder: ' + (recErr || mime) + ') — جرّب تقفل التابات التانية وتصدّر تاني');
     const url = URL.createObjectURL(blob);
     const v = $('#vOut'); v.src = url; $('#vDl').href = url;
-    $('#eStatus').textContent = 'خلص. الفيديو في تاب «مولّد الفيديو» — تقدر تنزّله.';
+    $('#eStatus').textContent = 'خلص — ملف ' + Math.round(blob.size / 1024) + ' كيلوبايت في تاب «مولّد الفيديو».';
     if (audioCtx) audioCtx.close();
   } catch (err) {
     $('#eStatus').textContent = 'حصل خطأ: ' + err.message;
