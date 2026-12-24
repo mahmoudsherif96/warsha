@@ -304,25 +304,13 @@ function patchRegion(d, W, H, r, strength, feather) {
     tR += field[f]; tG += field[f + 1]; tB += field[f + 2]; tn++;
   }
   tR /= tn; tG /= tn; tB /= tn;
-  const donor = bestDonor(d, W, H, r, px, tR, tG, tB);
-  const mix = Math.max(0.1, Math.min(0.45, strength));
-  for (let j = 0; j < bh; j++) {
-    for (let i = 0; i < bw; i++) {
-      const f = (j * bw + i) * 3;
-      let R = field[f], G = field[f + 1], B = field[f + 2];
-      if (donor) {
-        const so = px(donor.x + i, donor.y + j);
-        R = R * (1 - mix) + (d[so] - donor.avgR + tR) * mix;
-        G = G * (1 - mix) + (d[so + 1] - donor.avgG + tG) * mix;
-        B = B * (1 - mix) + (d[so + 2] - donor.avgB + tB) * mix;
-      }
-      const o = px(r.x + i, r.y + j);
-      d[o] = Math.max(0, Math.min(255, R));
-      d[o + 1] = Math.max(0, Math.min(255, G));
-      d[o + 2] = Math.max(0, Math.min(255, B));
-      d[o + 3] = 255;
-    }
+  // ٤ب) ترميم نسيجي بنمط PatchMatch: كل بكسل بياخد رقعة من برّه المستطيل
+  //     بتتقدّم من الحدود للجوّه، والاختيار بـSSD على نافذة ٥×٥ (مش بلر).
+  for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) {
+    const f = (j * bw + i) * 3, o = px(r.x + i, r.y + j);
+    d[o] = field[f]; d[o + 1] = field[f + 1]; d[o + 2] = field[f + 2]; d[o + 3] = 255;
   }
+  patchMatchFill(d, W, H, r, field, bw, bh, px, Math.max(2, Math.min(6, Math.round(2 + strength * 4))));
   const pass = new Uint8ClampedArray(bw * bh * 4);
   for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) {
     const o = px(r.x + i, r.y + j), t = (j * bw + i) * 4;
@@ -368,6 +356,75 @@ function patchRegion(d, W, H, r, strength, feather) {
     d[o] = orig[t] * (1 - w) + d[o] * w;
     d[o + 1] = orig[t + 1] * (1 - w) + d[o + 1] * w;
     d[o + 2] = orig[t + 2] * (1 - w) + d[o + 2] * w;
+  }
+}
+
+/* PatchMatch مبسّط: تقدّم/بحث عشوائي على رقعة المصدر حوالين المستطيل */
+function patchMatchFill(d, W, H, r, field, bw, bh, px, iters) {
+  const M = Math.max(12, Math.round(Math.max(bw, bh) * 0.75));
+  const sx0 = Math.max(0, r.x - M), sy0 = Math.max(0, r.y - M);
+  const sx1 = Math.min(W, r.x + bw + M), sy1 = Math.min(H, r.y + bh + M);
+  const sw = sx1 - sx0, sh = sy1 - sy0;
+  if (sw < 8 || sh < 8) return;
+  const srcValid = (x, y) => !(x >= r.x - 1 && x < r.x + bw + 1 && y >= r.y - 1 && y < r.y + bh + 1);
+  const inBounds = (x, y) => x >= sx0 && y >= sy0 && x < sx1 && y < sy1;
+  const nnx = new Int16Array(bw * bh), nny = new Int16Array(bw * bh);
+  const P = 2;
+  const ssd = (i, j, ox, oy) => {
+    let s = 0;
+    for (let dj = -P; dj <= P; dj++) for (let di = -P; di <= P; di++) {
+      const ti = Math.max(0, Math.min(bw - 1, i + di)), tj = Math.max(0, Math.min(bh - 1, j + dj));
+      const to = ((r.y + tj) * W + (r.x + ti)) * 4;
+      const si = Math.max(sx0, Math.min(sx1 - 1, ox + di)), sj = Math.max(sy0, Math.min(sy1 - 1, oy + dj));
+      const so = (sj * W + si) * 4;
+      const dr = d[to] - d[so], dg = d[to + 1] - d[so + 1], db = d[to + 2] - d[so + 2];
+      s += dr * dr + dg * dg + db * db;
+      if (s > 900000) return s;
+    }
+    return s;
+  };
+  for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) {
+    let x = 0, y = 0, guard = 0;
+    do { x = sx0 + ((Math.random() * sw) | 0); y = sy0 + ((Math.random() * sh) | 0); guard++; }
+    while (!srcValid(x, y) && guard < 40);
+    nnx[j * bw + i] = x; nny[j * bw + i] = y;
+  }
+  const copy = (i, j, ox, oy) => {
+    const to = ((r.y + j) * W + (r.x + i)) * 4;
+    const so = (Math.max(0, Math.min(H - 1, oy)) * W + Math.max(0, Math.min(W - 1, ox))) * 4;
+    d[to] = d[so]; d[to + 1] = d[so + 1]; d[to + 2] = d[so + 2];
+  };
+  for (let it = 0; it < iters; it++) {
+    const rev = it % 2 === 1;
+    for (let jj = 0; jj < bh; jj++) {
+      const j = rev ? bh - 1 - jj : jj;
+      for (let ii = 0; ii < bw; ii++) {
+        const i = rev ? bw - 1 - ii : ii;
+        const k = j * bw + i;
+        let bx = nnx[k], by = nny[k], bd = ssd(i, j, bx, by);
+        const cands = rev ? [[i + 1, j], [i, j + 1]] : [[i - 1, j], [i, j - 1]];
+        for (const [ci, cj] of cands) {
+          if (ci < 0 || cj < 0 || ci >= bw || cj >= bh) continue;
+          const ck = cj * bw + ci;
+          const cx = nnx[ck] + (i - ci), cy = nny[ck] + (j - cj);
+          if (!inBounds(cx, cy) || !srcValid(cx, cy)) continue;
+          const dd = ssd(i, j, cx, cy);
+          if (dd < bd) { bd = dd; bx = cx; by = cy; }
+        }
+        let rad = Math.max(sw, sh);
+        while (rad > 1) {
+          const cx = (bx + (Math.random() * 2 - 1) * rad) | 0;
+          const cy = (by + (Math.random() * 2 - 1) * rad) | 0;
+          if (inBounds(cx, cy) && srcValid(cx, cy)) {
+            const dd = ssd(i, j, cx, cy);
+            if (dd < bd) { bd = dd; bx = cx; by = cy; }
+          }
+          rad = Math.floor(rad / 2);
+        }
+        nnx[k] = bx; nny[k] = by;
+        copy(i, j, bx, by);
+      }
+    }
   }
 }
 
@@ -1024,15 +1081,45 @@ OPS['img.applyMask'] = async (id, a) => {
       if (q < low.length - w) st.push(q + w);
     }
     for (let i = 0; i < med.length; i++) if (low[i] && !reach[i]) med[i] = 255; // فتحة جوّه الشخص
+    // تريماب: جوّه الشخص المؤكد = 255 بالكامل (مفيش أي بكسل خلفية جوه الجسم)
+    // برّه المؤكد = 0، وشريط الحدود بس هو اللي بياخد القناع الناعم (شعر/حواف)
+    const solid = new Uint8Array(med.length);
+    const er = Math.max(1, Math.round(Math.min(w, h) * 0.012));
+    const dil = er * 3;
+    // erode (شخص مؤكد) و dilate (خلفية مؤكدة) بمربع
+    const eroded = new Uint8Array(med.length), dilated = new Uint8Array(med.length);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const p0 = j * w + i;
+      const fg = med[p0] > 110;
+      let allFg = true, anyFg = false;
+      for (let dj = -er; dj <= er && (allFg || !anyFg); dj++) for (let di = -er; di <= er; di++) {
+        const ii = Math.min(w - 1, Math.max(0, i + di)), jj = Math.min(h - 1, Math.max(0, j + dj));
+        if (med[jj * w + ii] > 110) anyFg = true; else allFg = false;
+      }
+      eroded[p0] = allFg ? 1 : 0;
+      let anyFgD = false;
+      for (let dj = -dil; dj <= dil && !anyFgD; dj += 2) for (let di = -dil; di <= dil; di += 2) {
+        const ii = Math.min(w - 1, Math.max(0, i + di)), jj = Math.min(h - 1, Math.max(0, j + dj));
+        if (med[jj * w + ii] > 110) { anyFgD = true; break; }
+      }
+      dilated[p0] = anyFgD ? 1 : 0;
+    }
+    for (let i = 0; i < med.length; i++) {
+      if (eroded[i]) med[i] = 255;
+      else if (!dilated[i]) med[i] = 0;
+    }
+    solid.set(eroded);
     // نعومة خفيفة على الحدود
     const out2 = new Uint8ClampedArray(med.length);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const p0 = j * w + i;
+      if (solid[p0]) { out2[p0] = 255; continue; }
       let s2 = 0, n = 0;
       for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
         const ii = Math.min(w - 1, Math.max(0, i + di)), jj = Math.min(h - 1, Math.max(0, j + dj));
         s2 += med[jj * w + ii]; n++;
       }
-      out2[j * w + i] = s2 / n;
+      out2[p0] = s2 / n;
     }
     m = out2;
   }
