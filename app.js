@@ -701,6 +701,8 @@ $('#eGo').onclick = async () => {
     drawEditorFrame();
     const recT0 = performance.now();
     rec.start(200);
+    /* حرس عام: مستحيل التصدير يعلّق أكتر من دقيقتين */
+    const watchdog = setTimeout(() => { try { rec.stop(); } catch (e) {} }, 120000);
 
     const transMode = ($('#eTrans') && $('#eTrans').value) || 'cut';
     blendSrc = null; blendA = 0;
@@ -726,8 +728,13 @@ $('#eGo').onclick = async () => {
       eVideo.muted = false; eVideo.volume = 1;
       eVideo.playbackRate = ed.speed || 1;
       let played = false;
-      try { eVideo.currentTime = st; await new Promise(r => { eVideo.onseeked = r; setTimeout(r, 600); });
-            await eVideo.play(); played = true; } catch (e) { played = false; }
+      try {
+        eVideo.currentTime = st;
+        await new Promise(r => { eVideo.onseeked = r; setTimeout(r, 600); });
+        /* play() ساعات بيفضل معلّق (بلوب MP4 من غير moov كامل) — مهلة ١.٥ ثانية وبعدها نكمّل بالـseek */
+        await Promise.race([eVideo.play().catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
+        played = !eVideo.paused && eVideo.readyState >= 2;
+      } catch (e) { played = false; }
       const fps = 24;
       if (played) {
         let targetDur = Math.max(0.2, (en - st) / (ed.speed || 1));
@@ -771,6 +778,7 @@ $('#eGo').onclick = async () => {
       snap.getContext('2d').drawImage(ck, 0, 0);
       blendSrc = snap; blendA = 0;
     }
+    clearTimeout(watchdog);
     rec.stop();
     await stopped;
     let blob = new Blob(chunks, { type: isMp4 ? 'video/mp4' : 'video/webm' });
