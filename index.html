@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="styles.css?v=56">
+<link rel="stylesheet" href="styles.css?v=57">
 </head>
 <body>
 <div class="err-bar" id="errBar" title="اضغط تخفيها"></div>
@@ -79,7 +79,6 @@
   <main class="stage">
     <aside class="rail" id="rail"></aside>
     <section class="wall-wrap">
-      <canvas id="room3d"></canvas>
       <div id="holoLayer"></div>
       <div class="fallback-wall" id="fallbackWall" hidden></div>
       <div class="sec-panel" id="secPanel" aria-hidden="true">
@@ -469,14 +468,10 @@
   <div class="feat-body" id="featBody"></div>
 </div>
 
-<script type="importmap">
-{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}
-</script>
 <script src="render_engine.js?v=1"></script>
-<script src="app.js?v=51"></script>
+<script src="app.js?v=52"></script>
 <script src="presets.js?v=2" defer></script>
 <script src="studios.js?v=3"></script>
-<script type="module" src="room.js?v=70"></script>
 <div id="iosHint" class="ios-hint" hidden>
   <b>ثبّت ورشة على الآيفون</b>
   <span>اضغط زر المشاركة في سفاري، وبعدين «إضافة إلى الشاشة الرئيسية».</span>
