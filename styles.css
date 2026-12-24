@@ -625,3 +625,41 @@ html[data-theme="light"] .features{background:#FBFBF9}
 html[data-theme="light"] .frow{border-color:rgba(20,23,26,.1)}
 .theme-btn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .theme-btn i{font-style:normal;font-size:13px;line-height:1}
+
+/* ============ الثيم الفاتح: الأوضة نفسها (كانفس + هولوجرامات + دوك) ============ */
+html[data-theme="light"] #room3d{background:#F6F6F3;
+  box-shadow:inset 0 0 80px rgba(20,23,26,.06), 0 30px 70px -60px rgba(20,23,26,.35)}
+html[data-theme="light"] .holo{background:rgba(255,255,255,.95);border:1px solid rgba(15,107,92,.42);
+  box-shadow:0 14px 34px -22px rgba(20,23,26,.5), inset 0 0 20px rgba(15,107,92,.04)}
+html[data-theme="light"] .holo::after{opacity:.22}
+html[data-theme="light"] .holo .ico{color:#0F6B5C;text-shadow:none}
+html[data-theme="light"] .holo .ttl{color:#14171A;text-shadow:none}
+html[data-theme="light"] .holo .cnt{color:#6B7280}
+html[data-theme="light"] .holo .cnr{border-color:rgba(15,107,92,.55)}
+html[data-theme="light"] .holo:hover,html[data-theme="light"] .holo.on,
+html[data-theme="light"] .holo.near{border-color:#0F6B5C;
+  box-shadow:0 18px 44px -20px rgba(20,23,26,.55), inset 0 0 22px rgba(15,107,92,.06)}
+html[data-theme="light"] .galaxy-title{filter:none}
+html[data-theme="light"] .galaxy-title b{color:#14171A;text-shadow:none}
+html[data-theme="light"] .galaxy-title span{color:#6B7280}
+html[data-theme="light"] .spark{display:none}
+html[data-theme="light"] #sparks{display:none}
+html[data-theme="light"] .studios{background:linear-gradient(180deg,rgba(251,251,249,.86),#FBFBF9);
+  border-top:1px solid rgba(20,23,26,.12);backdrop-filter:blur(10px)}
+html[data-theme="light"] .st-btn{color:#41454B}
+html[data-theme="light"] .st-btn i{color:#0F6B5C;text-shadow:none}
+html[data-theme="light"] .st-btn b{color:#14171A}
+html[data-theme="light"] .st-btn span{color:#6B7280}
+html[data-theme="light"] .st-btn:hover,html[data-theme="light"] .st-btn:active{background:#F0F0EE}
+html[data-theme="light"] #flash{background:radial-gradient(circle at 50% 50%,#fff,#EAF3F0 35%,rgba(15,107,92,0) 72%)}
+/* الافتتاحية */
+html[data-theme="light"] .boot{background:radial-gradient(120% 90% at 50% -10%,#FFFFFF 0%,#F7F7F4 45%,#F1F1EC 100%)}
+html[data-theme="light"] .boot-glow{background:radial-gradient(closest-side,rgba(15,107,92,.13),rgba(15,107,92,.03) 45%,transparent 70%)}
+html[data-theme="light"] .boot-title{background:linear-gradient(180deg,#14171A 0%,#0F6B5C 58%,#0B5147 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+html[data-theme="light"] .boot-line{background:linear-gradient(90deg,transparent,rgba(15,107,92,.55),transparent)}
+html[data-theme="light"] .boot-dust i{background:rgba(15,107,92,.4)}
+html[data-theme="light"] .boot-sub,html[data-theme="light"] .boot-tag,html[data-theme="light"] .boot-hint{color:rgba(20,23,26,.62)}
+html[data-theme="light"] .boot-foot{color:#6B7280}
+html[data-theme="light"] .enter-btn{background:#14171A;color:#fff;border-color:#14171A;box-shadow:0 18px 40px -26px rgba(20,23,26,.8)}
+html[data-theme="light"] .enter-btn:hover{background:#0F6B5C;border-color:#0F6B5C}
