@@ -484,14 +484,14 @@ input[type=color]{width:38px;height:30px;border:1px solid var(--line);border-rad
 #soFrame video{width:100%;height:100%;object-fit:contain;background:#05060f}
 /* صندوق SRT لازم LTR عشان التوقيتات متقلبش */
 #capText{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.9}
-/* آخر عناصر القائمة اليمنى متتخباش تحت شريط الاستوديوهات */
-.rail{padding-bottom:104px}
+/* آخر عناصر القائمة اليمنى متتخباش تحت شريط الاستوديوهات — القايمة بتنتهي فوق الشريط */
+.rail{padding-bottom:24px;margin-bottom:92px}
 /* وسوم الميزات المكررة جوه الكارت */
 .tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}
 .tag{font-size:10px;padding:2px 8px;border-radius:999px;background:rgba(201,162,92,.12);
   border:1px solid rgba(201,162,92,.32);color:#e8c98e;white-space:nowrap}
 /* وضع بسيط: كروت HTML عادية لو الـ3D أو الـCDN مش متاح */
-.fallback-wall{position:absolute;inset:0;z-index:4;overflow:auto;padding:20px 16px 30px;
+.fallback-wall{position:absolute;inset:0;z-index:4;overflow:auto;padding:20px 16px 100px;
   display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;align-content:start;
   background:radial-gradient(90% 70% at 50% 0%,#0b1024,#05060f 70%)}
 .fallback-wall[hidden]{display:none}
@@ -508,7 +508,7 @@ input[type=color]{width:38px;height:30px;border:1px solid var(--line);border-rad
 .fb-card span{font-size:11.5px;color:#c9a25c}
 .fb-card em{font-style:normal;font-size:11px;color:rgba(236,232,222,.5);line-height:1.6}
 @media (max-width:900px){
-  .rail{padding-bottom:8px}
+  .rail{padding-bottom:8px;margin-bottom:0}
   #soFrame{height:min(52vh,420px)}
   .fallback-wall{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));padding:12px 10px 96px;gap:10px}
 }
