@@ -9,7 +9,7 @@
 
   /* الأحجام دي من ملفات الموديلات نفسها (onnx quantized) */
   AI.MODELS = {
-    bg: { id: 'Xenova/modnet', name: 'MODNet — تقسيم الشخص عن الخلفية', mb: 6.6, ar: '٦.٦ ميجا' },
+    bg: { id: 'Xenova/modnet', name: 'MODNet — تقسيم الشخص عن الخلفية', mb: 25.9, ar: '٢٥.٩ ميجا' },
     up: { id: 'Xenova/swin2SR-lightweight-x2-64', name: 'Swin2SR — تكبير ×٢', mb: 7.1, ar: '٧.١ ميجا' },
     stt: { id: 'onnx-community/whisper-tiny', name: 'Whisper tiny — كلام لنص', mb: 40.8, ar: '٤١ ميجا' },
     ocr: { id: 'tesseract ara+eng', name: 'Tesseract — قراءة نص من صورة', mb: 6.2, ar: '٦.٢ ميجا' }
@@ -60,7 +60,7 @@
     if (pipes[key]) return pipes[key];
     const m = await ensureTJS(onp);
     const cb = progressMapper(onp, label, 0.05, 0.55);
-    pipes[key] = await m.pipeline(task, model, { dtype: 'q8', progress_callback: cb });
+    pipes[key] = await m.pipeline(task, model, { dtype: (task === 'image-segmentation' ? 'fp32' : 'q8'), progress_callback: cb });
     return pipes[key];
   }
 
