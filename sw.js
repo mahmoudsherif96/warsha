@@ -1,5 +1,5 @@
 /* ورشة — service worker */
-const V = 'warsha-v11';
+const V = 'warsha-v17';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './studios.js',
   './catalog.json', './features.json', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png',
@@ -8,7 +8,10 @@ const SHELL = ['./', './index.html', './styles.css', './app.js', './studios.js',
   './atlas.html', './tools.html', './atlas-v4.html',
   './templates.html', './templates-v2.html', './templates.js', './templates-app2.js', './templates-packs.js', './presets.js', './render_engine.js',
   /* أدوات جوّه التطبيق */
-  './intools-tools.js', './intools-ai.js', './intools-ui.js', './intools-worker.js', './intools-gen.js', './lib/qrcode.js', './lib/lame.min.js'];
+  './intools-tools.js', './intools-tools2.js', './intools-tools3.js', './intools-tools4.js',
+  './intools-tools5.js', './intools-tools6.js', './intools-tools7.js', './intools-tools8.js',
+  './intools-tools9.js', './intools-smart.js', './intools-ai.js', './intools-ui.js',
+  './intools-worker.js', './intools-gen.js', './lib/qrcode.js', './lib/lame.min.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
