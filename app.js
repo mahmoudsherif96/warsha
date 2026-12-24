@@ -738,31 +738,18 @@ $('#eGo').onclick = async () => {
       } catch (e) { played = false; }
       const fps = 24;
       if (played) {
-        let targetDur = Math.max(0.2, (en - st) / (ed.speed || 1));
-        if (!isFinite(targetDur)) targetDur = 5;
+        /* الدقة: بنقف على وقت الفيديو نفسه (en) مش على الساعة، وبنقفل التسجيل فورًا —
+           الـ«لحاق» القديم كان بيزوّد فريمات زيادة فالمدة تطلع أطول من المطلوب */
+        const stopAt = en - 0.02;
+        const guardMs = Math.max(4000, (en - st) * 1000 * 2 + 6000);
         const t0 = performance.now();
-        let f = 0;
-        while (true) {
-          const el = (performance.now() - t0) / 1000;
-          if (el >= targetDur || eVideo.ended) break;
-          if (el > targetDur + 6) break;                  /* حرس: مستحيل نعلّق أكتر من كده */
+        while (eVideo.currentTime < stopAt && !eVideo.ended) {
           applyBlend(eVideo.currentTime, st);
           drawEditorFrame();
-          f++;
-          /* إيقاع بالفريم مش بنوم ثابت: ٢٤ فريم/ث بالظبط */
-          const wait = t0 + (f * 1000 / fps) - performance.now();
-          await new Promise(r => setTimeout(r, Math.max(0, wait)));
+          await new Promise(r => setTimeout(r, 1000 / fps));
+          if (performance.now() - t0 > guardMs) break;
         }
         eVideo.pause();
-        if (eVideo.currentTime < en - 0.05) {          // كمل بالـseek لو وقف بدري
-          const rest = Math.max(2, Math.round(((en - eVideo.currentTime) / (ed.speed || 1)) * fps));
-          for (let f = 0; f < rest; f++) {
-            eVideo.currentTime = Math.min(en, eVideo.currentTime + 1 / fps);
-            await new Promise(r => { let fin = false; const d = () => { if (!fin) { fin = true; r(); } }; eVideo.onseeked = d; setTimeout(d, 300); });
-            applyBlend(eVideo.currentTime, st); drawEditorFrame();
-            await new Promise(r => setTimeout(r, 1000 / fps));
-          }
-        }
       } else {
         const frames = Math.min(30 * 120, Math.max(2, Math.round(((en - st) / (ed.speed || 1)) * fps)));
         for (let f = 0; f < frames; f++) {
@@ -788,10 +775,16 @@ $('#eGo').onclick = async () => {
     /* ملاحظة: باتش كتابة Duration لسه تحت التجربة — مش مفعّل لحد ما يعدّي الاختبار
        (نسخة تحت التجربة كانت بتخرّب الملف، فالأمان إن التصدير يفضل زي ما هو دلوقتي) */
     const url = URL.createObjectURL(blob);
-    const v = $('#vOut'); v.src = url; $('#vDl').href = url;
-    $('#vDl').setAttribute('download', 'warsha-edit-' + Date.now().toString().slice(-5) + '.' + ext);
+    const name = 'warsha-edit-' + Date.now().toString().slice(-5) + '.' + ext;
+    /* النتيجة جوّه تاب المونتاج نفسه — مفيش تحويل لأي تاب تاني */
+    const eo = $('#eOut'), ef = $('#eOutFrame'), edl = $('#eDl');
+    if (eo) { eo.src = url; ef.hidden = false; eo.play().catch(() => {}); }
+    if (edl) { edl.href = url; edl.hidden = false; edl.setAttribute('download', name); }
+    const info = $('#eOutInfo');
+    if (info) info.textContent = 'ملف ' + ext.toUpperCase() + ' · ' + Math.round(blob.size / 1024) + ' كيلوبايت · ' + mime.replace('video/', '');
+    const v = $('#vOut'); if (v) v.src = url;
     $('#eStatus').textContent = 'خلص — ملف ' + ext.toUpperCase() + ' ' + Math.round(blob.size / 1024) +
-      ' كيلوبايت في تاب «مولّد الفيديو» (كوديك: ' + mime.replace('video/', '') + ').';
+      ' كيلوبايت. المشغّل تحت الكانفس، وزرار التنزيل تحته.';
     if (audioCtx) audioCtx.close();
   } catch (err) {
     $('#eStatus').textContent = 'حصل خطأ: ' + err.message;
