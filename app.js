@@ -737,8 +737,57 @@ function transFX(id, t, st, en, F, W, H) {
   return out;
 }
 window.__transSpec = transSpec;
+
+/* ---------- محرك المرجع: فلتر بالبكسل + انتقالات canvas ---------- */
+let _fOut = null, _fW = 0, _fH = 0;
+function applyLutPixels(W, H, params) {
+  const R = window.WarshaRender;
+  if (!R || !R.applyFilter || !params) return false;
+  const img = cx.getImageData(0, 0, W, H);
+  if (!_fOut || _fW !== W || _fH !== H) { _fOut = new ImageData(W, H); _fW = W; _fH = H; }
+  R.applyFilter(img.data, _fOut.data, W, H, params);
+  cx.putImageData(_fOut, 0, 0);
+  return true;
+}
+let _trA = null, _trB = null, _trT1 = null, _trT2 = null, _trClip = -1, _trKey = '';
+function trCanvas(c, W, H) {
+  if (!c) c = document.createElement('canvas');
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  return c;
+}
 function drawEditorFrame() {
   const W = ck.width, H = ck.height;
+  const _R = window.WarshaRender;
+  const _trSpec = (window.__TRANS_REG || {})[($('#eTrans') && $('#eTrans').value) || 'cut'];
+  if (_R && _R.drawTrans && _trSpec && _trSpec.type && eVideo.videoWidth) {
+    try {
+      const st0 = clipStart(), en0 = clipEnd() || eVideo.duration || 0;
+      const t0 = eVideo.currentTime;
+      const dur = Math.max(0.08, Math.min(2.5, (_trSpec.duration || 800) / 1000));
+      const p = Math.max(0, Math.min(1, (t0 - st0) / dur));
+      _trB = trCanvas(_trB, W, H);
+      _trA = trCanvas(_trA, W, H);
+      _trT1 = trCanvas(_trT1, W, H);
+      _trT2 = trCanvas(_trT2, W, H);
+      const bctx = _trB.getContext('2d');
+      bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.filter = 'none'; bctx.globalAlpha = 1;
+      bctx.clearRect(0, 0, W, H);
+      bctx.drawImage(eVideo, 0, 0, W, H);
+      const key = (eVideo.currentSrc || '') + '|' + st0.toFixed(2);
+      if (_trClip !== key) {
+        const actx = _trA.getContext('2d');
+        actx.setTransform(1, 0, 0, 1, 0, 0); actx.clearRect(0, 0, W, H);
+        actx.drawImage(eVideo, 0, 0, W, H);
+        _trClip = key;
+      }
+      const q = Object.assign({}, _trSpec.params || {}, { type: _trSpec.type });
+      cx.setTransform(1, 0, 0, 1, 0, 0);
+      _R.drawTrans(ck, _trA, _trB, p, q, W, H, _trT1, _trT2);
+      const lut2 = LUTS[ed.lut];
+      if (lut2 && lut2.params) { try { applyLutPixels(W, H, lut2.params); } catch (e) {} }
+      return;
+    } catch (e) { if (window.__warshaErr) window.__warshaErr('TRANS: ' + e.message); }
+  }
   cx.filter = 'none';
   cx.fillStyle = $('#ckBg').value;
   cx.fillRect(0, 0, W, H);
@@ -752,7 +801,9 @@ function drawEditorFrame() {
   let a = fx.a, sc = fx.sc;
   cx.save();
   if (fx.clip) { cx.beginPath(); cx.rect(fx.clip[0], fx.clip[1], fx.clip[2], fx.clip[3]); cx.clip(); }
-  let f = (LUTS[ed.lut] && LUTS[ed.lut].f) || 'none';
+  const _lut = LUTS[ed.lut] || null;
+  const _pix = !!(_lut && _lut.params && window.WarshaRender);
+  let f = (_pix ? 'none' : ((_lut && _lut.f) || 'none'));
   if (fx.blur > 0.05) f = (f === 'none' ? '' : f + ' ') + 'blur(' + fx.blur.toFixed(2) + 'px)';
   cx.filter = f || 'none';
   const dw = W * sc, dh = H * sc;
@@ -763,6 +814,8 @@ function drawEditorFrame() {
   if (sc !== 1 || fx.dx || fx.dy) cx.drawImage(eVideo, dx, dy, dw, dh);
   else cx.drawImage(eVideo, 0, 0, W, H);
   cx.restore();
+  /* الفلتر من filters.json: نفس pipeline المرجع بالبكسل */
+  if (_pix) { try { applyLutPixels(W, H, _lut.params); } catch (e) {} }
   if (a > 0.001) {
     const c = fx.color || [0, 0, 0];
     cx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${Math.min(1, a)})`;
