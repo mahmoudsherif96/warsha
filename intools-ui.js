@@ -298,9 +298,9 @@
         box.appendChild(f);
         continue;
       }
-      if (inp.t === 'image' || inp.t === 'video' || inp.t === 'audio' || inp.t === 'images' || inp.t === 'audioFiles' || inp.t === 'videos' || inp.t === 'textfile') {
+      if (inp.t === 'image' || inp.t === 'video' || inp.t === 'audio' || inp.t === 'images' || inp.t === 'audioFiles' || inp.t === 'videos' || inp.t === 'textfile' || inp.t === 'file') {
         const multi = inp.t === 'images' || inp.t === 'audioFiles' || inp.t === 'videos';
-        const acc = inp.t === 'image' || inp.t === 'images' ? 'image/*' : inp.t === 'video' || inp.t === 'videos' ? 'video/*' : inp.t === 'audio' || inp.t === 'audioFiles' ? 'audio/*,video/*' : '.srt,text/plain,application/json,.csv,.txt';
+        const acc = inp.t === 'image' || inp.t === 'images' ? 'image/*' : inp.t === 'video' || inp.t === 'videos' ? 'video/*' : inp.t === 'audio' || inp.t === 'audioFiles' ? 'audio/*,video/*' : inp.t === 'file' ? (inp.accept || 'application/pdf,.pdf') : '.srt,text/plain,application/json,.csv,.txt';
         const cur = state.files[inp.k];
         const label = cur ? (multi ? cur.map(x => x.name).join(' · ') : cur.name) : 'اختار ملف' + (multi ? ' (تقدر تختار أكتر من واحد)' : '');
         f.innerHTML = lab + `<label class="itw-drop${cur ? ' has' : ''}"><input type="file" hidden ${multi ? 'multiple' : ''} accept="${acc}"><span>${esc(label)}</span></label>`;
