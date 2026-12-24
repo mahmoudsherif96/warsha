@@ -640,19 +640,103 @@ const LUTS = [
   { n: 'حلم ناعم', f: 'brightness(1.1) saturate(1.05) blur(.4px)' },
 ];
 if (!ed.lut) ed.lut = 0;
+let lutBtns = [];
+function syncLuts() { lutBtns.forEach((b, i) => b.classList.toggle('on', i === ed.lut)); }
 function buildLuts() {
   const box = $('#luts'); if (!box) return;
-  box.innerHTML = '';
+  box.innerHTML = ''; lutBtns = [];
+  const frag = document.createDocumentFragment();
   LUTS.forEach((l, i) => {
     const b = document.createElement('button');
-    b.className = 'lut' + (i === ed.lut ? ' on' : '');
-    b.textContent = l.n;
-    b.onclick = () => { ed.lut = i; buildLuts(); drawEditorFrame(); };
-    box.appendChild(b);
+    b.className = 'lut'; b.textContent = l.n; b.dataset.i = i;
+    b.style.contentVisibility = 'auto'; b.style.containIntrinsicSize = 'auto 30px';
+    frag.appendChild(b); lutBtns.push(b);
   });
+  box.appendChild(frag);
+  syncLuts();
+  /* مربع بحث للفلاتر — بيظهر بس لما الفلاتر تبقى كتير */
+  const q = $('#lutQ');
+  if (q) {
+    q.hidden = LUTS.length <= 40;
+    if (!q.dataset.wired) {
+      q.dataset.wired = '1';
+      q.addEventListener('input', () => {
+        const v = q.value.trim().toLowerCase();
+        lutBtns.forEach((b, i) => {
+          const hit = !v || (LUTS[i].n || '').toLowerCase().includes(v);
+          b.style.display = hit ? '' : 'none';
+        });
+      });
+    }
+  }
 }
+(function wireLutBox() {
+  const box = $('#luts'); if (!box) return;
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('.lut'); if (!b) return;
+    ed.lut = +b.dataset.i; syncLuts(); drawEditorFrame();
+  });
+})();
+window.__LUTS = LUTS; window.__rebuildLuts = buildLuts;
 /* لازم بعد تعريف LUTS — قبل كده كان بيضرب ReferenceError ويتخفي في try/catch */
 try { buildLuts(); } catch (e) { window.__warshaErr('LUT: ' + e.message); }
+
+/* ---------- محرك الانتقالات: عائلات مدعومة + سجل جاي من transitions.json ---------- */
+function transSpec(id) {
+  const R = (window.__TRANS_REG && window.__TRANS_REG[id]) || null;
+  if (R && R.family) return R;
+  const s = String(id || 'cut').toLowerCase();
+  if (/fade[\s_-]?in|ظهور/.test(s)) return { family: 'fadein' };
+  if (/fade|تلاش/.test(s)) return { family: 'fade' };
+  if (/zoom|زوم|زووم|تقريب/.test(s)) return { family: 'zoom' };
+  if (/slide|push|سحب|انزلاق|زحف/.test(s)) return { family: 'slide' };
+  if (/wipe|مسح|كنس/.test(s)) return { family: 'wipe' };
+  if (/blur|ضباب|تغبيش/.test(s)) return { family: 'blur' };
+  if (/rot|spin|دوران|لف/.test(s)) return { family: 'rotate' };
+  if (/pulse|نبض/.test(s)) return { family: 'pulse' };
+  if (/flash|وميض|أبيض|ابيض/.test(s)) return { family: 'flash' };
+  return { family: 'cut' };
+}
+function transFX(id, t, st, en, F, W, H) {
+  const spec = transSpec(id);
+  const fam = spec.family || 'cut';
+  const amt = typeof spec.amount === 'number' ? Math.max(0.05, Math.min(3, spec.amount)) : 1;
+  const dur = Math.max(0.06, Math.min(F, (typeof spec.dur === 'number' ? spec.dur : F)));
+  const span = Math.max(0.001, en - st);
+  const p = Math.min(1, Math.max(0, (t - st) / span));
+  const inE = t - st < dur ? 1 - (t - st) / dur : 0;
+  const outE = en - t < dur ? 1 - (en - t) / dur : 0;
+  const e = Math.max(inE, outE);
+  const out = { a: 0, sc: 1, dx: 0, dy: 0, rot: 0, blur: 0, clip: null, color: null };
+  const dir = spec.dir || 'left';
+  switch (fam) {
+    case 'fade': out.a = e * amt; break;
+    case 'fadein': out.a = inE * amt; break;
+    case 'zoom': out.sc = 1 + 0.08 * amt * (1 - p); break;
+    case 'slide': {
+      const off = e * amt * 0.4 * W;
+      if (dir === 'right') out.dx = -off; else if (dir === 'up') out.dy = off;
+      else if (dir === 'down') out.dy = -off; else out.dx = off;
+      break;
+    }
+    case 'wipe': {
+      const frac = 1 - Math.min(1, e * amt);
+      if (frac <= 0.001) out.clip = null;
+      else if (dir === 'right') out.clip = [0, 0, W * frac, H];
+      else if (dir === 'up') out.clip = [0, H * (1 - frac), W, H * frac];
+      else if (dir === 'down') out.clip = [0, 0, W, H * frac];
+      else out.clip = [W * (1 - frac), 0, W * frac, H];
+      break;
+    }
+    case 'blur': out.blur = e * amt * 9; break;
+    case 'rotate': out.rot = e * amt * 0.10; out.sc = 1 + 0.06 * e * amt; break;
+    case 'pulse': out.sc = 1 + 0.05 * amt * Math.sin(p * Math.PI * 6); break;
+    case 'flash': out.a = e * amt; out.color = [255, 255, 255]; break;
+    default: break;
+  }
+  return out;
+}
+window.__transSpec = transSpec;
 function drawEditorFrame() {
   const W = ck.width, H = ck.height;
   cx.filter = 'none';
@@ -664,26 +748,26 @@ function drawEditorFrame() {
   const st = clipStart(), en = clipEnd() || eVideo.duration || 0;
   const t = eVideo.currentTime;
   const F = Math.min(0.45, Math.max(0.12, (en - st) / 4));
-  let a = 0, sc = 1;
-  if (tr === 'zoom') {
-    const p = Math.min(1, Math.max(0, (t - st) / Math.max(0.001, en - st)));
-    sc = 1.06 - 0.06 * p;
-  }
-  if (tr === 'fadein' && t - st < F) a = 1 - (t - st) / F;
-  if (tr === 'fade') {
-    if (t - st < F) a = 1 - (t - st) / F;
-    if (en - t < F) a = Math.max(a, 1 - (en - t) / F);
-  }
+  const fx = transFX(tr, t, st, en, F, W, H);
+  let a = fx.a, sc = fx.sc;
   cx.save();
-  cx.filter = (LUTS[ed.lut] && LUTS[ed.lut].f) || 'none';
-  if (sc !== 1) {
-    const dw = W * sc, dh = H * sc;
-    cx.drawImage(eVideo, (W - dw) / 2, (H - dh) / 2, dw, dh);
-  } else {
-    cx.drawImage(eVideo, 0, 0, W, H);
+  if (fx.clip) { cx.beginPath(); cx.rect(fx.clip[0], fx.clip[1], fx.clip[2], fx.clip[3]); cx.clip(); }
+  let f = (LUTS[ed.lut] && LUTS[ed.lut].f) || 'none';
+  if (fx.blur > 0.05) f = (f === 'none' ? '' : f + ' ') + 'blur(' + fx.blur.toFixed(2) + 'px)';
+  cx.filter = f || 'none';
+  const dw = W * sc, dh = H * sc;
+  const dx = (W - dw) / 2 + (fx.dx || 0), dy = (H - dh) / 2 + (fx.dy || 0);
+  if (fx.rot) {
+    cx.translate(W / 2, H / 2); cx.rotate(fx.rot); cx.translate(-W / 2, -H / 2);
   }
+  if (sc !== 1 || fx.dx || fx.dy) cx.drawImage(eVideo, dx, dy, dw, dh);
+  else cx.drawImage(eVideo, 0, 0, W, H);
   cx.restore();
-  if (a > 0.001) { cx.fillStyle = `rgba(0,0,0,${a})`; cx.fillRect(0, 0, W, H); }
+  if (a > 0.001) {
+    const c = fx.color || [0, 0, 0];
+    cx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${Math.min(1, a)})`;
+    cx.fillRect(0, 0, W, H);
+  }
   /* الدمج بين المقاطع في التصدير */
   if (blendSrc && blendA > 0.001) {
     cx.globalAlpha = Math.min(1, blendA);
