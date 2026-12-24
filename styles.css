@@ -374,7 +374,7 @@ input[type=color]{width:38px;height:30px;border:1px solid var(--line);border-rad
 }
 
 /* ---------- استوديوهات ---------- */
-.studios{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);
+.studios{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,1fr);
   gap:1px;background:linear-gradient(180deg,rgba(8,12,24,.55),rgba(6,9,18,.96));
   border-top:1px solid rgba(201,162,92,.35);backdrop-filter:blur(14px);transition:transform .35s ease,opacity .35s ease}
 .studios.hide{transform:translateY(110%);opacity:0;pointer-events:none}
@@ -852,3 +852,18 @@ html[data-theme="light"] .tool .goext.in{background:#E8F7EE;border-color:rgba(21
 .tool.inapp{background:rgba(47,208,122,.06);border-color:rgba(47,208,122,.35);cursor:pointer;text-align:start;
   font-family:inherit;color:inherit;width:100%}
 html[data-theme="light"] .tool.inapp{background:#F3FBF6;border-color:rgba(21,128,61,.28)}
+
+
+/* ---------- البار السفلي: ٦ أقسام · موبايل مضغوط و ديسكتوب كبسولة ---------- */
+@media (max-width: 620px){
+  .st-btn{padding:9px 2px 11px;gap:2px}
+  .st-btn b{font-size:12px}
+  .st-btn span{display:none}
+  .st-btn i{font-size:16px}
+}
+@media (min-width: 900px){
+  .studios{left:50%;right:auto;transform:translateX(-50%);width:min(780px,92vw);
+    border-radius:18px 18px 0 0;border:1px solid rgba(201,162,92,.35);border-bottom:0;
+    box-shadow:0 -10px 30px rgba(0,0,0,.35)}
+  .studios.hide{transform:translate(-50%,110%)}
+}
