@@ -233,7 +233,7 @@ function renderFallback() {
   if (!box) return;
   const n = x => x.toLocaleString('ar-EG');
   box.hidden = false;
-  box.innerHTML = `<div class="fb-note">وضع بسيط — العرض الثلاثي الأبعاد مش محمّل على الجهاز ده (أو النت قطع الـCDN). كل حاجة شغالة زي ما هي.</div>` +
+  box.innerHTML = `<div class="fb-note">اختار قسم — كل أداة بتفتح في تاب جديد، من غير حساب ولا تحميل.</div>` +
     SECS.map(s => {
       const c = CAT.filter(t => t.sec === s.id).length;
       return `<button class="fb-card" data-sec="${s.id}"><i>${s.ico}</i><b>${s.ar}</b><span>${n(c)} أداة</span><em>${s.d}</em></button>`;
