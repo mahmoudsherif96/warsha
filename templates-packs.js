@@ -1,3 +1,474 @@
+/* ============ ورشة — كتالوج القوالب ============
+   الجزء الأول: القوالب القديمة المرسومة بالإيد (نصها الأصلي).
+   الجزء الثاني: قوالب مولّدة من النظام — تخطيط × لوحة ألوان × مقاس خط × حركة × نسبة أبعاد. */
+/* ---------- قوالب قديمة ---------- */
+/* ---------------- 1) بريق الذهب ---------------- */
+reg({
+  id: 'gold', name: 'بريق الذهب', cat: 'افتتاحيات', dur: 4,
+  ar: 'افتتاحية ذهبية بجزيئات واسم بيلمع',
+  fields: [
+    { k: 't1', label: 'الاسم', def: 'ورشة' },
+    { k: 't2', label: 'السطر تحت', def: 'MAHMOUD SHERIF' },
+    { k: 'c1', label: 'اللون', def: '#d8b26a', type: 'color' },
+    { k: 'c2', label: 'الخلفية', def: '#08080c', type: 'color' },
+  ],
+  draw(ctx, W, H, p, o) {
+    ctx.fillStyle = o.c2; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = radial(ctx, W, H, W / 2, H / 2, W * .75, 'rgba(216,178,106,.20)', 'rgba(0,0,0,0)');
+    ctx.fillRect(0, 0, W, H);
+    const r = rnd(7), n = 90;
+    for (let i = 0; i < n; i++) {
+      const x = r() * W, y = (1 - ((r() * 1.4 + p * .55) % 1)) * H, s = 1 + r() * 2.6;
+      ctx.globalAlpha = .18 + .55 * Math.abs(Math.sin(p * 6 + i));
+      ctx.fillStyle = o.c1; ctx.beginPath(); ctx.arc(x, y, s, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    const e = ease.out(clamp((p - .12) / .45));
+    const size = Math.min(W, H) * .17;
+    ctx.save();
+    ctx.translate(W / 2, H / 2);
+    ctx.scale(.94 + .06 * e, .94 + .06 * e);
+    ctx.globalAlpha = e;
+    ctx.filter = `blur(${(1 - e) * 12}px)`;
+    text(ctx, o.t1, 0, 0, { size, weight: 800, color: o.c1, spacing: 8, glow: 40 });
+    ctx.filter = 'none';
+    ctx.restore();
+    const lw = W * .22 * ease.out(clamp((p - .35) / .4));
+    ctx.strokeStyle = o.c1; ctx.globalAlpha = .75; ctx.lineWidth = Math.max(1, W / 900);
+    ctx.beginPath(); ctx.moveTo(W / 2 - lw, H / 2 + size * .62); ctx.lineTo(W / 2 + lw, H / 2 + size * .62); ctx.stroke();
+    text(ctx, o.t2, W / 2, H / 2 + size * .95, { size: Math.max(11, W * .016), weight: 400, color: 'rgba(255,255,255,.6)', spacing: 12, alpha: ease.out(clamp((p - .5) / .4)) });
+    vignette(ctx, W, H, .5);
+  }
+});
+
+/* ---------------- 2) نيون القاهرة ---------------- */
+reg({
+  id: 'neon', name: 'نيون القاهرة', cat: 'افتتاحيات', dur: 4,
+  ar: 'افتتاحية نيون بوميض وشبكة أرضية',
+  fields: [
+    { k: 't1', label: 'النص', def: 'ورشة' },
+    { k: 't2', label: 'السطر تحت', def: 'أدوات الصور والفيديو' },
+    { k: 'c1', label: 'لون النيون', def: '#ff3d8b', type: 'color' },
+    { k: 'c2', label: 'الخلفية', def: '#0b0614', type: 'color' },
+  ],
+  draw(ctx, W, H, p, o) {
+    ctx.fillStyle = grad(ctx, W, H, o.c2, '#000', 90); ctx.fillRect(0, 0, W, H);
+    const hz = H * .62;
+    ctx.strokeStyle = 'rgba(255,61,139,.22)'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 16; i++) {
+      const x = (i / 16 - .5) * W * 2.4;
+      ctx.beginPath(); ctx.moveTo(W / 2 + x * .12, hz); ctx.lineTo(W / 2 + x, H); ctx.stroke();
+    }
+    for (let i = 0; i < 12; i++) {
+      const q = ((i / 12) + p * .6) % 1;
+      const y = hz + Math.pow(q, 2.2) * (H - hz);
+      ctx.globalAlpha = .35 * (1 - q);
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = radial(ctx, W, H, W / 2, hz, W * .5, 'rgba(255,61,139,.28)', 'rgba(0,0,0,0)');
+    ctx.fillRect(0, 0, W, H);
+    const on = Math.sin(p * 42) > -.55 ? 1 : .35;
+    const size = fitText(ctx, o.t1, W * .78, Math.min(W, H) * .2);
+    ctx.save();
+    ctx.globalAlpha = clamp(p * 4) * on;
+    ctx.shadowColor = o.c1; ctx.shadowBlur = 34;
+    text(ctx, o.t1, W / 2, H * .42, { size, weight: 800, color: '#fff', spacing: 4 });
+    ctx.shadowBlur = 0; ctx.globalAlpha = .5 * on;
+    text(ctx, o.t1, W / 2 + 3, H * .42, { size, weight: 800, color: '#00e5ff', spacing: 4 });
+    ctx.restore();
+    text(ctx, o.t2, W / 2, H * .42 + size * .78, { size: Math.max(12, W * .019), weight: 500, color: o.c1, spacing: 6, alpha: ease.out(clamp((p - .3) / .4)) });
+    vignette(ctx, W, H, .6);
+  }
+});
+
+/* ---------------- 3) شرارة الضوء ---------------- */
+reg({
+  id: 'sweep', name: 'شرارة', cat: 'عناوين', dur: 3,
+  ar: 'عنوان بضوء بيعدّي عليه',
+  fields: [
+    { k: 't1', label: 'العنوان', def: 'توليد فيديو' },
+    { k: 't2', label: 'تحت العنوان', def: 'من نص أو صورة — مجانًا' },
+    { k: 'c1', label: 'اللون', def: '#8fd6ff', type: 'color' },
+    { k: 'c2', label: 'الخلفية', def: '#07090f', type: 'color' },
+  ],
+  draw(ctx, W, H, p, o) {
+    ctx.fillStyle = grad(ctx, W, H, o.c2, '#000', 115); ctx.fillRect(0, 0, W, H);
+    const size = fitText(ctx, o.t1, W * .8, Math.min(W, H) * .13);
+    const y = H * .5;
+    const e = ease.out(clamp(p / .35));
+    text(ctx, o.t1, W / 2, y, { size, weight: 800, color: 'rgba(255,255,255,.94)', alpha: e, spacing: 2 });
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+    const sx = (-.4 + (p * 1.9)) * W;
+    const g = ctx.createLinearGradient(sx - W * .18, 0, sx + W * .18, 0);
+    g.addColorStop(0, 'rgba(143,214,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(143,214,255,0)');
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.globalAlpha = .85 * clamp((p - .15) / .1) * clamp((1 - p) / .12);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+    const lw = W * .3 * ease.out(clamp((p - .2) / .45));
+    ctx.strokeStyle = o.c1; ctx.globalAlpha = .8; ctx.lineWidth = Math.max(1.2, W / 700);
+    ctx.beginPath(); ctx.moveTo(W / 2 - lw, y + size * .78); ctx.lineTo(W / 2 + lw, y + size * .78); ctx.stroke();
+    text(ctx, o.t2, W / 2, y + size * 1.15, { size: Math.max(12, W * .019), weight: 400, color: 'rgba(255,255,255,.62)', alpha: ease.out(clamp((p - .35) / .35)) });
+    vignette(ctx, W, H, .55);
+  }
+});
+
+/* ---------------- 4) بسيط ---------------- */
+reg({
+  id: 'minimal', name: 'بسيط', cat: 'عناوين', dur: 3,
+  ar: 'عنوان هادي بخطوط رفيعة',
+  fields: [
+    { k: 't1', label: 'العنوان', def: 'المونتاج' },
+    { k: 't2', label: 'السطر تحت', def: 'قص · دمج · كروما' },
+    { k: 'c1', label: 'اللون', def: '#ece8de', type: 'color' },
+    { k: 'c2', label: 'الخلفية', def: '#0d0e12', type: 'color' },
+  ],
+  draw(ctx, W, H, p, o) {
+    ctx.fillStyle = o.c2; ctx.fillRect(0, 0, W, H);
+    const e = ease.out(clamp(p / .5));
+    const size = fitText(ctx, o.t1, W * .7, Math.min(W, H) * .12);
+    const cy = H / 2;
+    ctx.strokeStyle = o.c1; ctx.globalAlpha = .5; ctx.lineWidth = Math.max(1, W / 1100);
+    const lw = W * .16 * e;
+    ctx.beginPath(); ctx.moveTo(W / 2 - lw, cy - size * .95); ctx.lineTo(W / 2 + lw, cy - size * .95); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(W / 2 - lw, cy + size * .95); ctx.lineTo(W / 2 + lw, cy + size * .95); ctx.stroke();
+    ctx.globalAlpha = 1;
+    text(ctx, o.t1, W / 2, cy, { size, weight: 500, color: o.c1, alpha: ease.out(clamp((p - .12) / .5)), spacing: 3 });
+    text(ctx, o.t2, W / 2, cy + size * 1.35, { size: Math.max(11, W * .016), weight: 400, color: 'rgba(236,232,222,.55)', alpha: ease.out(clamp((p - .4) / .4)), spacing: 5 });
+  }
+});
+
+/* ---------------- 5) سينمائي ---------------- */
+reg({
+  id: 'cine', name: 'سينمائي', cat: 'افتتاحيات', dur: 5,
+  ar: 'افتتاحية بأشرطة سينما وزوم بطيء',
+  fields: [
+    { k: 't1', label: 'العنوان', def: 'الحلقة الأولى' },
+    { k: 't2', label: 'السطر تحت', def: 'قصة من ورشة' },
+    { k: 'c1', label: 'اللون', def: '#f2dfb4', type: 'color' },
+    { k: 'c2', label: 'الخلفية', def: '#05060a', type: 'color' },
+  ],
+  draw(ctx, W, H, p, o) {
+    ctx.fillStyle = grad(ctx, W, H, '#101827', o.c2, 100); ctx.fillRect(0, 0, W, H);
+    const z = 1 + p * .12;
+    ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(z, z);
+    ctx.fillStyle = radial(ctx, W, H, W * .62, H * .38, W * .6, 'rgba(120,160,220,.22)', 'rgba(0,0,0,0)');
+    ctx.fillRect(-W, -H, W * 2, H * 2);
+    ctx.restore();
+    const bar = H * .1 * ease.out(clamp(p / .5));
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, bar); ctx.fillRect(0, H - bar, W, bar);
+    const size = fitText(ctx, o.t1, W * .74, Math.min(W, H) * .11);
+    text(ctx, o.t1, W / 2, H * .48, { size, weight: 500, color: o.c1, alpha: ease.out(clamp((p - .2) / .5)), spacing: 10, font: SERIF });
+    text(ctx, o.t2, W / 2, H * .48 + size * .92, { size: Math.max(11, W * .015), weight: 400, color: 'rgba(255,255,255,.55)', alpha: ease.out(clamp((p - .45) / .4)), spacing: 8 });
+    vignette(ctx, W, H, .7);
+  }
+});
+
+/* ---------------- 6) عدّ تنازلي ---------------- */
+reg({
+  id: 'countdown', name: 'عدّ تنازلي', cat: 'افتتاحيات', dur: 4,
+  ar: '٣ · ٢ · ١ قبل بداية الفيديو',
+  fields: [
+    { k: 't1', label: 'النص بعد العد', def: 'يلا بينا' },
+    { k: 'c1', label: 'اللون', def: '#e7b96a', type: 'color' },
+    { k: 'c2', label: 'الخلفية', def: '#0a0a10', type: 'color' },
+  ],
+  draw(ctx, W, H, p, o) {
+    ctx.fillStyle = o.c2; ctx.fillRect(0, 0, W, H);
+    const step = Math.min(2, Math.floor(p * 3));
+    const local = (p * 3) % 1;
+    const num = 3 - step;
+    const R = Math.min(W, H) * .22;
+    const cx0 = W / 2, cy0 = H / 2;
+    ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = Math.max(2, W / 260);
+    ctx.beginPath(); ctx.arc(cx0, cy0, R, 0, 7); ctx.stroke();
+    ctx.strokeStyle = o.c1; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(cx0, cy0, R, -Math.PI / 2, -Math.PI / 2 + 7 * local); ctx.stroke();
+    const s = R * (1.15 - .15 * ease.out(local));
+    text(ctx, String(num), cx0, cy0 + R * .04, { size: s, weight: 800, color: o.c1, alpha: clamp(1 - local * .35) });
+    if (p > .999) text(ctx, o.t1, cx0, cy0, { size: R * .5, weight: 800, color: '#fff' });
+    vignette(ctx, W, H, .55);
+  }
+});
+
+/* ---------------- 7) كابشن عربي ---------------- */
+reg({
+  id: 'lowerthird', name: 'كابشن عربي', cat: 'كابشن', dur: 5,
+  ar: 'شريط اسم ومهنة بيظهر تحت',
+  fields: [
+    { k: 't1', label: 'الاسم', def: 'محمود شريف' },
+    { k: 't2', label: 'الوصف', def: 'مصمم فيديو' },
+    { k: 'c1', label: 'اللون', def: '#c9a25c', type: 'color' },
+    { k: 'c2', label: 'الخلفية', def: '#0b0c11', type: 'color' },
+  ],
+  draw(ctx, W, H, p, o) {
+    ctx.fillStyle = grad(ctx, W, H, '#12141c', o.c2, 120); ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = radial(ctx, W, H, W * .7, H * .3, W * .5, 'rgba(201,162,92,.10)', 'rgba(0,0,0,0)');
+    ctx.fillRect(0, 0, W, H);
+    const inP = ease.out(clamp((p - .05) / .25)), outP = ease.out(clamp((p - .8) / .2));
+    const bw = W * .52, bh = H * .19, x = W - bw - W * .06 + (1 - inP) * bw * .4 + outP * bw * .5, y = H * .72;
+    ctx.globalAlpha = inP * (1 - outP);
+    ctx.fillStyle = 'rgba(10,11,16,.86)'; roundRect(ctx, x, y, bw, bh, bh * .12); ctx.fill();
+    ctx.fillStyle = o.c1; roundRect(ctx, x + bw - W * .006, y, W * .006, bh, 3); ctx.fill();
+    text(ctx, o.t1, x + bw - W * .028, y + bh * .38, { size: fitText(ctx, o.t1, bw * .78, bh * .34), weight: 700, color: '#fff', align: 'right' });
+    text(ctx, o.t2, x + bw - W * .028, y + bh * .72, { size: bh * .17, weight: 400, color: o.c1, align: 'right', spacing: 1 });
+    ctx.globalAlpha = 1;
+    vignette(ctx, W, H, .5);
+  }
+});
+
+/* ---------------- 8) كابشن كاريوكي ---------------- */
+reg({
+  id: 'karaoke', name: 'كابشن كاريوكي', cat: 'كابشن', dur: 6,
+  ar: 'الكلام بيظهر كلمة كلمة مع الصوت',
+  fields: [
+    { k: 't1', label: 'الجملة', def: 'كل أداة مجانية في مكان واحد' },
+    { k: 'c1', label: 'لون الكلمة', def: '#ffd479', type: 'color' },
+    { k: 'c2', label: 'الخلفية', def: '#08090d', type: 'color' },
+  ],
+  draw(ctx, W, H, p, o) {
+    ctx.fillStyle = o.c2; ctx.fillRect(0, 0, W, H);
+    const words = o.t1.trim().split(/\s+/).filter(Boolean);
+    const size = Math.min(W, H) * .1;
+    ctx.font = `800 ${size}px ${FONT}`;
+    const gaps = size * .28;
+    const widths = words.map(w => ctx.measureText(w).width);
+    const total = widths.reduce((a, b) => a + b, 0) + gaps * (words.length - 1);
+    let x = W / 2 + total / 2, y = H * .62;
+    const idx = Math.min(words.length - 1, Math.floor(p * words.length * 1.05));
+    words.forEach((w, i) => {
+      const shown = i <= idx;
+      const isCur = i === idx;
+      const ww = widths[i];
+      const sc = isCur ? 1 + .06 * Math.sin(clamp((p * words.length * 1.05 - idx)) * Math.PI) : 1;
+      ctx.save();
+      ctx.translate(x - ww / 2, y); ctx.scale(sc, sc);
+      text(ctx, w, 0, 0, { size, weight: 800, color: isCur ? o.c1 : '#fff', alpha: shown ? 1 : 0 });
+      ctx.restore();
+      x -= ww + gaps;
+    });
+    ctx.fillStyle = 'rgba(255,212,121,.18)'; ctx.fillRect(W * .12, H * .78, W * .76 * clamp(p * 1.05), Math.max(2, H * .006));
+    ctx.fillStyle = o.c1; ctx.fillRect(W * .12, H * .78, W * .76 * clamp(p * 1.05), Math.max(2, H * .006));
+  }
+});
+
+/* ---------------- 9) عنوان تيك توك ---------------- */
+reg({
+  id: 'tiktok', name: 'عنوان تيك توك', cat: 'سوشيال', dur: 4,
+  ar: 'عنوان كبير بيتردّد — مناسب ٩:١٦',
+  fields: [
+    { k: 't1', label: 'العنوان', def: '٣ حاجات هتغير شغلك' },
+    { k: 't2', label: 'تحت العنوان', def: 'اسمع للآخر' },
+    { k: 'c1', label: 'اللون', def: '#ff4d6d', type: 'color' },
+    { k: 'c2', label: 'الخلفية', def: '#0a0710', type: 'color' },
+  ],
+  draw(ctx, W, H, p, o) {
+    ctx.fillStyle = grad(ctx, W, H, '#1a0d22', o.c2, 120); ctx.fillRect(0, 0, W, H);
+    const blobs = [[.25, .3, .34, o.c1], [.78, .62, .3, '#4d7cff'], [.5, .85, .26, '#ffb84d']];
+    blobs.forEach(([bx, by, br, c], i) => {
+      const ox = Math.sin(p * 3 + i) * W * .04, oy = Math.cos(p * 2.4 + i) * H * .03;
+      ctx.fillStyle = radial(ctx, W, H, W * bx + ox, H * by + oy, Math.max(W, H) * br, c + '55', 'rgba(0,0,0,0)');
+      ctx.fillRect(0, 0, W, H);
+    });
+    const e = ease.back(clamp((p - .06) / .3));
+    const lines = o.t1.split('\n');
+    const size = Math.min(W, H) * .12;
+    ctx.save(); ctx.translate(W / 2, H * .45); ctx.scale(e, e);
+    lines.forEach((ln, i) => {
+      text(ctx, ln, 0, (i - (lines.length - 1) / 2) * size * 1.15, { size, weight: 800, color: '#fff' });
+    });
+    ctx.restore();
+    const chip = ease.out(clamp((p - .35) / .3));
+    ctx.globalAlpha = chip;
+    ctx.font = `700 ${Math.max(12, W * .024)}px ${FONT}`;
+    const tw = ctx.measureText(o.t2).width + W * .07;
+    ctx.fillStyle = o.c1; roundRect(ctx, W / 2 - tw / 2, H * .66, tw, H * .075, H * .04); ctx.fill();
+    text(ctx, o.t2, W / 2, H * .66 + H * .0375, { size: Math.max(12, W * .024), weight: 700, color: '#12040a' });
+    ctx.globalAlpha = 1;
+  }
+});
+
+/* ---------------- 10) ستوري ---------------- */
+reg({
+  id: 'story', name: 'ستوري إنستجرام', cat: 'سوشيال', dur: 6,
+  ar: 'ستوري ٩:١٦ بشريط تقدم ودعوة',
+  fields: [
+    { k: 't1', label: 'العنوان', def: 'قوالب جاهزة' },
+    { k: 't2', label: 'السطر تحت', def: 'اختار وعدّل وصدّر' },
+    { k: 'c1', label: 'اللون', def: '#7fd6a0', type: 'color' },
+    { k: 'c2', label: 'الخلفية', def: '#06120e', type: 'color' },
+  ],
+  draw(ctx, W, H, p, o) {
+    ctx.fillStyle = grad(ctx, W, H, '#0b2a22', o.c2, 100); ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = radial(ctx, W, H, W * .5, H * .3, W * .7, 'rgba(127,214,160,.20)', 'rgba(0,0,0,0)');
+    ctx.fillRect(0, 0, W, H);
+    const pad = W * .06;
+    ctx.fillStyle = 'rgba(255,255,255,.16)'; roundRect(ctx, pad, pad * .8, W - pad * 2, Math.max(2, H * .004), 9); ctx.fill();
+    ctx.fillStyle = o.c1; roundRect(ctx, pad, pad * .8, (W - pad * 2) * clamp(p * 1.05), Math.max(2, H * .004), 9); ctx.fill();
+    const size = fitText(ctx, o.t1, W * .8, Math.min(W, H) * .13);
+    text(ctx, o.t1, W / 2, H * .46, { size, weight: 800, color: '#fff', alpha: ease.out(clamp(p / .25)) });
+    text(ctx, o.t2, W / 2, H * .46 + size * .85, { size: Math.max(12, W * .038), weight: 400, color: 'rgba(255,255,255,.7)', alpha: ease.out(clamp((p - .15) / .3)) });
+    const b = ease.out(clamp((p - .35) / .3));
+    ctx.globalAlpha = b;
+    const bw = W * .56, bh = H * .075;
+    ctx.fillStyle = o.c1; roundRect(ctx, W / 2 - bw / 2, H * .66, bw, bh, bh / 2); ctx.fill();
+    text(ctx, 'اعرف أكتر', W / 2, H * .66 + bh / 2, { size: Math.max(12, W * .036), weight: 700, color: '#04120c' });
+    ctx.globalAlpha = 1;
+  }
+});
+
+/* ---------------- 11) انتقال وميض ---------------- */
+reg({
+  id: 'flash', name: 'انتقال وميض', cat: 'انتقالات', dur: 1.2,
+  ar: 'وميض أبيض بين مشهدين',
+  fields: [{ k: 'c1', label: 'لون الوميض', def: '#ffffff', type: 'color' }, { k: 'c2', label: 'الخلفية', def: '#05060a', type: 'color' }],
+  draw(ctx, W, H, p, o) {
+    ctx.fillStyle = o.c2; ctx.fillRect(0, 0, W, H);
+    const a = Math.pow(Math.sin(p * Math.PI), .6);
+    ctx.save(); ctx.translate(W / 2, H / 2); const z = 1 + .35 * a; ctx.scale(z, z);
+    ctx.fillStyle = radial(ctx, W, H, 0, 0, Math.max(W, H) * .6, o.c1 + 'cc', 'rgba(0,0,0,0)');
+    ctx.fillRect(-W, -H, W * 2, H * 2); ctx.restore();
+    ctx.globalAlpha = a; ctx.fillStyle = o.c1; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+  }
+});
+
+/* ---------------- 12) انتقال شرائح ---------------- */
+reg({
+  id: 'slices', name: 'انتقال شرائح', cat: 'انتقالات', dur: 1.2,
+  ar: 'شرائح مايلة بتمسح الشاشة',
+  fields: [{ k: 'c1', label: 'اللون', def: '#c9a25c', type: 'color' }, { k: 'c2', label: 'الخلفية', def: '#05060a', type: 'color' }],
+  draw(ctx, W, H, p, o) {
+    ctx.fillStyle = o.c2; ctx.fillRect(0, 0, W, H);
+    const n = 5, sw = W / n * 1.6;
+    for (let i = 0; i < n; i++) {
+      const q = clamp((p - i * .07) / .6);
+      const e = ease.inOut(q);
+      const x = W + sw - e * (W + sw * 2) - i * W / n;
+      ctx.save();
+      ctx.fillStyle = i % 2 ? o.c1 : '#14161d';
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + sw, 0); ctx.lineTo(x + sw - H * .35, H); ctx.lineTo(x - H * .35, H); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+  }
+});
+
+/* ---------------- 13) انتقال جليتش ---------------- */
+reg({
+  id: 'glitch', name: 'انتقال جليتش', cat: 'انتقالات', dur: 1,
+  ar: 'تشويش وشرائح RGB بين المشاهد',
+  fields: [{ k: 'c1', label: 'اللون', def: '#00e5ff', type: 'color' }, { k: 'c2', label: 'الخلفية', def: '#0a0a12', type: 'color' }],
+  draw(ctx, W, H, p, o) {
+    ctx.fillStyle = o.c2; ctx.fillRect(0, 0, W, H);
+    const r = rnd(Math.floor(p * 30) + 3);
+    for (let i = 0; i < 26; i++) {
+      const y = r() * H, h = 2 + r() * H * .06, dx = (r() - .5) * W * .3 * (1 - p);
+      ctx.globalAlpha = .25 + r() * .55;
+      ctx.fillStyle = [o.c1, '#ff2d75', '#fff'][i % 3];
+      ctx.fillRect(dx, y, W, h);
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(0, 0, W, H);
+  }
+});
+
+/* ---------------- 14) لوغو ستينج ---------------- */
+reg({
+  id: 'logosting', name: 'لوغو ستينج', cat: 'لوغو', dur: 4,
+  ar: 'دايرة بتترسم واسمك بيظهر',
+  fields: [
+    { k: 't1', label: 'الاسم', def: 'ورشة' },
+    { k: 't2', label: 'تحت الاسم', def: 'WARSHA' },
+    { k: 'c1', label: 'اللون', def: '#c9a25c', type: 'color' },
+    { k: 'c2', label: 'الخلفية', def: '#07080c', type: 'color' },
+  ],
+  draw(ctx, W, H, p, o) {
+    ctx.fillStyle = o.c2; ctx.fillRect(0, 0, W, H);
+    const R = Math.min(W, H) * .17, cx0 = W / 2, cy0 = H * .45;
+    const ring = ease.inOut(clamp(p / .55));
+    ctx.strokeStyle = o.c1; ctx.lineWidth = Math.max(2, W / 420); ctx.lineCap = 'round';
+    ctx.globalAlpha = .9;
+    ctx.beginPath(); ctx.arc(cx0, cy0, R, -Math.PI / 2, -Math.PI / 2 + 7 * ring); ctx.stroke();
+    ctx.globalAlpha = .25; ctx.lineWidth = Math.max(1, W / 900);
+    ctx.beginPath(); ctx.arc(cx0, cy0, R * 1.22, 0, 7); ctx.stroke();
+    ctx.globalAlpha = 1;
+    const mark = ease.back(clamp((p - .25) / .3));
+    ctx.save(); ctx.translate(cx0, cy0); ctx.scale(mark, mark);
+    text(ctx, o.t1.slice(0, 1), 0, 0, { size: R * .95, weight: 800, color: o.c1 });
+    ctx.restore();
+    text(ctx, o.t1, W / 2, cy0 + R * 1.9, { size: fitText(ctx, o.t1, W * .6, Math.min(W, H) * .1), weight: 800, color: '#fff', alpha: ease.out(clamp((p - .45) / .3)), spacing: 6 });
+    text(ctx, o.t2, W / 2, cy0 + R * 2.6, { size: Math.max(10, W * .014), weight: 400, color: 'rgba(255,255,255,.5)', alpha: ease.out(clamp((p - .6) / .3)), spacing: 14 });
+    vignette(ctx, W, H, .5);
+  }
+});
+
+/* ---------------- 15) عرض وسعر ---------------- */
+reg({
+  id: 'price', name: 'عرض وسعر', cat: 'عروض', dur: 5,
+  ar: 'كارت سعر بعدّاد ودعوة للطلب',
+  fields: [
+    { k: 't1', label: 'العنوان', def: 'باقة المونتاج' },
+    { k: 't2', label: 'السعر', def: '1500' },
+    { k: 't3', label: 'تحت السعر', def: 'جنيه / فيديو' },
+    { k: 'c1', label: 'اللون', def: '#7fd6a0', type: 'color' },
+    { k: 'c2', label: 'الخلفية', def: '#070c0a', type: 'color' },
+  ],
+  draw(ctx, W, H, p, o) {
+    ctx.fillStyle = grad(ctx, W, H, '#0d1a16', o.c2, 100); ctx.fillRect(0, 0, W, H);
+    const e = ease.out(clamp(p / .3));
+    const cw = W * .62, ch = H * .62, x = (W - cw) / 2, y = (H - ch) / 2;
+    ctx.globalAlpha = e;
+    ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(.94 + .06 * e, .94 + .06 * e); ctx.translate(-W / 2, -H / 2);
+    ctx.fillStyle = 'rgba(12,20,17,.92)'; roundRect(ctx, x, y, cw, ch, H * .04); ctx.fill();
+    ctx.strokeStyle = 'rgba(127,214,160,.35)'; ctx.lineWidth = Math.max(1, W / 900); ctx.stroke();
+    text(ctx, o.t1, W / 2, y + ch * .2, { size: fitText(ctx, o.t1, cw * .8, ch * .12), weight: 700, color: 'rgba(255,255,255,.85)' });
+    const n = parseFloat(String(o.t2).replace(/[^\d.]/g, '')) || 0;
+    const shown = Math.round(n * ease.out(clamp((p - .15) / .55)));
+    text(ctx, String(shown), W / 2, y + ch * .5, { size: ch * .26, weight: 800, color: o.c1 });
+    text(ctx, o.t3, W / 2, y + ch * .68, { size: ch * .07, weight: 400, color: 'rgba(255,255,255,.6)' });
+    const b = ease.out(clamp((p - .55) / .3));
+    ctx.globalAlpha = e * b;
+    ctx.fillStyle = o.c1; roundRect(ctx, W / 2 - cw * .3, y + ch * .78, cw * .6, ch * .12, ch * .06); ctx.fill();
+    text(ctx, 'اطلب دلوقتي', W / 2, y + ch * .84, { size: ch * .055, weight: 700, color: '#04120c' });
+    ctx.restore();
+    ctx.globalAlpha = 1;
+    vignette(ctx, W, H, .45);
+  }
+});
+
+/* ---------------- 16) قبل وبعد ---------------- */
+reg({
+  id: 'ba', name: 'قبل وبعد', cat: 'عروض', dur: 5,
+  ar: 'مقارنة قبل/بعد بمقبض بيتحرك',
+  fields: [
+    { k: 't1', label: 'كلمة قبل', def: 'قبل' },
+    { k: 't2', label: 'كلمة بعد', def: 'بعد' },
+    { k: 'c1', label: 'اللون', def: '#c9a25c', type: 'color' },
+    { k: 'c2', label: 'الخلفية', def: '#08090d', type: 'color' },
+  ],
+  draw(ctx, W, H, p, o) {
+    const split = W * (.25 + .5 * ease.inOut(clamp((p - .1) / .7)));
+    ctx.fillStyle = '#20242e'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#3a4152';
+    for (let i = 0; i < 8; i++) { ctx.globalAlpha = .5; ctx.fillRect(0, i * H / 8, W, H / 16); }
+    ctx.globalAlpha = 1;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, split, H); ctx.clip();
+    ctx.fillStyle = grad(ctx, W, H, '#15171e', o.c2, 90); ctx.fillRect(0, 0, W, H);
+    text(ctx, o.t1, split / 2, H * .5, { size: Math.min(W, H) * .12, weight: 800, color: 'rgba(255,255,255,.35)' });
+    ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(split, 0, W - split, H); ctx.clip();
+    ctx.fillStyle = grad(ctx, W, H, '#2a2318', '#0d0f14', 90); ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = radial(ctx, W, H, W * .75, H * .5, W * .4, 'rgba(201,162,92,.25)', 'rgba(0,0,0,0)');
+    ctx.fillRect(0, 0, W, H);
+    text(ctx, o.t2, split + (W - split) / 2, H * .5, { size: Math.min(W, H) * .12, weight: 800, color: o.c1 });
+    ctx.restore();
+    ctx.fillStyle = '#fff'; ctx.fillRect(split - W * .002, 0, W * .004, H);
+    ctx.beginPath(); ctx.arc(split, H * .5, H * .045, 0, 7); ctx.fillStyle = '#fff'; ctx.fill();
+    text(ctx, '‹ ›', split, H * .5, { size: H * .045, weight: 700, color: '#111' });
+  }
+});
+/* ---------- حزم القوالب القديمة ---------- */
 /* ============ حزمة ١ — افتتاحيات ============ */
 (function () {
   const base = (t1, t2, c1, c2) => [
@@ -2560,3 +3031,1371 @@
       text(ctx, o.t1, W / 2, H * .88, { size: Math.min(W, H) * .04, weight: 800, color: '#fff', alpha: ease.out(clamp((p - .5) / .3)) });
     });
 })();
+
+/* ---------- مواصفات القوالب المولّدة ---------- */
+const SPECS = [
+{l:"c-center",p:"charcoal",ts:"poster",m:"blur",dur:6,asp:"16:9",name:"عنوان في النص · فحمي",ar:"كلمة صغيرة فوق، عنوان في النص، سطر تحت",v:{"t3":"النسخة الأولى","t1":"يلا بينا","t2":"أدوات الصور والفيديو"}},
+{l:"c-center",p:"plum",ts:"mega",m:"zoom",dur:6,asp:"16:9",name:"عنوان في النص · برقوقي",ar:"كلمة صغيرة فوق، عنوان في النص، سطر تحت",v:{"t3":"النسخة الأولى","t1":"كل حاجة مجانًا","t2":"استوديو صغير في جيبك"}},
+{l:"c-center",p:"teal",ts:"compact",m:"rise",dur:4,asp:"16:9",name:"عنوان في النص · فيروزي",ar:"كلمة صغيرة فوق، عنوان في النص، سطر تحت",v:{"t3":"٢٠٢٦","t1":"الحلقة الأولى","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-center",p:"midnight",ts:"compact",m:"zoom",dur:6,asp:"16:9",name:"عنوان في النص · ليلي",ar:"كلمة صغيرة فوق، عنوان في النص، سطر تحت",v:{"t3":"النسخة الأولى","t1":"كل حاجة مجانًا","t2":"مشروع جديد"}},
+{l:"c-center",p:"aubergine",ts:"editorial",m:"slide",dur:5,asp:"16:9",name:"عنوان في النص · باذنجاني",ar:"كلمة صغيرة فوق، عنوان في النص، سطر تحت",v:{"t3":"ابدأ","t1":"ابدأ من هنا","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-center",p:"rose",ts:"mega",m:"fade",dur:5,asp:"16:9",name:"عنوان في النص · وردي غامق",ar:"كلمة صغيرة فوق، عنوان في النص، سطر تحت",v:{"t3":"ابدأ","t1":"ابدأ من هنا","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-center",p:"ink",ts:"poster",m:"blur",dur:5,asp:"16:9",name:"عنوان في النص · حبري",ar:"كلمة صغيرة فوق، عنوان في النص، سطر تحت",v:{"t3":"ابدأ","t1":"ابدأ من هنا","t2":"أدوات الصور والفيديو"}},
+{l:"c-center",p:"paper",ts:"poster",m:"snap",dur:6,asp:"16:9",name:"عنوان في النص · ورقي",ar:"كلمة صغيرة فوق، عنوان في النص، سطر تحت",v:{"t3":"ورشة","t1":"من غير حساب","t2":"مشروع جديد"}},
+{l:"c-center",p:"graphite",ts:"mega",m:"slide",dur:6,asp:"16:9",name:"عنوان في النص · جرافيت",ar:"كلمة صغيرة فوق، عنوان في النص، سطر تحت",v:{"t3":"٢٠٢٦","t1":"الحلقة الأولى","t2":"استوديو صغير في جيبك"}},
+{l:"c-center",p:"rust",ts:"poster",m:"pop",dur:3,asp:"16:9",name:"عنوان في النص · صدئي",ar:"كلمة صغيرة فوق، عنوان في النص، سطر تحت",v:{"t3":"النسخة الأولى","t1":"يلا بينا","t2":"استوديو صغير في جيبك"}},
+{l:"c-center",p:"clay",ts:"poster",m:"pop",dur:5,asp:"16:9",name:"عنوان في النص · طيني",ar:"كلمة صغيرة فوق، عنوان في النص، سطر تحت",v:{"t3":"مجانًا","t1":"شغل نضيف","t2":"أدوات الصور والفيديو"}},
+{l:"c-center",p:"grape",ts:"mega",m:"wipe",dur:3,asp:"16:9",name:"عنوان في النص · عنبري",ar:"كلمة صغيرة فوق، عنوان في النص، سطر تحت",v:{"t3":"٢٠٢٦","t1":"أدوات في مكان واحد","t2":"استوديو صغير في جيبك"}},
+{l:"c-center",p:"navy",ts:"editorial",m:"snap",dur:3,asp:"16:9",name:"عنوان في النص · كحلي",ar:"كلمة صغيرة فوق، عنوان في النص، سطر تحت",v:{"t3":"٢٠٢٦","t1":"الحلقة الأولى","t2":"أدوات الصور والفيديو"}},
+{l:"c-center",p:"wine",ts:"mega",m:"zoom",dur:3,asp:"16:9",name:"عنوان في النص · نبيتي",ar:"كلمة صغيرة فوق، عنوان في النص، سطر تحت",v:{"t3":"ابدأ","t1":"ابدأ من هنا","t2":"مشروع جديد"}},
+{l:"c-center",p:"blush",ts:"mega",m:"zoom",dur:6,asp:"16:9",name:"عنوان في النص · وردي",ar:"كلمة صغيرة فوق، عنوان في النص، سطر تحت",v:{"t3":"ابدأ","t1":"ابدأ من هنا","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-center",p:"snow",ts:"mega",m:"wipe",dur:3,asp:"16:9",name:"عنوان في النص · ثلجي",ar:"كلمة صغيرة فوق، عنوان في النص، سطر تحت",v:{"t3":"ابدأ","t1":"شغل نضيف","t2":"استوديو صغير في جيبك"}},
+{l:"c-center",p:"olive",ts:"compact",m:"fade",dur:6,asp:"16:9",name:"عنوان في النص · زيتوني",ar:"كلمة صغيرة فوق، عنوان في النص، سطر تحت",v:{"t3":"ورشة","t1":"من غير حساب","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-center",p:"ivory",ts:"editorial",m:"slide",dur:5,asp:"16:9",name:"عنوان في النص · عاجي",ar:"كلمة صغيرة فوق، عنوان في النص، سطر تحت",v:{"t3":"٢٠٢٦","t1":"أدوات في مكان واحد","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-center",p:"sand",ts:"compact",m:"snap",dur:6,asp:"16:9",name:"عنوان في النص · رملي",ar:"كلمة صغيرة فوق، عنوان في النص، سطر تحت",v:{"t3":"جديد","t1":"كل حاجة مجانًا","t2":"استوديو صغير في جيبك"}},
+{l:"c-center",p:"cream",ts:"mega",m:"slide",dur:6,asp:"16:9",name:"عنوان في النص · كريمي",ar:"كلمة صغيرة فوق، عنوان في النص، سطر تحت",v:{"t3":"ورشة","t1":"من غير حساب","t2":"مشروع جديد"}},
+{l:"c-center",p:"mint",ts:"compact",m:"snap",dur:5,asp:"16:9",name:"عنوان في النص · نعناعي",ar:"كلمة صغيرة فوق، عنوان في النص، سطر تحت",v:{"t3":"ابدأ","t1":"شغل نضيف","t2":"استوديو صغير في جيبك"}},
+{l:"c-center",p:"ocean",ts:"poster",m:"pop",dur:6,asp:"16:9",name:"عنوان في النص · محيطي",ar:"كلمة صغيرة فوق، عنوان في النص، سطر تحت",v:{"t3":"ورشة","t1":"أدوات في مكان واحد","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-start",p:"cream",ts:"compact",m:"wipe",dur:3,asp:"16:9",name:"بداية السطر · كريمي",ar:"عنوان محاذي لليمين مع خط بيطول",v:{"t1":"ابدأ من هنا","t2":"استوديو صغير في جيبك","t3":"مجانًا"}},
+{l:"c-start",p:"mint",ts:"compact",m:"blur",dur:6,asp:"16:9",name:"بداية السطر · نعناعي",ar:"عنوان محاذي لليمين مع خط بيطول",v:{"t1":"من غير حساب","t2":"أدوات الصور والفيديو","t3":"٢٠٢٦"}},
+{l:"c-start",p:"ocean",ts:"mega",m:"fade",dur:3,asp:"16:9",name:"بداية السطر · محيطي",ar:"عنوان محاذي لليمين مع خط بيطول",v:{"t1":"من غير حساب","t2":"مشروع جديد","t3":"ورشة"}},
+{l:"c-start",p:"sky",ts:"compact",m:"snap",dur:6,asp:"16:9",name:"بداية السطر · سماوي",ar:"عنوان محاذي لليمين مع خط بيطول",v:{"t1":"شغل نضيف","t2":"أدوات الصور والفيديو","t3":"مجانًا"}},
+{l:"c-start",p:"forest",ts:"mega",m:"fade",dur:3,asp:"16:9",name:"بداية السطر · غابة",ar:"عنوان محاذي لليمين مع خط بيطول",v:{"t1":"يلا بينا","t2":"أدوات الصور والفيديو","t3":"جديد"}},
+{l:"c-start",p:"slate",ts:"compact",m:"blur",dur:6,asp:"16:9",name:"بداية السطر · أردوازي",ar:"عنوان محاذي لليمين مع خط بيطول",v:{"t1":"كل حاجة مجانًا","t2":"استوديو صغير في جيبك","t3":"النسخة الأولى"}},
+{l:"c-start",p:"cobalt",ts:"compact",m:"snap",dur:6,asp:"16:9",name:"بداية السطر · كوبالت",ar:"عنوان محاذي لليمين مع خط بيطول",v:{"t1":"فكرة","t2":"مشروع جديد","t3":"ابدأ"}},
+{l:"c-start",p:"mono",ts:"compact",m:"pop",dur:4,asp:"16:9",name:"بداية السطر · أبيض وأسود",ar:"عنوان محاذي لليمين مع خط بيطول",v:{"t1":"أدوات في مكان واحد","t2":"مشروع جديد","t3":"ورشة"}},
+{l:"c-start",p:"electric",ts:"compact",m:"fade",dur:6,asp:"16:9",name:"بداية السطر · كهربي",ar:"عنوان محاذي لليمين مع خط بيطول",v:{"t1":"يلا بينا","t2":"مشروع جديد","t3":"جديد"}},
+{l:"c-start",p:"charcoal",ts:"poster",m:"wipe",dur:6,asp:"16:9",name:"بداية السطر · فحمي",ar:"عنوان محاذي لليمين مع خط بيطول",v:{"t1":"أدوات في مكان واحد","t2":"استوديو صغير في جيبك","t3":"ورشة"}},
+{l:"c-start",p:"plum",ts:"mega",m:"pop",dur:5,asp:"16:9",name:"بداية السطر · برقوقي",ar:"عنوان محاذي لليمين مع خط بيطول",v:{"t1":"ورشة","t2":"بدون تسجيل ولا فلوس","t3":"النسخة الأولى"}},
+{l:"c-start",p:"teal",ts:"mega",m:"snap",dur:6,asp:"16:9",name:"بداية السطر · فيروزي",ar:"عنوان محاذي لليمين مع خط بيطول",v:{"t1":"ورشة","t2":"كل اللي محتاجه في متصفحك","t3":"جديد"}},
+{l:"c-start",p:"midnight",ts:"compact",m:"slide",dur:3,asp:"16:9",name:"بداية السطر · ليلي",ar:"عنوان محاذي لليمين مع خط بيطول",v:{"t1":"أدوات في مكان واحد","t2":"كل اللي محتاجه في متصفحك","t3":"ورشة"}},
+{l:"c-start",p:"aubergine",ts:"mega",m:"snap",dur:4,asp:"16:9",name:"بداية السطر · باذنجاني",ar:"عنوان محاذي لليمين مع خط بيطول",v:{"t1":"من غير حساب","t2":"بدون تسجيل ولا فلوس","t3":"٢٠٢٦"}},
+{l:"c-start",p:"rose",ts:"poster",m:"blur",dur:5,asp:"16:9",name:"بداية السطر · وردي غامق",ar:"عنوان محاذي لليمين مع خط بيطول",v:{"t1":"ابدأ من هنا","t2":"كل اللي محتاجه في متصفحك","t3":"ابدأ"}},
+{l:"c-start",p:"ink",ts:"compact",m:"blur",dur:4,asp:"16:9",name:"بداية السطر · حبري",ar:"عنوان محاذي لليمين مع خط بيطول",v:{"t1":"يلا بينا","t2":"أدوات الصور والفيديو","t3":"جديد"}},
+{l:"c-start",p:"paper",ts:"editorial",m:"pop",dur:3,asp:"16:9",name:"بداية السطر · ورقي",ar:"عنوان محاذي لليمين مع خط بيطول",v:{"t1":"ورشة","t2":"كل اللي محتاجه في متصفحك","t3":"النسخة الأولى"}},
+{l:"c-start",p:"graphite",ts:"mega",m:"rise",dur:3,asp:"16:9",name:"بداية السطر · جرافيت",ar:"عنوان محاذي لليمين مع خط بيطول",v:{"t1":"كل حاجة مجانًا","t2":"مشروع جديد","t3":"جديد"}},
+{l:"c-start",p:"rust",ts:"poster",m:"blur",dur:3,asp:"16:9",name:"بداية السطر · صدئي",ar:"عنوان محاذي لليمين مع خط بيطول",v:{"t1":"ورشة","t2":"استوديو صغير في جيبك","t3":"النسخة الأولى"}},
+{l:"c-start",p:"clay",ts:"compact",m:"slide",dur:5,asp:"16:9",name:"بداية السطر · طيني",ar:"عنوان محاذي لليمين مع خط بيطول",v:{"t1":"ابدأ من هنا","t2":"مشروع جديد","t3":"مجانًا"}},
+{l:"c-start",p:"grape",ts:"mega",m:"fade",dur:3,asp:"16:9",name:"بداية السطر · عنبري",ar:"عنوان محاذي لليمين مع خط بيطول",v:{"t1":"فكرة","t2":"كل اللي محتاجه في متصفحك","t3":"ابدأ"}},
+{l:"c-start",p:"navy",ts:"poster",m:"rise",dur:3,asp:"16:9",name:"بداية السطر · كحلي",ar:"عنوان محاذي لليمين مع خط بيطول",v:{"t1":"أدوات في مكان واحد","t2":"بدون تسجيل ولا فلوس","t3":"٢٠٢٦"}},
+{l:"c-mega",p:"clay",ts:"mega",m:"rise",dur:6,asp:"16:9",name:"حجم ضخم · طيني",ar:"عنوان مالئ الشاشة بحجم ضخم",v:{"t1":"ورشة","t2":"أدوات الصور والفيديو"}},
+{l:"c-mega",p:"grape",ts:"poster",m:"rise",dur:6,asp:"16:9",name:"حجم ضخم · عنبري",ar:"عنوان مالئ الشاشة بحجم ضخم",v:{"t1":"ابدأ من هنا","t2":"استوديو صغير في جيبك"}},
+{l:"c-mega",p:"navy",ts:"editorial",m:"slide",dur:4,asp:"16:9",name:"حجم ضخم · كحلي",ar:"عنوان مالئ الشاشة بحجم ضخم",v:{"t1":"شغل نضيف","t2":"مشروع جديد"}},
+{l:"c-mega",p:"wine",ts:"compact",m:"wipe",dur:6,asp:"16:9",name:"حجم ضخم · نبيتي",ar:"عنوان مالئ الشاشة بحجم ضخم",v:{"t1":"شغل نضيف","t2":"استوديو صغير في جيبك"}},
+{l:"c-mega",p:"blush",ts:"compact",m:"wipe",dur:4,asp:"16:9",name:"حجم ضخم · وردي",ar:"عنوان مالئ الشاشة بحجم ضخم",v:{"t1":"شغل نضيف","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-mega",p:"snow",ts:"compact",m:"rise",dur:5,asp:"16:9",name:"حجم ضخم · ثلجي",ar:"عنوان مالئ الشاشة بحجم ضخم",v:{"t1":"يلا بينا","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-mega",p:"olive",ts:"mega",m:"slide",dur:5,asp:"16:9",name:"حجم ضخم · زيتوني",ar:"عنوان مالئ الشاشة بحجم ضخم",v:{"t1":"ورشة","t2":"أدوات الصور والفيديو"}},
+{l:"c-mega",p:"ivory",ts:"compact",m:"fade",dur:6,asp:"16:9",name:"حجم ضخم · عاجي",ar:"عنوان مالئ الشاشة بحجم ضخم",v:{"t1":"من غير حساب","t2":"مشروع جديد"}},
+{l:"c-mega",p:"sand",ts:"mega",m:"blur",dur:6,asp:"16:9",name:"حجم ضخم · رملي",ar:"عنوان مالئ الشاشة بحجم ضخم",v:{"t1":"الحلقة الأولى","t2":"مشروع جديد"}},
+{l:"c-mega",p:"cream",ts:"compact",m:"fade",dur:4,asp:"16:9",name:"حجم ضخم · كريمي",ar:"عنوان مالئ الشاشة بحجم ضخم",v:{"t1":"يلا بينا","t2":"استوديو صغير في جيبك"}},
+{l:"c-mega",p:"mint",ts:"mega",m:"blur",dur:4,asp:"16:9",name:"حجم ضخم · نعناعي",ar:"عنوان مالئ الشاشة بحجم ضخم",v:{"t1":"أدوات في مكان واحد","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-mega",p:"ocean",ts:"poster",m:"slide",dur:6,asp:"16:9",name:"حجم ضخم · محيطي",ar:"عنوان مالئ الشاشة بحجم ضخم",v:{"t1":"أدوات في مكان واحد","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-mega",p:"sky",ts:"compact",m:"fade",dur:3,asp:"16:9",name:"حجم ضخم · سماوي",ar:"عنوان مالئ الشاشة بحجم ضخم",v:{"t1":"فكرة","t2":"استوديو صغير في جيبك"}},
+{l:"c-mega",p:"forest",ts:"poster",m:"fade",dur:3,asp:"16:9",name:"حجم ضخم · غابة",ar:"عنوان مالئ الشاشة بحجم ضخم",v:{"t1":"من غير حساب","t2":"أدوات الصور والفيديو"}},
+{l:"c-mega",p:"slate",ts:"compact",m:"snap",dur:4,asp:"16:9",name:"حجم ضخم · أردوازي",ar:"عنوان مالئ الشاشة بحجم ضخم",v:{"t1":"شغل نضيف","t2":"مشروع جديد"}},
+{l:"c-mega",p:"cobalt",ts:"mega",m:"pop",dur:6,asp:"16:9",name:"حجم ضخم · كوبالت",ar:"عنوان مالئ الشاشة بحجم ضخم",v:{"t1":"ابدأ من هنا","t2":"استوديو صغير في جيبك"}},
+{l:"c-mega",p:"mono",ts:"mega",m:"wipe",dur:4,asp:"16:9",name:"حجم ضخم · أبيض وأسود",ar:"عنوان مالئ الشاشة بحجم ضخم",v:{"t1":"شغل نضيف","t2":"أدوات الصور والفيديو"}},
+{l:"c-mega",p:"electric",ts:"mega",m:"slide",dur:5,asp:"16:9",name:"حجم ضخم · كهربي",ar:"عنوان مالئ الشاشة بحجم ضخم",v:{"t1":"فكرة","t2":"مشروع جديد"}},
+{l:"c-mega",p:"charcoal",ts:"mega",m:"slide",dur:5,asp:"16:9",name:"حجم ضخم · فحمي",ar:"عنوان مالئ الشاشة بحجم ضخم",v:{"t1":"الحلقة الأولى","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-mega",p:"plum",ts:"compact",m:"snap",dur:4,asp:"16:9",name:"حجم ضخم · برقوقي",ar:"عنوان مالئ الشاشة بحجم ضخم",v:{"t1":"أدوات في مكان واحد","t2":"مشروع جديد"}},
+{l:"c-mega",p:"teal",ts:"compact",m:"zoom",dur:6,asp:"16:9",name:"حجم ضخم · فيروزي",ar:"عنوان مالئ الشاشة بحجم ضخم",v:{"t1":"الحلقة الأولى","t2":"مشروع جديد"}},
+{l:"c-mega",p:"midnight",ts:"compact",m:"slide",dur:3,asp:"16:9",name:"حجم ضخم · ليلي",ar:"عنوان مالئ الشاشة بحجم ضخم",v:{"t1":"فكرة","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-outline",p:"plum",ts:"compact",m:"snap",dur:4,asp:"16:9",name:"حروف مفرغة · برقوقي",ar:"عنوان مفرغ فوق دايرة ملونة",v:{"t1":"فكرة","t2":"مشروع جديد","t3":"مجانًا"}},
+{l:"c-outline",p:"teal",ts:"mega",m:"zoom",dur:6,asp:"16:9",name:"حروف مفرغة · فيروزي",ar:"عنوان مفرغ فوق دايرة ملونة",v:{"t1":"يلا بينا","t2":"كل اللي محتاجه في متصفحك","t3":"جديد"}},
+{l:"c-outline",p:"midnight",ts:"poster",m:"pop",dur:4,asp:"16:9",name:"حروف مفرغة · ليلي",ar:"عنوان مفرغ فوق دايرة ملونة",v:{"t1":"يلا بينا","t2":"كل اللي محتاجه في متصفحك","t3":"النسخة الأولى"}},
+{l:"c-outline",p:"aubergine",ts:"poster",m:"fade",dur:6,asp:"16:9",name:"حروف مفرغة · باذنجاني",ar:"عنوان مفرغ فوق دايرة ملونة",v:{"t1":"شغل نضيف","t2":"كل اللي محتاجه في متصفحك","t3":"ابدأ"}},
+{l:"c-outline",p:"rose",ts:"editorial",m:"fade",dur:6,asp:"16:9",name:"حروف مفرغة · وردي غامق",ar:"عنوان مفرغ فوق دايرة ملونة",v:{"t1":"ورشة","t2":"مشروع جديد","t3":"جديد"}},
+{l:"c-outline",p:"ink",ts:"poster",m:"blur",dur:5,asp:"16:9",name:"حروف مفرغة · حبري",ar:"عنوان مفرغ فوق دايرة ملونة",v:{"t1":"كل حاجة مجانًا","t2":"كل اللي محتاجه في متصفحك","t3":"جديد"}},
+{l:"c-outline",p:"paper",ts:"compact",m:"zoom",dur:6,asp:"16:9",name:"حروف مفرغة · ورقي",ar:"عنوان مفرغ فوق دايرة ملونة",v:{"t1":"ابدأ من هنا","t2":"استوديو صغير في جيبك","t3":"مجانًا"}},
+{l:"c-outline",p:"graphite",ts:"editorial",m:"zoom",dur:5,asp:"16:9",name:"حروف مفرغة · جرافيت",ar:"عنوان مفرغ فوق دايرة ملونة",v:{"t1":"ورشة","t2":"أدوات الصور والفيديو","t3":"جديد"}},
+{l:"c-outline",p:"rust",ts:"compact",m:"pop",dur:5,asp:"16:9",name:"حروف مفرغة · صدئي",ar:"عنوان مفرغ فوق دايرة ملونة",v:{"t1":"ورشة","t2":"استوديو صغير في جيبك","t3":"النسخة الأولى"}},
+{l:"c-outline",p:"clay",ts:"mega",m:"rise",dur:5,asp:"16:9",name:"حروف مفرغة · طيني",ar:"عنوان مفرغ فوق دايرة ملونة",v:{"t1":"من غير حساب","t2":"بدون تسجيل ولا فلوس","t3":"ورشة"}},
+{l:"c-outline",p:"grape",ts:"editorial",m:"zoom",dur:6,asp:"16:9",name:"حروف مفرغة · عنبري",ar:"عنوان مفرغ فوق دايرة ملونة",v:{"t1":"أدوات في مكان واحد","t2":"مشروع جديد","t3":"٢٠٢٦"}},
+{l:"c-outline",p:"navy",ts:"mega",m:"wipe",dur:6,asp:"16:9",name:"حروف مفرغة · كحلي",ar:"عنوان مفرغ فوق دايرة ملونة",v:{"t1":"أدوات في مكان واحد","t2":"كل اللي محتاجه في متصفحك","t3":"٢٠٢٦"}},
+{l:"c-outline",p:"wine",ts:"poster",m:"snap",dur:3,asp:"16:9",name:"حروف مفرغة · نبيتي",ar:"عنوان مفرغ فوق دايرة ملونة",v:{"t1":"الحلقة الأولى","t2":"استوديو صغير في جيبك","t3":"٢٠٢٦"}},
+{l:"c-outline",p:"blush",ts:"compact",m:"pop",dur:3,asp:"16:9",name:"حروف مفرغة · وردي",ar:"عنوان مفرغ فوق دايرة ملونة",v:{"t1":"يلا بينا","t2":"مشروع جديد","t3":"جديد"}},
+{l:"c-outline",p:"snow",ts:"mega",m:"pop",dur:4,asp:"16:9",name:"حروف مفرغة · ثلجي",ar:"عنوان مفرغ فوق دايرة ملونة",v:{"t1":"أدوات في مكان واحد","t2":"مشروع جديد","t3":"٢٠٢٦"}},
+{l:"c-outline",p:"olive",ts:"compact",m:"zoom",dur:5,asp:"16:9",name:"حروف مفرغة · زيتوني",ar:"عنوان مفرغ فوق دايرة ملونة",v:{"t1":"يلا بينا","t2":"كل اللي محتاجه في متصفحك","t3":"النسخة الأولى"}},
+{l:"c-outline",p:"ivory",ts:"poster",m:"snap",dur:5,asp:"16:9",name:"حروف مفرغة · عاجي",ar:"عنوان مفرغ فوق دايرة ملونة",v:{"t1":"ورشة","t2":"مشروع جديد","t3":"جديد"}},
+{l:"c-outline",p:"sand",ts:"poster",m:"zoom",dur:3,asp:"16:9",name:"حروف مفرغة · رملي",ar:"عنوان مفرغ فوق دايرة ملونة",v:{"t1":"يلا بينا","t2":"بدون تسجيل ولا فلوس","t3":"جديد"}},
+{l:"c-outline",p:"cream",ts:"editorial",m:"blur",dur:3,asp:"16:9",name:"حروف مفرغة · كريمي",ar:"عنوان مفرغ فوق دايرة ملونة",v:{"t1":"من غير حساب","t2":"بدون تسجيل ولا فلوس","t3":"ورشة"}},
+{l:"c-outline",p:"mint",ts:"mega",m:"pop",dur:6,asp:"16:9",name:"حروف مفرغة · نعناعي",ar:"عنوان مفرغ فوق دايرة ملونة",v:{"t1":"كل حاجة مجانًا","t2":"كل اللي محتاجه في متصفحك","t3":"جديد"}},
+{l:"c-outline",p:"ocean",ts:"compact",m:"blur",dur:3,asp:"16:9",name:"حروف مفرغة · محيطي",ar:"عنوان مفرغ فوق دايرة ملونة",v:{"t1":"يلا بينا","t2":"بدون تسجيل ولا فلوس","t3":"النسخة الأولى"}},
+{l:"c-outline",p:"sky",ts:"editorial",m:"wipe",dur:3,asp:"16:9",name:"حروف مفرغة · سماوي",ar:"عنوان مفرغ فوق دايرة ملونة",v:{"t1":"من غير حساب","t2":"استوديو صغير في جيبك","t3":"ورشة"}},
+{l:"c-letterbox",p:"mint",ts:"mega",m:"zoom",dur:3,asp:"16:9",name:"شرايط سينما · نعناعي",ar:"شرايط سودا وعنوان سيريف في النص",v:{"t1":"شغل نضيف","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-letterbox",p:"ocean",ts:"editorial",m:"zoom",dur:5,asp:"16:9",name:"شرايط سينما · محيطي",ar:"شرايط سودا وعنوان سيريف في النص",v:{"t1":"ابدأ من هنا","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-letterbox",p:"sky",ts:"compact",m:"blur",dur:4,asp:"16:9",name:"شرايط سينما · سماوي",ar:"شرايط سودا وعنوان سيريف في النص",v:{"t1":"من غير حساب","t2":"مشروع جديد"}},
+{l:"c-letterbox",p:"forest",ts:"compact",m:"wipe",dur:5,asp:"16:9",name:"شرايط سينما · غابة",ar:"شرايط سودا وعنوان سيريف في النص",v:{"t1":"ابدأ من هنا","t2":"استوديو صغير في جيبك"}},
+{l:"c-letterbox",p:"slate",ts:"compact",m:"wipe",dur:3,asp:"16:9",name:"شرايط سينما · أردوازي",ar:"شرايط سودا وعنوان سيريف في النص",v:{"t1":"يلا بينا","t2":"مشروع جديد"}},
+{l:"c-letterbox",p:"cobalt",ts:"mega",m:"zoom",dur:6,asp:"16:9",name:"شرايط سينما · كوبالت",ar:"شرايط سودا وعنوان سيريف في النص",v:{"t1":"من غير حساب","t2":"مشروع جديد"}},
+{l:"c-letterbox",p:"mono",ts:"poster",m:"zoom",dur:4,asp:"16:9",name:"شرايط سينما · أبيض وأسود",ar:"شرايط سودا وعنوان سيريف في النص",v:{"t1":"فكرة","t2":"استوديو صغير في جيبك"}},
+{l:"c-letterbox",p:"electric",ts:"mega",m:"snap",dur:6,asp:"16:9",name:"شرايط سينما · كهربي",ar:"شرايط سودا وعنوان سيريف في النص",v:{"t1":"شغل نضيف","t2":"أدوات الصور والفيديو"}},
+{l:"c-letterbox",p:"charcoal",ts:"poster",m:"slide",dur:5,asp:"16:9",name:"شرايط سينما · فحمي",ar:"شرايط سودا وعنوان سيريف في النص",v:{"t1":"من غير حساب","t2":"استوديو صغير في جيبك"}},
+{l:"c-letterbox",p:"plum",ts:"poster",m:"wipe",dur:5,asp:"16:9",name:"شرايط سينما · برقوقي",ar:"شرايط سودا وعنوان سيريف في النص",v:{"t1":"فكرة","t2":"استوديو صغير في جيبك"}},
+{l:"c-letterbox",p:"teal",ts:"mega",m:"fade",dur:5,asp:"16:9",name:"شرايط سينما · فيروزي",ar:"شرايط سودا وعنوان سيريف في النص",v:{"t1":"شغل نضيف","t2":"مشروع جديد"}},
+{l:"c-letterbox",p:"midnight",ts:"compact",m:"slide",dur:4,asp:"16:9",name:"شرايط سينما · ليلي",ar:"شرايط سودا وعنوان سيريف في النص",v:{"t1":"من غير حساب","t2":"أدوات الصور والفيديو"}},
+{l:"c-letterbox",p:"aubergine",ts:"poster",m:"wipe",dur:4,asp:"16:9",name:"شرايط سينما · باذنجاني",ar:"شرايط سودا وعنوان سيريف في النص",v:{"t1":"ابدأ من هنا","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-letterbox",p:"rose",ts:"compact",m:"snap",dur:5,asp:"16:9",name:"شرايط سينما · وردي غامق",ar:"شرايط سودا وعنوان سيريف في النص",v:{"t1":"يلا بينا","t2":"استوديو صغير في جيبك"}},
+{l:"c-letterbox",p:"ink",ts:"poster",m:"rise",dur:5,asp:"16:9",name:"شرايط سينما · حبري",ar:"شرايط سودا وعنوان سيريف في النص",v:{"t1":"شغل نضيف","t2":"أدوات الصور والفيديو"}},
+{l:"c-letterbox",p:"paper",ts:"compact",m:"wipe",dur:5,asp:"16:9",name:"شرايط سينما · ورقي",ar:"شرايط سودا وعنوان سيريف في النص",v:{"t1":"فكرة","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-letterbox",p:"graphite",ts:"editorial",m:"wipe",dur:3,asp:"16:9",name:"شرايط سينما · جرافيت",ar:"شرايط سودا وعنوان سيريف في النص",v:{"t1":"شغل نضيف","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-letterbox",p:"rust",ts:"mega",m:"fade",dur:6,asp:"16:9",name:"شرايط سينما · صدئي",ar:"شرايط سودا وعنوان سيريف في النص",v:{"t1":"فكرة","t2":"مشروع جديد"}},
+{l:"c-letterbox",p:"clay",ts:"compact",m:"fade",dur:5,asp:"16:9",name:"شرايط سينما · طيني",ar:"شرايط سودا وعنوان سيريف في النص",v:{"t1":"كل حاجة مجانًا","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-letterbox",p:"grape",ts:"editorial",m:"zoom",dur:4,asp:"16:9",name:"شرايط سينما · عنبري",ar:"شرايط سودا وعنوان سيريف في النص",v:{"t1":"أدوات في مكان واحد","t2":"أدوات الصور والفيديو"}},
+{l:"c-letterbox",p:"navy",ts:"compact",m:"pop",dur:5,asp:"16:9",name:"شرايط سينما · كحلي",ar:"شرايط سودا وعنوان سيريف في النص",v:{"t1":"يلا بينا","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-letterbox",p:"wine",ts:"editorial",m:"zoom",dur:4,asp:"16:9",name:"شرايط سينما · نبيتي",ar:"شرايط سودا وعنوان سيريف في النص",v:{"t1":"ابدأ من هنا","t2":"مشروع جديد"}},
+{l:"c-band",p:"grape",ts:"mega",m:"snap",dur:5,asp:"16:9",name:"شريط عريض · عنبري",ar:"شريط لون عريض والعنوان جواه",v:{"t1":"أدوات في مكان واحد","t2":"بدون تسجيل ولا فلوس","t3":"ورشة"}},
+{l:"c-band",p:"navy",ts:"mega",m:"wipe",dur:3,asp:"16:9",name:"شريط عريض · كحلي",ar:"شريط لون عريض والعنوان جواه",v:{"t1":"أدوات في مكان واحد","t2":"كل اللي محتاجه في متصفحك","t3":"ورشة"}},
+{l:"c-band",p:"wine",ts:"compact",m:"blur",dur:4,asp:"16:9",name:"شريط عريض · نبيتي",ar:"شريط لون عريض والعنوان جواه",v:{"t1":"الحلقة الأولى","t2":"كل اللي محتاجه في متصفحك","t3":"ورشة"}},
+{l:"c-band",p:"blush",ts:"compact",m:"wipe",dur:5,asp:"16:9",name:"شريط عريض · وردي",ar:"شريط لون عريض والعنوان جواه",v:{"t1":"ورشة","t2":"مشروع جديد","t3":"النسخة الأولى"}},
+{l:"c-band",p:"snow",ts:"compact",m:"pop",dur:5,asp:"16:9",name:"شريط عريض · ثلجي",ar:"شريط لون عريض والعنوان جواه",v:{"t1":"ابدأ من هنا","t2":"مشروع جديد","t3":"مجانًا"}},
+{l:"c-band",p:"olive",ts:"compact",m:"slide",dur:6,asp:"16:9",name:"شريط عريض · زيتوني",ar:"شريط لون عريض والعنوان جواه",v:{"t1":"أدوات في مكان واحد","t2":"استوديو صغير في جيبك","t3":"٢٠٢٦"}},
+{l:"c-band",p:"ivory",ts:"mega",m:"zoom",dur:6,asp:"16:9",name:"شريط عريض · عاجي",ar:"شريط لون عريض والعنوان جواه",v:{"t1":"الحلقة الأولى","t2":"مشروع جديد","t3":"ورشة"}},
+{l:"c-band",p:"sand",ts:"editorial",m:"pop",dur:4,asp:"16:9",name:"شريط عريض · رملي",ar:"شريط لون عريض والعنوان جواه",v:{"t1":"الحلقة الأولى","t2":"بدون تسجيل ولا فلوس","t3":"ورشة"}},
+{l:"c-band",p:"cream",ts:"mega",m:"blur",dur:3,asp:"16:9",name:"شريط عريض · كريمي",ar:"شريط لون عريض والعنوان جواه",v:{"t1":"شغل نضيف","t2":"مشروع جديد","t3":"ابدأ"}},
+{l:"c-band",p:"mint",ts:"poster",m:"rise",dur:5,asp:"16:9",name:"شريط عريض · نعناعي",ar:"شريط لون عريض والعنوان جواه",v:{"t1":"يلا بينا","t2":"أدوات الصور والفيديو","t3":"النسخة الأولى"}},
+{l:"c-band",p:"ocean",ts:"mega",m:"fade",dur:4,asp:"16:9",name:"شريط عريض · محيطي",ar:"شريط لون عريض والعنوان جواه",v:{"t1":"يلا بينا","t2":"استوديو صغير في جيبك","t3":"جديد"}},
+{l:"c-band",p:"sky",ts:"poster",m:"blur",dur:3,asp:"16:9",name:"شريط عريض · سماوي",ar:"شريط لون عريض والعنوان جواه",v:{"t1":"أدوات في مكان واحد","t2":"استوديو صغير في جيبك","t3":"٢٠٢٦"}},
+{l:"c-band",p:"forest",ts:"mega",m:"slide",dur:3,asp:"16:9",name:"شريط عريض · غابة",ar:"شريط لون عريض والعنوان جواه",v:{"t1":"فكرة","t2":"كل اللي محتاجه في متصفحك","t3":"مجانًا"}},
+{l:"c-band",p:"slate",ts:"mega",m:"pop",dur:4,asp:"16:9",name:"شريط عريض · أردوازي",ar:"شريط لون عريض والعنوان جواه",v:{"t1":"الحلقة الأولى","t2":"كل اللي محتاجه في متصفحك","t3":"٢٠٢٦"}},
+{l:"c-band",p:"cobalt",ts:"poster",m:"snap",dur:6,asp:"16:9",name:"شريط عريض · كوبالت",ar:"شريط لون عريض والعنوان جواه",v:{"t1":"من غير حساب","t2":"استوديو صغير في جيبك","t3":"ورشة"}},
+{l:"c-band",p:"mono",ts:"compact",m:"fade",dur:6,asp:"16:9",name:"شريط عريض · أبيض وأسود",ar:"شريط لون عريض والعنوان جواه",v:{"t1":"ابدأ من هنا","t2":"استوديو صغير في جيبك","t3":"ابدأ"}},
+{l:"c-band",p:"electric",ts:"editorial",m:"blur",dur:4,asp:"16:9",name:"شريط عريض · كهربي",ar:"شريط لون عريض والعنوان جواه",v:{"t1":"فكرة","t2":"أدوات الصور والفيديو","t3":"مجانًا"}},
+{l:"c-band",p:"charcoal",ts:"mega",m:"wipe",dur:6,asp:"16:9",name:"شريط عريض · فحمي",ar:"شريط لون عريض والعنوان جواه",v:{"t1":"الحلقة الأولى","t2":"مشروع جديد","t3":"٢٠٢٦"}},
+{l:"c-band",p:"plum",ts:"mega",m:"slide",dur:5,asp:"16:9",name:"شريط عريض · برقوقي",ar:"شريط لون عريض والعنوان جواه",v:{"t1":"ورشة","t2":"بدون تسجيل ولا فلوس","t3":"جديد"}},
+{l:"c-band",p:"teal",ts:"compact",m:"rise",dur:6,asp:"16:9",name:"شريط عريض · فيروزي",ar:"شريط لون عريض والعنوان جواه",v:{"t1":"شغل نضيف","t2":"كل اللي محتاجه في متصفحك","t3":"مجانًا"}},
+{l:"c-band",p:"midnight",ts:"poster",m:"fade",dur:6,asp:"16:9",name:"شريط عريض · ليلي",ar:"شريط لون عريض والعنوان جواه",v:{"t1":"من غير حساب","t2":"مشروع جديد","t3":"٢٠٢٦"}},
+{l:"c-band",p:"aubergine",ts:"editorial",m:"rise",dur:5,asp:"16:9",name:"شريط عريض · باذنجاني",ar:"شريط لون عريض والعنوان جواه",v:{"t1":"أدوات في مكان واحد","t2":"بدون تسجيل ولا فلوس","t3":"ورشة"}},
+{l:"c-rings",p:"teal",ts:"mega",m:"zoom",dur:5,asp:"16:9",name:"حلقات · فيروزي",ar:"حلقات بتتوسّع حوالين الاسم",v:{"t1":"أدوات في مكان واحد","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-rings",p:"midnight",ts:"compact",m:"rise",dur:5,asp:"16:9",name:"حلقات · ليلي",ar:"حلقات بتتوسّع حوالين الاسم",v:{"t1":"ابدأ من هنا","t2":"أدوات الصور والفيديو"}},
+{l:"c-rings",p:"aubergine",ts:"editorial",m:"fade",dur:6,asp:"16:9",name:"حلقات · باذنجاني",ar:"حلقات بتتوسّع حوالين الاسم",v:{"t1":"ابدأ من هنا","t2":"مشروع جديد"}},
+{l:"c-rings",p:"rose",ts:"poster",m:"blur",dur:6,asp:"16:9",name:"حلقات · وردي غامق",ar:"حلقات بتتوسّع حوالين الاسم",v:{"t1":"ورشة","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-rings",p:"ink",ts:"mega",m:"rise",dur:5,asp:"16:9",name:"حلقات · حبري",ar:"حلقات بتتوسّع حوالين الاسم",v:{"t1":"ورشة","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-rings",p:"paper",ts:"mega",m:"wipe",dur:3,asp:"16:9",name:"حلقات · ورقي",ar:"حلقات بتتوسّع حوالين الاسم",v:{"t1":"الحلقة الأولى","t2":"استوديو صغير في جيبك"}},
+{l:"c-rings",p:"graphite",ts:"compact",m:"snap",dur:4,asp:"16:9",name:"حلقات · جرافيت",ar:"حلقات بتتوسّع حوالين الاسم",v:{"t1":"أدوات في مكان واحد","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-rings",p:"rust",ts:"editorial",m:"zoom",dur:4,asp:"16:9",name:"حلقات · صدئي",ar:"حلقات بتتوسّع حوالين الاسم",v:{"t1":"من غير حساب","t2":"استوديو صغير في جيبك"}},
+{l:"c-rings",p:"clay",ts:"compact",m:"wipe",dur:5,asp:"16:9",name:"حلقات · طيني",ar:"حلقات بتتوسّع حوالين الاسم",v:{"t1":"ابدأ من هنا","t2":"استوديو صغير في جيبك"}},
+{l:"c-rings",p:"navy",ts:"mega",m:"pop",dur:4,asp:"16:9",name:"حلقات · كحلي",ar:"حلقات بتتوسّع حوالين الاسم",v:{"t1":"ورشة","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-rings",p:"wine",ts:"compact",m:"fade",dur:6,asp:"16:9",name:"حلقات · نبيتي",ar:"حلقات بتتوسّع حوالين الاسم",v:{"t1":"أدوات في مكان واحد","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-rings",p:"blush",ts:"mega",m:"pop",dur:5,asp:"16:9",name:"حلقات · وردي",ar:"حلقات بتتوسّع حوالين الاسم",v:{"t1":"الحلقة الأولى","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-rings",p:"snow",ts:"editorial",m:"pop",dur:6,asp:"16:9",name:"حلقات · ثلجي",ar:"حلقات بتتوسّع حوالين الاسم",v:{"t1":"فكرة","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-rings",p:"ivory",ts:"mega",m:"slide",dur:3,asp:"16:9",name:"حلقات · عاجي",ar:"حلقات بتتوسّع حوالين الاسم",v:{"t1":"ورشة","t2":"استوديو صغير في جيبك"}},
+{l:"c-rings",p:"sand",ts:"editorial",m:"slide",dur:5,asp:"16:9",name:"حلقات · رملي",ar:"حلقات بتتوسّع حوالين الاسم",v:{"t1":"الحلقة الأولى","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-rings",p:"cream",ts:"poster",m:"snap",dur:5,asp:"16:9",name:"حلقات · كريمي",ar:"حلقات بتتوسّع حوالين الاسم",v:{"t1":"أدوات في مكان واحد","t2":"أدوات الصور والفيديو"}},
+{l:"c-rings",p:"mint",ts:"compact",m:"rise",dur:4,asp:"16:9",name:"حلقات · نعناعي",ar:"حلقات بتتوسّع حوالين الاسم",v:{"t1":"أدوات في مكان واحد","t2":"استوديو صغير في جيبك"}},
+{l:"c-rings",p:"ocean",ts:"poster",m:"fade",dur:3,asp:"16:9",name:"حلقات · محيطي",ar:"حلقات بتتوسّع حوالين الاسم",v:{"t1":"الحلقة الأولى","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-rings",p:"forest",ts:"compact",m:"fade",dur:3,asp:"16:9",name:"حلقات · غابة",ar:"حلقات بتتوسّع حوالين الاسم",v:{"t1":"ابدأ من هنا","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-dots",p:"slate",ts:"mega",m:"zoom",dur:4,asp:"16:9",name:"حقل نقط · أردوازي",ar:"نقط بتلمع ورا العنوان",v:{"t1":"ورشة","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-dots",p:"cobalt",ts:"poster",m:"pop",dur:4,asp:"16:9",name:"حقل نقط · كوبالت",ar:"نقط بتلمع ورا العنوان",v:{"t1":"شغل نضيف","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-dots",p:"mono",ts:"poster",m:"pop",dur:5,asp:"16:9",name:"حقل نقط · أبيض وأسود",ar:"نقط بتلمع ورا العنوان",v:{"t1":"كل حاجة مجانًا","t2":"استوديو صغير في جيبك"}},
+{l:"c-dots",p:"electric",ts:"poster",m:"rise",dur:4,asp:"16:9",name:"حقل نقط · كهربي",ar:"نقط بتلمع ورا العنوان",v:{"t1":"ابدأ من هنا","t2":"مشروع جديد"}},
+{l:"c-dots",p:"charcoal",ts:"compact",m:"snap",dur:3,asp:"16:9",name:"حقل نقط · فحمي",ar:"نقط بتلمع ورا العنوان",v:{"t1":"فكرة","t2":"استوديو صغير في جيبك"}},
+{l:"c-dots",p:"plum",ts:"mega",m:"fade",dur:5,asp:"16:9",name:"حقل نقط · برقوقي",ar:"نقط بتلمع ورا العنوان",v:{"t1":"أدوات في مكان واحد","t2":"مشروع جديد"}},
+{l:"c-dots",p:"ink",ts:"poster",m:"zoom",dur:3,asp:"16:9",name:"حقل نقط · حبري",ar:"نقط بتلمع ورا العنوان",v:{"t1":"الحلقة الأولى","t2":"استوديو صغير في جيبك"}},
+{l:"c-dots",p:"paper",ts:"poster",m:"rise",dur:6,asp:"16:9",name:"حقل نقط · ورقي",ar:"نقط بتلمع ورا العنوان",v:{"t1":"فكرة","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-dots",p:"graphite",ts:"poster",m:"fade",dur:3,asp:"16:9",name:"حقل نقط · جرافيت",ar:"نقط بتلمع ورا العنوان",v:{"t1":"كل حاجة مجانًا","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-dots",p:"clay",ts:"poster",m:"rise",dur:5,asp:"16:9",name:"حقل نقط · طيني",ar:"نقط بتلمع ورا العنوان",v:{"t1":"من غير حساب","t2":"استوديو صغير في جيبك"}},
+{l:"c-dots",p:"grape",ts:"editorial",m:"zoom",dur:6,asp:"16:9",name:"حقل نقط · عنبري",ar:"نقط بتلمع ورا العنوان",v:{"t1":"الحلقة الأولى","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-dots",p:"wine",ts:"compact",m:"snap",dur:5,asp:"16:9",name:"حقل نقط · نبيتي",ar:"نقط بتلمع ورا العنوان",v:{"t1":"كل حاجة مجانًا","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-mirror",p:"navy",ts:"compact",m:"fade",dur:4,asp:"16:9",name:"سطرين متعاكسين · كحلي",ar:"سطر مليان وسطر مفرغ تحته",v:{"t1":"الحلقة الأولى","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-mirror",p:"wine",ts:"compact",m:"snap",dur:3,asp:"16:9",name:"سطرين متعاكسين · نبيتي",ar:"سطر مليان وسطر مفرغ تحته",v:{"t1":"الحلقة الأولى","t2":"مشروع جديد"}},
+{l:"c-mirror",p:"blush",ts:"compact",m:"wipe",dur:4,asp:"16:9",name:"سطرين متعاكسين · وردي",ar:"سطر مليان وسطر مفرغ تحته",v:{"t1":"كل حاجة مجانًا","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-mirror",p:"snow",ts:"compact",m:"zoom",dur:5,asp:"16:9",name:"سطرين متعاكسين · ثلجي",ar:"سطر مليان وسطر مفرغ تحته",v:{"t1":"أدوات في مكان واحد","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-mirror",p:"olive",ts:"poster",m:"blur",dur:3,asp:"16:9",name:"سطرين متعاكسين · زيتوني",ar:"سطر مليان وسطر مفرغ تحته",v:{"t1":"الحلقة الأولى","t2":"مشروع جديد"}},
+{l:"c-mirror",p:"ivory",ts:"mega",m:"snap",dur:5,asp:"16:9",name:"سطرين متعاكسين · عاجي",ar:"سطر مليان وسطر مفرغ تحته",v:{"t1":"ورشة","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-mirror",p:"sand",ts:"poster",m:"snap",dur:6,asp:"16:9",name:"سطرين متعاكسين · رملي",ar:"سطر مليان وسطر مفرغ تحته",v:{"t1":"فكرة","t2":"أدوات الصور والفيديو"}},
+{l:"c-mirror",p:"cream",ts:"poster",m:"wipe",dur:5,asp:"16:9",name:"سطرين متعاكسين · كريمي",ar:"سطر مليان وسطر مفرغ تحته",v:{"t1":"يلا بينا","t2":"مشروع جديد"}},
+{l:"c-mirror",p:"mint",ts:"compact",m:"wipe",dur:4,asp:"16:9",name:"سطرين متعاكسين · نعناعي",ar:"سطر مليان وسطر مفرغ تحته",v:{"t1":"كل حاجة مجانًا","t2":"استوديو صغير في جيبك"}},
+{l:"c-mirror",p:"ocean",ts:"compact",m:"zoom",dur:6,asp:"16:9",name:"سطرين متعاكسين · محيطي",ar:"سطر مليان وسطر مفرغ تحته",v:{"t1":"من غير حساب","t2":"مشروع جديد"}},
+{l:"c-mirror",p:"sky",ts:"compact",m:"rise",dur:6,asp:"16:9",name:"سطرين متعاكسين · سماوي",ar:"سطر مليان وسطر مفرغ تحته",v:{"t1":"شغل نضيف","t2":"أدوات الصور والفيديو"}},
+{l:"c-mirror",p:"forest",ts:"mega",m:"pop",dur:5,asp:"16:9",name:"سطرين متعاكسين · غابة",ar:"سطر مليان وسطر مفرغ تحته",v:{"t1":"ابدأ من هنا","t2":"استوديو صغير في جيبك"}},
+{l:"c-mirror",p:"slate",ts:"poster",m:"zoom",dur:6,asp:"16:9",name:"سطرين متعاكسين · أردوازي",ar:"سطر مليان وسطر مفرغ تحته",v:{"t1":"أدوات في مكان واحد","t2":"استوديو صغير في جيبك"}},
+{l:"c-mirror",p:"cobalt",ts:"compact",m:"pop",dur:4,asp:"16:9",name:"سطرين متعاكسين · كوبالت",ar:"سطر مليان وسطر مفرغ تحته",v:{"t1":"أدوات في مكان واحد","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-mirror",p:"mono",ts:"mega",m:"pop",dur:3,asp:"16:9",name:"سطرين متعاكسين · أبيض وأسود",ar:"سطر مليان وسطر مفرغ تحته",v:{"t1":"يلا بينا","t2":"أدوات الصور والفيديو"}},
+{l:"c-mirror",p:"electric",ts:"compact",m:"blur",dur:5,asp:"16:9",name:"سطرين متعاكسين · كهربي",ar:"سطر مليان وسطر مفرغ تحته",v:{"t1":"فكرة","t2":"استوديو صغير في جيبك"}},
+{l:"c-mirror",p:"charcoal",ts:"poster",m:"snap",dur:3,asp:"16:9",name:"سطرين متعاكسين · فحمي",ar:"سطر مليان وسطر مفرغ تحته",v:{"t1":"الحلقة الأولى","t2":"استوديو صغير في جيبك"}},
+{l:"c-mirror",p:"plum",ts:"compact",m:"wipe",dur:4,asp:"16:9",name:"سطرين متعاكسين · برقوقي",ar:"سطر مليان وسطر مفرغ تحته",v:{"t1":"أدوات في مكان واحد","t2":"مشروع جديد"}},
+{l:"c-mirror",p:"teal",ts:"compact",m:"wipe",dur:4,asp:"16:9",name:"سطرين متعاكسين · فيروزي",ar:"سطر مليان وسطر مفرغ تحته",v:{"t1":"يلا بينا","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-mirror",p:"aubergine",ts:"mega",m:"pop",dur:4,asp:"16:9",name:"سطرين متعاكسين · باذنجاني",ar:"سطر مليان وسطر مفرغ تحته",v:{"t1":"أدوات في مكان واحد","t2":"أدوات الصور والفيديو"}},
+{l:"c-mirror",p:"rose",ts:"poster",m:"rise",dur:6,asp:"16:9",name:"سطرين متعاكسين · وردي غامق",ar:"سطر مليان وسطر مفرغ تحته",v:{"t1":"أدوات في مكان واحد","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-corner",p:"aubergine",ts:"editorial",m:"wipe",dur:6,asp:"16:9",name:"أقواس الزوايا · باذنجاني",ar:"إطار بأقواس في الأركان وعنوان تحت",v:{"t1":"ورشة","t3":"جديد","t2":"أدوات الصور والفيديو"}},
+{l:"c-corner",p:"ink",ts:"mega",m:"pop",dur:5,asp:"16:9",name:"أقواس الزوايا · حبري",ar:"إطار بأقواس في الأركان وعنوان تحت",v:{"t1":"كل حاجة مجانًا","t3":"جديد","t2":"أدوات الصور والفيديو"}},
+{l:"c-corner",p:"paper",ts:"compact",m:"fade",dur:5,asp:"16:9",name:"أقواس الزوايا · ورقي",ar:"إطار بأقواس في الأركان وعنوان تحت",v:{"t1":"يلا بينا","t3":"النسخة الأولى","t2":"أدوات الصور والفيديو"}},
+{l:"c-corner",p:"graphite",ts:"poster",m:"fade",dur:6,asp:"16:9",name:"أقواس الزوايا · جرافيت",ar:"إطار بأقواس في الأركان وعنوان تحت",v:{"t1":"من غير حساب","t3":"٢٠٢٦","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-corner",p:"rust",ts:"mega",m:"snap",dur:3,asp:"16:9",name:"أقواس الزوايا · صدئي",ar:"إطار بأقواس في الأركان وعنوان تحت",v:{"t1":"الحلقة الأولى","t3":"ورشة","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-corner",p:"grape",ts:"mega",m:"rise",dur:5,asp:"16:9",name:"أقواس الزوايا · عنبري",ar:"إطار بأقواس في الأركان وعنوان تحت",v:{"t1":"ابدأ من هنا","t3":"ابدأ","t2":"استوديو صغير في جيبك"}},
+{l:"c-corner",p:"navy",ts:"mega",m:"pop",dur:3,asp:"16:9",name:"أقواس الزوايا · كحلي",ar:"إطار بأقواس في الأركان وعنوان تحت",v:{"t1":"من غير حساب","t3":"٢٠٢٦","t2":"أدوات الصور والفيديو"}},
+{l:"c-corner",p:"wine",ts:"poster",m:"zoom",dur:4,asp:"16:9",name:"أقواس الزوايا · نبيتي",ar:"إطار بأقواس في الأركان وعنوان تحت",v:{"t1":"من غير حساب","t3":"٢٠٢٦","t2":"استوديو صغير في جيبك"}},
+{l:"c-corner",p:"snow",ts:"mega",m:"slide",dur:3,asp:"16:9",name:"أقواس الزوايا · ثلجي",ar:"إطار بأقواس في الأركان وعنوان تحت",v:{"t1":"شغل نضيف","t3":"ابدأ","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-corner",p:"ivory",ts:"poster",m:"pop",dur:4,asp:"16:9",name:"أقواس الزوايا · عاجي",ar:"إطار بأقواس في الأركان وعنوان تحت",v:{"t1":"ورشة","t3":"جديد","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-corner",p:"sand",ts:"compact",m:"slide",dur:5,asp:"16:9",name:"أقواس الزوايا · رملي",ar:"إطار بأقواس في الأركان وعنوان تحت",v:{"t1":"شغل نضيف","t3":"ابدأ","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"c-corner",p:"cream",ts:"compact",m:"blur",dur:3,asp:"16:9",name:"أقواس الزوايا · كريمي",ar:"إطار بأقواس في الأركان وعنوان تحت",v:{"t1":"من غير حساب","t3":"ورشة","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-corner",p:"mint",ts:"poster",m:"wipe",dur:5,asp:"16:9",name:"أقواس الزوايا · نعناعي",ar:"إطار بأقواس في الأركان وعنوان تحت",v:{"t1":"كل حاجة مجانًا","t3":"جديد","t2":"أدوات الصور والفيديو"}},
+{l:"c-corner",p:"ocean",ts:"compact",m:"fade",dur:6,asp:"16:9",name:"أقواس الزوايا · محيطي",ar:"إطار بأقواس في الأركان وعنوان تحت",v:{"t1":"يلا بينا","t3":"النسخة الأولى","t2":"استوديو صغير في جيبك"}},
+{l:"c-corner",p:"sky",ts:"mega",m:"snap",dur:4,asp:"16:9",name:"أقواس الزوايا · سماوي",ar:"إطار بأقواس في الأركان وعنوان تحت",v:{"t1":"فكرة","t3":"مجانًا","t2":"أدوات الصور والفيديو"}},
+{l:"c-corner",p:"forest",ts:"compact",m:"blur",dur:4,asp:"16:9",name:"أقواس الزوايا · غابة",ar:"إطار بأقواس في الأركان وعنوان تحت",v:{"t1":"كل حاجة مجانًا","t3":"جديد","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-corner",p:"slate",ts:"poster",m:"zoom",dur:3,asp:"16:9",name:"أقواس الزوايا · أردوازي",ar:"إطار بأقواس في الأركان وعنوان تحت",v:{"t1":"ابدأ من هنا","t3":"مجانًا","t2":"أدوات الصور والفيديو"}},
+{l:"c-chip",p:"electric",ts:"compact",m:"wipe",dur:5,asp:"16:9",name:"شيب صغير · كهربي",ar:"لافتة صغيرة فوق عنوان بخط تحته",v:{"t3":"خطوة ١","t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-chip",p:"snow",ts:"editorial",m:"wipe",dur:3,asp:"16:9",name:"شيب صغير · ثلجي",ar:"لافتة صغيرة فوق عنوان بخط تحته",v:{"t3":"خطوة ١","t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-split",p:"wine",ts:"poster",m:"wipe",dur:3,asp:"16:9",name:"نصين متقابلين · نبيتي",ar:"نص ملون على اليمين وقايمة على الشمال",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب","t4":"القص · الدمج · الكروما · التصدير"}},
+{l:"c-split",p:"blush",ts:"poster",m:"pop",dur:6,asp:"16:9",name:"نصين متقابلين · وردي",ar:"نص ملون على اليمين وقايمة على الشمال",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل","t4":"رفع · تلوين · تصدير · مشاركة"}},
+{l:"c-split",p:"snow",ts:"editorial",m:"fade",dur:3,asp:"16:9",name:"نصين متقابلين · ثلجي",ar:"نص ملون على اليمين وقايمة على الشمال",v:{"t1":"المونتاج","t2":"بسرعة وبساطة","t4":"الصور · الفيديو · الصوت · النص"}},
+{l:"c-split",p:"olive",ts:"mega",m:"zoom",dur:5,asp:"16:9",name:"نصين متقابلين · زيتوني",ar:"نص ملون على اليمين وقايمة على الشمال",v:{"t1":"توليد الفيديو","t2":"مجانًا بالكامل","t4":"القص · الدمج · الكروما · التصدير"}},
+{l:"c-split",p:"ivory",ts:"mega",m:"snap",dur:6,asp:"16:9",name:"نصين متقابلين · عاجي",ar:"نص ملون على اليمين وقايمة على الشمال",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل","t4":"القص · الدمج · الكروما · التصدير"}},
+{l:"c-split",p:"sand",ts:"mega",m:"pop",dur:3,asp:"16:9",name:"نصين متقابلين · رملي",ar:"نص ملون على اليمين وقايمة على الشمال",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب","t4":"الصور · الفيديو · الصوت · النص"}},
+{l:"c-split",p:"cream",ts:"poster",m:"pop",dur:5,asp:"16:9",name:"نصين متقابلين · كريمي",ar:"نص ملون على اليمين وقايمة على الشمال",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب","t4":"رفع · تلوين · تصدير · مشاركة"}},
+{l:"c-split",p:"mint",ts:"mega",m:"rise",dur:5,asp:"16:9",name:"نصين متقابلين · نعناعي",ar:"نص ملون على اليمين وقايمة على الشمال",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل","t4":"رفع · تلوين · تصدير · مشاركة"}},
+{l:"c-split",p:"ocean",ts:"poster",m:"wipe",dur:6,asp:"16:9",name:"نصين متقابلين · محيطي",ar:"نص ملون على اليمين وقايمة على الشمال",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة","t4":"رفع · تلوين · تصدير · مشاركة"}},
+{l:"c-split",p:"sky",ts:"poster",m:"zoom",dur:3,asp:"16:9",name:"نصين متقابلين · سماوي",ar:"نص ملون على اليمين وقايمة على الشمال",v:{"t1":"كروما كي","t2":"في المتصفح على طول","t4":"القص · الدمج · الكروما · التصدير"}},
+{l:"c-split",p:"forest",ts:"compact",m:"rise",dur:5,asp:"16:9",name:"نصين متقابلين · غابة",ar:"نص ملون على اليمين وقايمة على الشمال",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل","t4":"رفع · تلوين · تصدير · مشاركة"}},
+{l:"c-split",p:"slate",ts:"compact",m:"blur",dur:4,asp:"16:9",name:"نصين متقابلين · أردوازي",ar:"نص ملون على اليمين وقايمة على الشمال",v:{"t1":"كروما كي","t2":"في المتصفح على طول","t4":"رفع · تلوين · تصدير · مشاركة"}},
+{l:"c-split",p:"cobalt",ts:"compact",m:"blur",dur:6,asp:"16:9",name:"نصين متقابلين · كوبالت",ar:"نص ملون على اليمين وقايمة على الشمال",v:{"t1":"المونتاج","t2":"بسرعة وبساطة","t4":"رفع · تلوين · تصدير · مشاركة"}},
+{l:"c-split",p:"mono",ts:"mega",m:"rise",dur:5,asp:"16:9",name:"نصين متقابلين · أبيض وأسود",ar:"نص ملون على اليمين وقايمة على الشمال",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب","t4":"رفع · تلوين · تصدير · مشاركة"}},
+{l:"c-split",p:"electric",ts:"mega",m:"blur",dur:6,asp:"16:9",name:"نصين متقابلين · كهربي",ar:"نص ملون على اليمين وقايمة على الشمال",v:{"t1":"المونتاج","t2":"بسرعة وبساطة","t4":"القص · الدمج · الكروما · التصدير"}},
+{l:"c-split",p:"charcoal",ts:"editorial",m:"wipe",dur:4,asp:"16:9",name:"نصين متقابلين · فحمي",ar:"نص ملون على اليمين وقايمة على الشمال",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة","t4":"الصور · الفيديو · الصوت · النص"}},
+{l:"c-split",p:"plum",ts:"compact",m:"snap",dur:5,asp:"16:9",name:"نصين متقابلين · برقوقي",ar:"نص ملون على اليمين وقايمة على الشمال",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب","t4":"القص · الدمج · الكروما · التصدير"}},
+{l:"c-split",p:"teal",ts:"editorial",m:"rise",dur:3,asp:"16:9",name:"نصين متقابلين · فيروزي",ar:"نص ملون على اليمين وقايمة على الشمال",v:{"t1":"المونتاج","t2":"بسرعة وبساطة","t4":"الصور · الفيديو · الصوت · النص"}},
+{l:"c-split",p:"midnight",ts:"poster",m:"slide",dur:3,asp:"16:9",name:"نصين متقابلين · ليلي",ar:"نص ملون على اليمين وقايمة على الشمال",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة","t4":"القص · الدمج · الكروما · التصدير"}},
+{l:"c-split",p:"aubergine",ts:"compact",m:"snap",dur:4,asp:"16:9",name:"نصين متقابلين · باذنجاني",ar:"نص ملون على اليمين وقايمة على الشمال",v:{"t1":"المونتاج","t2":"بسرعة وبساطة","t4":"رفع · تلوين · تصدير · مشاركة"}},
+{l:"c-split",p:"rose",ts:"compact",m:"snap",dur:6,asp:"16:9",name:"نصين متقابلين · وردي غامق",ar:"نص ملون على اليمين وقايمة على الشمال",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب","t4":"رفع · تلوين · تصدير · مشاركة"}},
+{l:"c-split",p:"ink",ts:"mega",m:"zoom",dur:3,asp:"16:9",name:"نصين متقابلين · حبري",ar:"نص ملون على اليمين وقايمة على الشمال",v:{"t1":"المونتاج","t2":"بسرعة وبساطة","t4":"الصور · الفيديو · الصوت · النص"}},
+{l:"c-diag",p:"aubergine",ts:"mega",m:"pop",dur:5,asp:"16:9",name:"قصّة مايلة · باذنجاني",ar:"قص مايل بين لونين والعنوان فوق",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-diag",p:"rose",ts:"mega",m:"wipe",dur:6,asp:"16:9",name:"قصّة مايلة · وردي غامق",ar:"قص مايل بين لونين والعنوان فوق",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب"}},
+{l:"c-diag",p:"ink",ts:"compact",m:"snap",dur:5,asp:"16:9",name:"قصّة مايلة · حبري",ar:"قص مايل بين لونين والعنوان فوق",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-diag",p:"paper",ts:"compact",m:"pop",dur:6,asp:"16:9",name:"قصّة مايلة · ورقي",ar:"قص مايل بين لونين والعنوان فوق",v:{"t1":"كروما كي","t2":"في المتصفح على طول"}},
+{l:"c-diag",p:"graphite",ts:"mega",m:"snap",dur:3,asp:"16:9",name:"قصّة مايلة · جرافيت",ar:"قص مايل بين لونين والعنوان فوق",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-diag",p:"rust",ts:"poster",m:"snap",dur:6,asp:"16:9",name:"قصّة مايلة · صدئي",ar:"قص مايل بين لونين والعنوان فوق",v:{"t1":"كروما كي","t2":"في المتصفح على طول"}},
+{l:"c-diag",p:"clay",ts:"poster",m:"slide",dur:5,asp:"16:9",name:"قصّة مايلة · طيني",ar:"قص مايل بين لونين والعنوان فوق",v:{"t1":"كروما كي","t2":"في المتصفح على طول"}},
+{l:"c-diag",p:"grape",ts:"compact",m:"zoom",dur:4,asp:"16:9",name:"قصّة مايلة · عنبري",ar:"قص مايل بين لونين والعنوان فوق",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-diag",p:"navy",ts:"editorial",m:"pop",dur:5,asp:"16:9",name:"قصّة مايلة · كحلي",ar:"قص مايل بين لونين والعنوان فوق",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"c-diag",p:"wine",ts:"editorial",m:"rise",dur:4,asp:"16:9",name:"قصّة مايلة · نبيتي",ar:"قص مايل بين لونين والعنوان فوق",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"c-diag",p:"blush",ts:"poster",m:"fade",dur:5,asp:"16:9",name:"قصّة مايلة · وردي",ar:"قص مايل بين لونين والعنوان فوق",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"c-diag",p:"snow",ts:"compact",m:"blur",dur:5,asp:"16:9",name:"قصّة مايلة · ثلجي",ar:"قص مايل بين لونين والعنوان فوق",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-diag",p:"olive",ts:"editorial",m:"zoom",dur:4,asp:"16:9",name:"قصّة مايلة · زيتوني",ar:"قص مايل بين لونين والعنوان فوق",v:{"t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"c-diag",p:"ivory",ts:"poster",m:"wipe",dur:5,asp:"16:9",name:"قصّة مايلة · عاجي",ar:"قص مايل بين لونين والعنوان فوق",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-diag",p:"sand",ts:"poster",m:"wipe",dur:4,asp:"16:9",name:"قصّة مايلة · رملي",ar:"قص مايل بين لونين والعنوان فوق",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب"}},
+{l:"c-diag",p:"cream",ts:"poster",m:"zoom",dur:3,asp:"16:9",name:"قصّة مايلة · كريمي",ar:"قص مايل بين لونين والعنوان فوق",v:{"t1":"كروما كي","t2":"في المتصفح على طول"}},
+{l:"c-diag",p:"mint",ts:"poster",m:"rise",dur:5,asp:"16:9",name:"قصّة مايلة · نعناعي",ar:"قص مايل بين لونين والعنوان فوق",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"c-diag",p:"ocean",ts:"poster",m:"blur",dur:4,asp:"16:9",name:"قصّة مايلة · محيطي",ar:"قص مايل بين لونين والعنوان فوق",v:{"t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"c-diag",p:"sky",ts:"editorial",m:"snap",dur:3,asp:"16:9",name:"قصّة مايلة · سماوي",ar:"قص مايل بين لونين والعنوان فوق",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب"}},
+{l:"c-diag",p:"forest",ts:"mega",m:"zoom",dur:6,asp:"16:9",name:"قصّة مايلة · غابة",ar:"قص مايل بين لونين والعنوان فوق",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-diag",p:"slate",ts:"poster",m:"snap",dur:3,asp:"16:9",name:"قصّة مايلة · أردوازي",ar:"قص مايل بين لونين والعنوان فوق",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب"}},
+{l:"c-diag",p:"cobalt",ts:"poster",m:"blur",dur:6,asp:"16:9",name:"قصّة مايلة · كوبالت",ar:"قص مايل بين لونين والعنوان فوق",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-numtitle",p:"forest",ts:"mega",m:"rise",dur:4,asp:"16:9",name:"رقم وعنوان · غابة",ar:"رقم كبير على جنب والعنوان جانبه",v:{"t6":"2","t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"c-numtitle",p:"cobalt",ts:"compact",m:"rise",dur:6,asp:"16:9",name:"رقم وعنوان · كوبالت",ar:"رقم كبير على جنب والعنوان جانبه",v:{"t6":"3","t1":"رفع الجودة","t2":"بسرعة وبساطة"}},
+{l:"c-numtitle",p:"mono",ts:"poster",m:"blur",dur:6,asp:"16:9",name:"رقم وعنوان · أبيض وأسود",ar:"رقم كبير على جنب والعنوان جانبه",v:{"t6":"3","t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"c-numtitle",p:"electric",ts:"editorial",m:"snap",dur:5,asp:"16:9",name:"رقم وعنوان · كهربي",ar:"رقم كبير على جنب والعنوان جانبه",v:{"t6":"2","t1":"كروما كي","t2":"في المتصفح على طول"}},
+{l:"c-numtitle",p:"teal",ts:"mega",m:"snap",dur:5,asp:"16:9",name:"رقم وعنوان · فيروزي",ar:"رقم كبير على جنب والعنوان جانبه",v:{"t6":"2","t1":"كروما كي","t2":"في المتصفح على طول"}},
+{l:"c-numtitle",p:"ink",ts:"poster",m:"wipe",dur:6,asp:"16:9",name:"رقم وعنوان · حبري",ar:"رقم كبير على جنب والعنوان جانبه",v:{"t6":"3","t1":"رفع الجودة","t2":"بسرعة وبساطة"}},
+{l:"c-numtitle",p:"snow",ts:"compact",m:"fade",dur:6,asp:"16:9",name:"رقم وعنوان · ثلجي",ar:"رقم كبير على جنب والعنوان جانبه",v:{"t6":"3","t1":"رفع الجودة","t2":"بسرعة وبساطة"}},
+{l:"c-vbar",p:"olive",ts:"compact",m:"rise",dur:6,asp:"16:9",name:"عمود جانبي · زيتوني",ar:"عمود لون على يمين العنوان",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة","t3":"خطوة ١"}},
+{l:"c-vbar",p:"ivory",ts:"mega",m:"fade",dur:6,asp:"16:9",name:"عمود جانبي · عاجي",ar:"عمود لون على يمين العنوان",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب","t3":"ملاحظة"}},
+{l:"c-vbar",p:"sand",ts:"mega",m:"rise",dur:3,asp:"16:9",name:"عمود جانبي · رملي",ar:"عمود لون على يمين العنوان",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية","t3":"الدرس الأول"}},
+{l:"c-vbar",p:"cream",ts:"mega",m:"slide",dur:5,asp:"16:9",name:"عمود جانبي · كريمي",ar:"عمود لون على يمين العنوان",v:{"t1":"توليد الفيديو","t2":"مجانًا بالكامل","t3":"مهم"}},
+{l:"c-vbar",p:"mint",ts:"compact",m:"blur",dur:6,asp:"16:9",name:"عمود جانبي · نعناعي",ar:"عمود لون على يمين العنوان",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل","t3":"مهم"}},
+{l:"c-vbar",p:"ocean",ts:"mega",m:"slide",dur:5,asp:"16:9",name:"عمود جانبي · محيطي",ar:"عمود لون على يمين العنوان",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب","t3":"ملاحظة"}},
+{l:"c-vbar",p:"sky",ts:"compact",m:"wipe",dur:5,asp:"16:9",name:"عمود جانبي · سماوي",ar:"عمود لون على يمين العنوان",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب","t3":"ملاحظة"}},
+{l:"c-vbar",p:"forest",ts:"editorial",m:"blur",dur:4,asp:"16:9",name:"عمود جانبي · غابة",ar:"عمود لون على يمين العنوان",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل","t3":"مهم"}},
+{l:"c-vbar",p:"slate",ts:"poster",m:"zoom",dur:3,asp:"16:9",name:"عمود جانبي · أردوازي",ar:"عمود لون على يمين العنوان",v:{"t1":"توليد الفيديو","t2":"مجانًا بالكامل","t3":"مهم"}},
+{l:"c-vbar",p:"cobalt",ts:"compact",m:"fade",dur:6,asp:"16:9",name:"عمود جانبي · كوبالت",ar:"عمود لون على يمين العنوان",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية","t3":"الدرس الأول"}},
+{l:"c-vbar",p:"mono",ts:"mega",m:"slide",dur:4,asp:"16:9",name:"عمود جانبي · أبيض وأسود",ar:"عمود لون على يمين العنوان",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب","t3":"ملاحظة"}},
+{l:"c-vbar",p:"charcoal",ts:"poster",m:"fade",dur:5,asp:"16:9",name:"عمود جانبي · فحمي",ar:"عمود لون على يمين العنوان",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب","t3":"ملاحظة"}},
+{l:"c-vbar",p:"plum",ts:"editorial",m:"rise",dur:4,asp:"16:9",name:"عمود جانبي · برقوقي",ar:"عمود لون على يمين العنوان",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب","t3":"ملاحظة"}},
+{l:"c-vbar",p:"midnight",ts:"compact",m:"pop",dur:4,asp:"16:9",name:"عمود جانبي · ليلي",ar:"عمود لون على يمين العنوان",v:{"t1":"توليد الفيديو","t2":"مجانًا بالكامل","t3":"مهم"}},
+{l:"c-vbar",p:"rose",ts:"compact",m:"pop",dur:5,asp:"16:9",name:"عمود جانبي · وردي غامق",ar:"عمود لون على يمين العنوان",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول","t3":"الفكرة"}},
+{l:"c-vbar",p:"ink",ts:"editorial",m:"slide",dur:4,asp:"16:9",name:"عمود جانبي · حبري",ar:"عمود لون على يمين العنوان",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل","t3":"مهم"}},
+{l:"c-vbar",p:"paper",ts:"editorial",m:"zoom",dur:3,asp:"16:9",name:"عمود جانبي · ورقي",ar:"عمود لون على يمين العنوان",v:{"t1":"كروما كي","t2":"في المتصفح على طول","t3":"الفكرة"}},
+{l:"c-glowtitle",p:"rose",ts:"editorial",m:"wipe",dur:4,asp:"16:9",name:"هالة · وردي غامق",ar:"عنوان كبير بهالة لون وراه",v:{"t1":"كروما كي","t2":"في المتصفح على طول"}},
+{l:"c-glowtitle",p:"ink",ts:"poster",m:"blur",dur:4,asp:"16:9",name:"هالة · حبري",ar:"عنوان كبير بهالة لون وراه",v:{"t1":"توليد الفيديو","t2":"مجانًا بالكامل"}},
+{l:"c-glowtitle",p:"paper",ts:"mega",m:"slide",dur:6,asp:"16:9",name:"هالة · ورقي",ar:"عنوان كبير بهالة لون وراه",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"c-glowtitle",p:"graphite",ts:"poster",m:"slide",dur:5,asp:"16:9",name:"هالة · جرافيت",ar:"عنوان كبير بهالة لون وراه",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة"}},
+{l:"c-glowtitle",p:"rust",ts:"mega",m:"blur",dur:5,asp:"16:9",name:"هالة · صدئي",ar:"عنوان كبير بهالة لون وراه",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-glowtitle",p:"clay",ts:"editorial",m:"zoom",dur:5,asp:"16:9",name:"هالة · طيني",ar:"عنوان كبير بهالة لون وراه",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"c-glowtitle",p:"grape",ts:"mega",m:"snap",dur:4,asp:"16:9",name:"هالة · عنبري",ar:"عنوان كبير بهالة لون وراه",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب"}},
+{l:"c-glowtitle",p:"wine",ts:"poster",m:"slide",dur:3,asp:"16:9",name:"هالة · نبيتي",ar:"عنوان كبير بهالة لون وراه",v:{"t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"c-glowtitle",p:"blush",ts:"mega",m:"pop",dur:4,asp:"16:9",name:"هالة · وردي",ar:"عنوان كبير بهالة لون وراه",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة"}},
+{l:"c-glowtitle",p:"snow",ts:"compact",m:"fade",dur:4,asp:"16:9",name:"هالة · ثلجي",ar:"عنوان كبير بهالة لون وراه",v:{"t1":"توليد الفيديو","t2":"مجانًا بالكامل"}},
+{l:"c-glowtitle",p:"olive",ts:"compact",m:"zoom",dur:6,asp:"16:9",name:"هالة · زيتوني",ar:"عنوان كبير بهالة لون وراه",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-glowtitle",p:"ivory",ts:"poster",m:"fade",dur:5,asp:"16:9",name:"هالة · عاجي",ar:"عنوان كبير بهالة لون وراه",v:{"t1":"توليد الفيديو","t2":"مجانًا بالكامل"}},
+{l:"c-glowtitle",p:"sand",ts:"mega",m:"snap",dur:6,asp:"16:9",name:"هالة · رملي",ar:"عنوان كبير بهالة لون وراه",v:{"t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"c-glowtitle",p:"cream",ts:"compact",m:"zoom",dur:3,asp:"16:9",name:"هالة · كريمي",ar:"عنوان كبير بهالة لون وراه",v:{"t1":"المونتاج","t2":"بسرعة وبساطة"}},
+{l:"c-glowtitle",p:"mint",ts:"mega",m:"snap",dur:6,asp:"16:9",name:"هالة · نعناعي",ar:"عنوان كبير بهالة لون وراه",v:{"t1":"كروما كي","t2":"في المتصفح على طول"}},
+{l:"c-glowtitle",p:"ocean",ts:"mega",m:"rise",dur:4,asp:"16:9",name:"هالة · محيطي",ar:"عنوان كبير بهالة لون وراه",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-glowtitle",p:"sky",ts:"mega",m:"pop",dur:6,asp:"16:9",name:"هالة · سماوي",ar:"عنوان كبير بهالة لون وراه",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-glowtitle",p:"forest",ts:"compact",m:"fade",dur:3,asp:"16:9",name:"هالة · غابة",ar:"عنوان كبير بهالة لون وراه",v:{"t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"c-glowtitle",p:"slate",ts:"compact",m:"fade",dur:4,asp:"16:9",name:"هالة · أردوازي",ar:"عنوان كبير بهالة لون وراه",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-glowtitle",p:"cobalt",ts:"poster",m:"fade",dur:6,asp:"16:9",name:"هالة · كوبالت",ar:"عنوان كبير بهالة لون وراه",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب"}},
+{l:"c-glowtitle",p:"mono",ts:"compact",m:"fade",dur:5,asp:"16:9",name:"هالة · أبيض وأسود",ar:"عنوان كبير بهالة لون وراه",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب"}},
+{l:"c-tape",p:"slate",ts:"editorial",m:"blur",dur:6,asp:"16:9",name:"شرايط مايلة · أردوازي",ar:"شريطين مايلين والعنوان بينهم",v:{"t1":"المونتاج","t2":"بسرعة وبساطة"}},
+{l:"c-tape",p:"cobalt",ts:"poster",m:"pop",dur:6,asp:"16:9",name:"شرايط مايلة · كوبالت",ar:"شريطين مايلين والعنوان بينهم",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة"}},
+{l:"c-tape",p:"mono",ts:"poster",m:"blur",dur:5,asp:"16:9",name:"شرايط مايلة · أبيض وأسود",ar:"شريطين مايلين والعنوان بينهم",v:{"t1":"المونتاج","t2":"بسرعة وبساطة"}},
+{l:"c-tape",p:"electric",ts:"compact",m:"fade",dur:5,asp:"16:9",name:"شرايط مايلة · كهربي",ar:"شريطين مايلين والعنوان بينهم",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب"}},
+{l:"c-tape",p:"charcoal",ts:"mega",m:"pop",dur:5,asp:"16:9",name:"شرايط مايلة · فحمي",ar:"شريطين مايلين والعنوان بينهم",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-tape",p:"plum",ts:"editorial",m:"blur",dur:5,asp:"16:9",name:"شرايط مايلة · برقوقي",ar:"شريطين مايلين والعنوان بينهم",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"c-tape",p:"teal",ts:"compact",m:"snap",dur:5,asp:"16:9",name:"شرايط مايلة · فيروزي",ar:"شريطين مايلين والعنوان بينهم",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب"}},
+{l:"c-tape",p:"midnight",ts:"editorial",m:"snap",dur:5,asp:"16:9",name:"شرايط مايلة · ليلي",ar:"شريطين مايلين والعنوان بينهم",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-tape",p:"aubergine",ts:"poster",m:"zoom",dur:3,asp:"16:9",name:"شرايط مايلة · باذنجاني",ar:"شريطين مايلين والعنوان بينهم",v:{"t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"c-tape",p:"rose",ts:"poster",m:"rise",dur:6,asp:"16:9",name:"شرايط مايلة · وردي غامق",ar:"شريطين مايلين والعنوان بينهم",v:{"t1":"توليد الفيديو","t2":"مجانًا بالكامل"}},
+{l:"c-tape",p:"ink",ts:"editorial",m:"rise",dur:3,asp:"16:9",name:"شرايط مايلة · حبري",ar:"شريطين مايلين والعنوان بينهم",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة"}},
+{l:"c-tape",p:"paper",ts:"poster",m:"snap",dur:3,asp:"16:9",name:"شرايط مايلة · ورقي",ar:"شريطين مايلين والعنوان بينهم",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-tape",p:"graphite",ts:"compact",m:"pop",dur:4,asp:"16:9",name:"شرايط مايلة · جرافيت",ar:"شريطين مايلين والعنوان بينهم",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب"}},
+{l:"c-tape",p:"rust",ts:"mega",m:"slide",dur:5,asp:"16:9",name:"شرايط مايلة · صدئي",ar:"شريطين مايلين والعنوان بينهم",v:{"t1":"المونتاج","t2":"بسرعة وبساطة"}},
+{l:"c-tape",p:"clay",ts:"compact",m:"snap",dur:6,asp:"16:9",name:"شرايط مايلة · طيني",ar:"شريطين مايلين والعنوان بينهم",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"c-tape",p:"grape",ts:"poster",m:"rise",dur:4,asp:"16:9",name:"شرايط مايلة · عنبري",ar:"شريطين مايلين والعنوان بينهم",v:{"t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"c-tape",p:"navy",ts:"mega",m:"snap",dur:3,asp:"16:9",name:"شرايط مايلة · كحلي",ar:"شريطين مايلين والعنوان بينهم",v:{"t1":"توليد الفيديو","t2":"مجانًا بالكامل"}},
+{l:"c-tape",p:"wine",ts:"compact",m:"slide",dur:3,asp:"16:9",name:"شرايط مايلة · نبيتي",ar:"شريطين مايلين والعنوان بينهم",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب"}},
+{l:"c-tape",p:"blush",ts:"poster",m:"rise",dur:5,asp:"16:9",name:"شرايط مايلة · وردي",ar:"شريطين مايلين والعنوان بينهم",v:{"t1":"توليد الفيديو","t2":"مجانًا بالكامل"}},
+{l:"c-tape",p:"snow",ts:"editorial",m:"fade",dur:6,asp:"16:9",name:"شرايط مايلة · ثلجي",ar:"شريطين مايلين والعنوان بينهم",v:{"t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"c-tape",p:"olive",ts:"compact",m:"slide",dur:4,asp:"16:9",name:"شرايط مايلة · زيتوني",ar:"شريطين مايلين والعنوان بينهم",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"c-tape",p:"ivory",ts:"mega",m:"snap",dur:4,asp:"16:9",name:"شرايط مايلة · عاجي",ar:"شريطين مايلين والعنوان بينهم",v:{"t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"c-bigletter",p:"snow",ts:"compact",m:"zoom",dur:5,asp:"16:9",name:"حرف كبير · ثلجي",ar:"أول حرف كخلفية كبيرة والعنوان فوقها",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-bigletter",p:"olive",ts:"editorial",m:"blur",dur:5,asp:"16:9",name:"حرف كبير · زيتوني",ar:"أول حرف كخلفية كبيرة والعنوان فوقها",v:{"t1":"كروما كي","t2":"في المتصفح على طول"}},
+{l:"c-bigletter",p:"ivory",ts:"editorial",m:"slide",dur:3,asp:"16:9",name:"حرف كبير · عاجي",ar:"أول حرف كخلفية كبيرة والعنوان فوقها",v:{"t1":"المونتاج","t2":"بسرعة وبساطة"}},
+{l:"c-bigletter",p:"sand",ts:"mega",m:"wipe",dur:4,asp:"16:9",name:"حرف كبير · رملي",ar:"أول حرف كخلفية كبيرة والعنوان فوقها",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-bigletter",p:"cream",ts:"compact",m:"pop",dur:6,asp:"16:9",name:"حرف كبير · كريمي",ar:"أول حرف كخلفية كبيرة والعنوان فوقها",v:{"t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"c-bigletter",p:"mint",ts:"mega",m:"rise",dur:5,asp:"16:9",name:"حرف كبير · نعناعي",ar:"أول حرف كخلفية كبيرة والعنوان فوقها",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب"}},
+{l:"c-bigletter",p:"ocean",ts:"poster",m:"wipe",dur:3,asp:"16:9",name:"حرف كبير · محيطي",ar:"أول حرف كخلفية كبيرة والعنوان فوقها",v:{"t1":"توليد الفيديو","t2":"مجانًا بالكامل"}},
+{l:"c-bigletter",p:"sky",ts:"mega",m:"slide",dur:6,asp:"16:9",name:"حرف كبير · سماوي",ar:"أول حرف كخلفية كبيرة والعنوان فوقها",v:{"t1":"توليد الفيديو","t2":"مجانًا بالكامل"}},
+{l:"c-bigletter",p:"forest",ts:"compact",m:"blur",dur:4,asp:"16:9",name:"حرف كبير · غابة",ar:"أول حرف كخلفية كبيرة والعنوان فوقها",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-bigletter",p:"slate",ts:"compact",m:"snap",dur:4,asp:"16:9",name:"حرف كبير · أردوازي",ar:"أول حرف كخلفية كبيرة والعنوان فوقها",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب"}},
+{l:"c-bigletter",p:"cobalt",ts:"mega",m:"slide",dur:6,asp:"16:9",name:"حرف كبير · كوبالت",ar:"أول حرف كخلفية كبيرة والعنوان فوقها",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب"}},
+{l:"c-bigletter",p:"mono",ts:"compact",m:"snap",dur:5,asp:"16:9",name:"حرف كبير · أبيض وأسود",ar:"أول حرف كخلفية كبيرة والعنوان فوقها",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة"}},
+{l:"c-bigletter",p:"electric",ts:"compact",m:"blur",dur:4,asp:"16:9",name:"حرف كبير · كهربي",ar:"أول حرف كخلفية كبيرة والعنوان فوقها",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-bigletter",p:"charcoal",ts:"compact",m:"blur",dur:5,asp:"16:9",name:"حرف كبير · فحمي",ar:"أول حرف كخلفية كبيرة والعنوان فوقها",v:{"t1":"كروما كي","t2":"في المتصفح على طول"}},
+{l:"c-bigletter",p:"plum",ts:"mega",m:"slide",dur:6,asp:"16:9",name:"حرف كبير · برقوقي",ar:"أول حرف كخلفية كبيرة والعنوان فوقها",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب"}},
+{l:"c-bigletter",p:"teal",ts:"poster",m:"fade",dur:4,asp:"16:9",name:"حرف كبير · فيروزي",ar:"أول حرف كخلفية كبيرة والعنوان فوقها",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب"}},
+{l:"c-bigletter",p:"midnight",ts:"poster",m:"blur",dur:6,asp:"16:9",name:"حرف كبير · ليلي",ar:"أول حرف كخلفية كبيرة والعنوان فوقها",v:{"t1":"كروما كي","t2":"في المتصفح على طول"}},
+{l:"c-bigletter",p:"aubergine",ts:"editorial",m:"wipe",dur:6,asp:"16:9",name:"حرف كبير · باذنجاني",ar:"أول حرف كخلفية كبيرة والعنوان فوقها",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-bigletter",p:"rose",ts:"editorial",m:"fade",dur:3,asp:"16:9",name:"حرف كبير · وردي غامق",ar:"أول حرف كخلفية كبيرة والعنوان فوقها",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-bigletter",p:"ink",ts:"mega",m:"wipe",dur:4,asp:"16:9",name:"حرف كبير · حبري",ar:"أول حرف كخلفية كبيرة والعنوان فوقها",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-bigletter",p:"paper",ts:"poster",m:"slide",dur:3,asp:"16:9",name:"حرف كبير · ورقي",ar:"أول حرف كخلفية كبيرة والعنوان فوقها",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب"}},
+{l:"c-bigletter",p:"graphite",ts:"editorial",m:"wipe",dur:3,asp:"16:9",name:"حرف كبير · جرافيت",ar:"أول حرف كخلفية كبيرة والعنوان فوقها",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"o-cta",p:"ink",ts:"mega",m:"fade",dur:4,asp:"16:9",name:"دعوة للفولو · حبري",ar:"بطاقة فيها دعوة وزرار",v:{"t1":"من غير حساب","t2":"بدون تسجيل ولا فلوس","t5":"افتح الورشة"}},
+{l:"o-cta",p:"paper",ts:"compact",m:"wipe",dur:6,asp:"16:9",name:"دعوة للفولو · ورقي",ar:"بطاقة فيها دعوة وزرار",v:{"t1":"يلا بينا","t2":"استوديو صغير في جيبك","t5":"ابدأ دلوقتي"}},
+{l:"o-cta",p:"graphite",ts:"poster",m:"pop",dur:6,asp:"16:9",name:"دعوة للفولو · جرافيت",ar:"بطاقة فيها دعوة وزرار",v:{"t1":"أدوات في مكان واحد","t2":"أدوات الصور والفيديو","t5":"افتح الورشة"}},
+{l:"o-cta",p:"rust",ts:"mega",m:"slide",dur:3,asp:"16:9",name:"دعوة للفولو · صدئي",ar:"بطاقة فيها دعوة وزرار",v:{"t1":"يلا بينا","t2":"كل اللي محتاجه في متصفحك","t5":"ابدأ دلوقتي"}},
+{l:"o-cta",p:"clay",ts:"poster",m:"blur",dur:5,asp:"16:9",name:"دعوة للفولو · طيني",ar:"بطاقة فيها دعوة وزرار",v:{"t1":"كل حاجة مجانًا","t2":"أدوات الصور والفيديو","t5":"ابدأ دلوقتي"}},
+{l:"o-cta",p:"grape",ts:"mega",m:"fade",dur:3,asp:"16:9",name:"دعوة للفولو · عنبري",ar:"بطاقة فيها دعوة وزرار",v:{"t1":"أدوات في مكان واحد","t2":"استوديو صغير في جيبك","t5":"افتح الورشة"}},
+{l:"o-cta",p:"navy",ts:"editorial",m:"blur",dur:3,asp:"16:9",name:"دعوة للفولو · كحلي",ar:"بطاقة فيها دعوة وزرار",v:{"t1":"أدوات في مكان واحد","t2":"مشروع جديد","t5":"افتح الورشة"}},
+{l:"o-cta",p:"wine",ts:"poster",m:"blur",dur:6,asp:"16:9",name:"دعوة للفولو · نبيتي",ar:"بطاقة فيها دعوة وزرار",v:{"t1":"ابدأ من هنا","t2":"مشروع جديد","t5":"جرّب مجانًا"}},
+{l:"o-cta",p:"blush",ts:"compact",m:"snap",dur:4,asp:"16:9",name:"دعوة للفولو · وردي",ar:"بطاقة فيها دعوة وزرار",v:{"t1":"ابدأ من هنا","t2":"كل اللي محتاجه في متصفحك","t5":"جرّب مجانًا"}},
+{l:"o-cta",p:"snow",ts:"poster",m:"blur",dur:5,asp:"16:9",name:"دعوة للفولو · ثلجي",ar:"بطاقة فيها دعوة وزرار",v:{"t1":"ورشة","t2":"أدوات الصور والفيديو","t5":"ابدأ دلوقتي"}},
+{l:"o-cta",p:"olive",ts:"mega",m:"wipe",dur:3,asp:"16:9",name:"دعوة للفولو · زيتوني",ar:"بطاقة فيها دعوة وزرار",v:{"t1":"شغل نضيف","t2":"مشروع جديد","t5":"جرّب مجانًا"}},
+{l:"o-cta",p:"ivory",ts:"compact",m:"snap",dur:5,asp:"16:9",name:"دعوة للفولو · عاجي",ar:"بطاقة فيها دعوة وزرار",v:{"t1":"يلا بينا","t2":"كل اللي محتاجه في متصفحك","t5":"ابدأ دلوقتي"}},
+{l:"o-cta",p:"sand",ts:"compact",m:"blur",dur:4,asp:"16:9",name:"دعوة للفولو · رملي",ar:"بطاقة فيها دعوة وزرار",v:{"t1":"كل حاجة مجانًا","t2":"أدوات الصور والفيديو","t5":"ابدأ دلوقتي"}},
+{l:"o-cta",p:"cream",ts:"poster",m:"blur",dur:3,asp:"16:9",name:"دعوة للفولو · كريمي",ar:"بطاقة فيها دعوة وزرار",v:{"t1":"ابدأ من هنا","t2":"استوديو صغير في جيبك","t5":"جرّب مجانًا"}},
+{l:"o-cta",p:"mint",ts:"compact",m:"zoom",dur:6,asp:"16:9",name:"دعوة للفولو · نعناعي",ar:"بطاقة فيها دعوة وزرار",v:{"t1":"من غير حساب","t2":"استوديو صغير في جيبك","t5":"افتح الورشة"}},
+{l:"o-cta",p:"ocean",ts:"compact",m:"wipe",dur:6,asp:"16:9",name:"دعوة للفولو · محيطي",ar:"بطاقة فيها دعوة وزرار",v:{"t1":"ورشة","t2":"كل اللي محتاجه في متصفحك","t5":"ابدأ دلوقتي"}},
+{l:"o-cta",p:"sky",ts:"poster",m:"blur",dur:3,asp:"16:9",name:"دعوة للفولو · سماوي",ar:"بطاقة فيها دعوة وزرار",v:{"t1":"فكرة","t2":"استوديو صغير في جيبك","t5":"جرّب مجانًا"}},
+{l:"o-cta",p:"forest",ts:"compact",m:"snap",dur:5,asp:"16:9",name:"دعوة للفولو · غابة",ar:"بطاقة فيها دعوة وزرار",v:{"t1":"من غير حساب","t2":"مشروع جديد","t5":"افتح الورشة"}},
+{l:"o-cta",p:"slate",ts:"mega",m:"fade",dur:4,asp:"16:9",name:"دعوة للفولو · أردوازي",ar:"بطاقة فيها دعوة وزرار",v:{"t1":"شغل نضيف","t2":"أدوات الصور والفيديو","t5":"جرّب مجانًا"}},
+{l:"o-cta",p:"cobalt",ts:"compact",m:"rise",dur:5,asp:"16:9",name:"دعوة للفولو · كوبالت",ar:"بطاقة فيها دعوة وزرار",v:{"t1":"كل حاجة مجانًا","t2":"أدوات الصور والفيديو","t5":"ابدأ دلوقتي"}},
+{l:"o-cta",p:"mono",ts:"compact",m:"blur",dur:5,asp:"16:9",name:"دعوة للفولو · أبيض وأسود",ar:"بطاقة فيها دعوة وزرار",v:{"t1":"من غير حساب","t2":"استوديو صغير في جيبك","t5":"افتح الورشة"}},
+{l:"o-cta",p:"electric",ts:"compact",m:"zoom",dur:3,asp:"16:9",name:"دعوة للفولو · كهربي",ar:"بطاقة فيها دعوة وزرار",v:{"t1":"من غير حساب","t2":"مشروع جديد","t5":"افتح الورشة"}},
+{l:"o-logoend",p:"cobalt",ts:"compact",m:"wipe",dur:3,asp:"16:9",name:"نهاية باللوجو · كوبالت",ar:"حرف في دايرة واسم وحساب",v:{"t1":"من غير حساب","t2":"أدوات الصور والفيديو","t9":"أدوات مجانية"}},
+{l:"o-logoend",p:"plum",ts:"compact",m:"snap",dur:6,asp:"16:9",name:"نهاية باللوجو · برقوقي",ar:"حرف في دايرة واسم وحساب",v:{"t1":"فكرة","t2":"استوديو صغير في جيبك","t9":"أدوات مجانية"}},
+{l:"o-logoend",p:"teal",ts:"compact",m:"fade",dur:4,asp:"16:9",name:"نهاية باللوجو · فيروزي",ar:"حرف في دايرة واسم وحساب",v:{"t1":"شغل نضيف","t2":"استوديو صغير في جيبك","t9":"أدوات مجانية"}},
+{l:"o-logoend",p:"graphite",ts:"mega",m:"fade",dur:3,asp:"16:9",name:"نهاية باللوجو · جرافيت",ar:"حرف في دايرة واسم وحساب",v:{"t1":"ورشة","t2":"استوديو صغير في جيبك","t9":"أدوات مجانية"}},
+{l:"o-logoend",p:"rust",ts:"mega",m:"rise",dur:5,asp:"16:9",name:"نهاية باللوجو · صدئي",ar:"حرف في دايرة واسم وحساب",v:{"t1":"الحلقة الأولى","t2":"كل اللي محتاجه في متصفحك","t9":"أدوات مجانية"}},
+{l:"o-logoend",p:"clay",ts:"poster",m:"rise",dur:5,asp:"16:9",name:"نهاية باللوجو · طيني",ar:"حرف في دايرة واسم وحساب",v:{"t1":"الحلقة الأولى","t2":"بدون تسجيل ولا فلوس","t9":"أدوات مجانية"}},
+{l:"o-logoend",p:"grape",ts:"compact",m:"pop",dur:4,asp:"16:9",name:"نهاية باللوجو · عنبري",ar:"حرف في دايرة واسم وحساب",v:{"t1":"أدوات في مكان واحد","t2":"مشروع جديد","t9":"أدوات مجانية"}},
+{l:"o-logoend",p:"wine",ts:"poster",m:"slide",dur:4,asp:"16:9",name:"نهاية باللوجو · نبيتي",ar:"حرف في دايرة واسم وحساب",v:{"t1":"فكرة","t2":"استوديو صغير في جيبك","t9":"أدوات مجانية"}},
+{l:"o-logoend",p:"blush",ts:"mega",m:"fade",dur:3,asp:"16:9",name:"نهاية باللوجو · وردي",ar:"حرف في دايرة واسم وحساب",v:{"t1":"ابدأ من هنا","t2":"استوديو صغير في جيبك","t9":"أدوات مجانية"}},
+{l:"o-logoend",p:"snow",ts:"mega",m:"pop",dur:4,asp:"16:9",name:"نهاية باللوجو · ثلجي",ar:"حرف في دايرة واسم وحساب",v:{"t1":"أدوات في مكان واحد","t2":"كل اللي محتاجه في متصفحك","t9":"أدوات مجانية"}},
+{l:"o-logoend",p:"olive",ts:"mega",m:"wipe",dur:3,asp:"16:9",name:"نهاية باللوجو · زيتوني",ar:"حرف في دايرة واسم وحساب",v:{"t1":"شغل نضيف","t2":"بدون تسجيل ولا فلوس","t9":"أدوات مجانية"}},
+{l:"o-logoend",p:"ivory",ts:"mega",m:"slide",dur:3,asp:"16:9",name:"نهاية باللوجو · عاجي",ar:"حرف في دايرة واسم وحساب",v:{"t1":"أدوات في مكان واحد","t2":"أدوات الصور والفيديو","t9":"أدوات مجانية"}},
+{l:"o-logoend",p:"sand",ts:"compact",m:"slide",dur:6,asp:"16:9",name:"نهاية باللوجو · رملي",ar:"حرف في دايرة واسم وحساب",v:{"t1":"يلا بينا","t2":"بدون تسجيل ولا فلوس","t9":"أدوات مجانية"}},
+{l:"o-next",p:"olive",ts:"poster",m:"rise",dur:3,asp:"16:9",name:"الحلقة الجاية · زيتوني",ar:"بطاقة بترشّح الفيديو اللي بعده",v:{"t3":"ورشة","t1":"من غير حساب","t2":"استوديو صغير في جيبك"}},
+{l:"o-next",p:"ivory",ts:"editorial",m:"wipe",dur:3,asp:"16:9",name:"الحلقة الجاية · عاجي",ar:"بطاقة بترشّح الفيديو اللي بعده",v:{"t3":"جديد","t1":"ورشة","t2":"أدوات الصور والفيديو"}},
+{l:"o-next",p:"sand",ts:"compact",m:"fade",dur:5,asp:"16:9",name:"الحلقة الجاية · رملي",ar:"بطاقة بترشّح الفيديو اللي بعده",v:{"t3":"جديد","t1":"كل حاجة مجانًا","t2":"أدوات الصور والفيديو"}},
+{l:"o-next",p:"electric",ts:"editorial",m:"wipe",dur:3,asp:"16:9",name:"الحلقة الجاية · كهربي",ar:"بطاقة بترشّح الفيديو اللي بعده",v:{"t3":"جديد","t1":"يلا بينا","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"o-next",p:"midnight",ts:"compact",m:"snap",dur:5,asp:"16:9",name:"الحلقة الجاية · ليلي",ar:"بطاقة بترشّح الفيديو اللي بعده",v:{"t3":"النسخة الأولى","t1":"يلا بينا","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"o-next",p:"graphite",ts:"compact",m:"snap",dur:4,asp:"16:9",name:"الحلقة الجاية · جرافيت",ar:"بطاقة بترشّح الفيديو اللي بعده",v:{"t3":"ابدأ","t1":"ابدأ من هنا","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"o-contact",p:"forest",ts:"poster",m:"snap",dur:3,asp:"16:9",name:"بيانات التواصل · غابة",ar:"سطور تواصل بعلامات",v:{"t1":"كل حاجة مجانًا","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"o-thanks",p:"plum",ts:"mega",m:"wipe",dur:4,asp:"16:9",name:"شكرًا · برقوقي",ar:"شكرًا كبيرة بخط سيريف وسطر تحت",v:{"t1":"من غير حساب","t2":"مشروع جديد"}},
+{l:"o-thanks",p:"midnight",ts:"editorial",m:"wipe",dur:5,asp:"16:9",name:"شكرًا · ليلي",ar:"شكرًا كبيرة بخط سيريف وسطر تحت",v:{"t1":"كل حاجة مجانًا","t2":"استوديو صغير في جيبك"}},
+{l:"o-thanks",p:"rose",ts:"mega",m:"slide",dur:4,asp:"16:9",name:"شكرًا · وردي غامق",ar:"شكرًا كبيرة بخط سيريف وسطر تحت",v:{"t1":"أدوات في مكان واحد","t2":"مشروع جديد"}},
+{l:"o-thanks",p:"ink",ts:"poster",m:"pop",dur:3,asp:"16:9",name:"شكرًا · حبري",ar:"شكرًا كبيرة بخط سيريف وسطر تحت",v:{"t1":"كل حاجة مجانًا","t2":"كل اللي محتاجه في متصفحك"}},
+{l:"o-thanks",p:"paper",ts:"poster",m:"rise",dur:6,asp:"16:9",name:"شكرًا · ورقي",ar:"شكرًا كبيرة بخط سيريف وسطر تحت",v:{"t1":"كل حاجة مجانًا","t2":"استوديو صغير في جيبك"}},
+{l:"o-thanks",p:"grape",ts:"mega",m:"zoom",dur:3,asp:"16:9",name:"شكرًا · عنبري",ar:"شكرًا كبيرة بخط سيريف وسطر تحت",v:{"t1":"أدوات في مكان واحد","t2":"بدون تسجيل ولا فلوس"}},
+{l:"c-kickertitle",p:"sand",ts:"poster",m:"rise",dur:3,asp:"16:9",name:"كيكر وتحته عنوان · رملي",ar:"كلمة صغيرة وخط وفاصل وقايمة تحت",v:{"t3":"مهم","t1":"المونتاج","t4":"رفع · تلوين · تصدير · مشاركة"}},
+{l:"c-kickertitle",p:"cream",ts:"compact",m:"rise",dur:5,asp:"16:9",name:"كيكر وتحته عنوان · كريمي",ar:"كلمة صغيرة وخط وفاصل وقايمة تحت",v:{"t3":"الفكرة","t1":"تصدير سريع","t4":"رفع · تلوين · تصدير · مشاركة"}},
+{l:"c-kickertitle",p:"ocean",ts:"mega",m:"slide",dur:3,asp:"16:9",name:"كيكر وتحته عنوان · محيطي",ar:"كلمة صغيرة وخط وفاصل وقايمة تحت",v:{"t3":"الدرس الأول","t1":"كروما كي","t4":"الصور · الفيديو · الصوت · النص"}},
+{l:"c-kickertitle",p:"slate",ts:"compact",m:"slide",dur:5,asp:"16:9",name:"كيكر وتحته عنوان · أردوازي",ar:"كلمة صغيرة وخط وفاصل وقايمة تحت",v:{"t3":"الدرس الأول","t1":"كروما كي","t4":"القص · الدمج · الكروما · التصدير"}},
+{l:"c-kickertitle",p:"mono",ts:"compact",m:"pop",dur:6,asp:"16:9",name:"كيكر وتحته عنوان · أبيض وأسود",ar:"كلمة صغيرة وخط وفاصل وقايمة تحت",v:{"t3":"الفكرة","t1":"تصدير سريع","t4":"القص · الدمج · الكروما · التصدير"}},
+{l:"c-kickertitle",p:"charcoal",ts:"mega",m:"rise",dur:4,asp:"16:9",name:"كيكر وتحته عنوان · فحمي",ar:"كلمة صغيرة وخط وفاصل وقايمة تحت",v:{"t3":"خطوة ١","t1":"الفلاتر","t4":"رفع · تلوين · تصدير · مشاركة"}},
+{l:"c-kickertitle",p:"plum",ts:"mega",m:"rise",dur:4,asp:"16:9",name:"كيكر وتحته عنوان · برقوقي",ar:"كلمة صغيرة وخط وفاصل وقايمة تحت",v:{"t3":"مهم","t1":"رفع الجودة","t4":"الصور · الفيديو · الصوت · النص"}},
+{l:"c-kickertitle",p:"teal",ts:"compact",m:"fade",dur:4,asp:"16:9",name:"كيكر وتحته عنوان · فيروزي",ar:"كلمة صغيرة وخط وفاصل وقايمة تحت",v:{"t3":"خطوة ١","t1":"تظبيط الصوت","t4":"القص · الدمج · الكروما · التصدير"}},
+{l:"c-kickertitle",p:"midnight",ts:"compact",m:"blur",dur:4,asp:"16:9",name:"كيكر وتحته عنوان · ليلي",ar:"كلمة صغيرة وخط وفاصل وقايمة تحت",v:{"t3":"خطوة ١","t1":"الفلاتر","t4":"القص · الدمج · الكروما · التصدير"}},
+{l:"c-kickertitle",p:"aubergine",ts:"mega",m:"zoom",dur:5,asp:"16:9",name:"كيكر وتحته عنوان · باذنجاني",ar:"كلمة صغيرة وخط وفاصل وقايمة تحت",v:{"t3":"الفكرة","t1":"قص ودمج","t4":"رفع · تلوين · تصدير · مشاركة"}},
+{l:"c-kickertitle",p:"rose",ts:"poster",m:"snap",dur:4,asp:"16:9",name:"كيكر وتحته عنوان · وردي غامق",ar:"كلمة صغيرة وخط وفاصل وقايمة تحت",v:{"t3":"ملاحظة","t1":"مسح الخلفية","t4":"القص · الدمج · الكروما · التصدير"}},
+{l:"c-kickertitle",p:"ink",ts:"mega",m:"wipe",dur:4,asp:"16:9",name:"كيكر وتحته عنوان · حبري",ar:"كلمة صغيرة وخط وفاصل وقايمة تحت",v:{"t3":"الفكرة","t1":"قص ودمج","t4":"القص · الدمج · الكروما · التصدير"}},
+{l:"c-badge-num",p:"graphite",ts:"poster",m:"slide",dur:3,asp:"1:1",name:"لافتة رقم · جرافيت",ar:"رقم في مربع ملون والعنوان تحته",v:{"t6":"1","t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-badge-num",p:"rust",ts:"poster",m:"fade",dur:5,asp:"1:1",name:"لافتة رقم · صدئي",ar:"رقم في مربع ملون والعنوان تحته",v:{"t6":"1","t1":"توليد الفيديو","t2":"مجانًا بالكامل"}},
+{l:"c-badge-num",p:"clay",ts:"mega",m:"pop",dur:6,asp:"1:1",name:"لافتة رقم · طيني",ar:"رقم في مربع ملون والعنوان تحته",v:{"t6":"2","t1":"تصدير سريع","t2":"من غير برامج ولا حساب"}},
+{l:"c-badge-num",p:"grape",ts:"compact",m:"fade",dur:5,asp:"1:1",name:"لافتة رقم · عنبري",ar:"رقم في مربع ملون والعنوان تحته",v:{"t6":"2","t1":"قص ودمج","t2":"من غير برامج ولا حساب"}},
+{l:"c-badge-num",p:"navy",ts:"poster",m:"zoom",dur:6,asp:"1:1",name:"لافتة رقم · كحلي",ar:"رقم في مربع ملون والعنوان تحته",v:{"t6":"3","t1":"قص ودمج","t2":"من غير برامج ولا حساب"}},
+{l:"c-badge-num",p:"wine",ts:"editorial",m:"pop",dur:3,asp:"1:1",name:"لافتة رقم · نبيتي",ar:"رقم في مربع ملون والعنوان تحته",v:{"t6":"2","t1":"المونتاج","t2":"بسرعة وبساطة"}},
+{l:"c-badge-num",p:"blush",ts:"mega",m:"fade",dur:5,asp:"1:1",name:"لافتة رقم · وردي",ar:"رقم في مربع ملون والعنوان تحته",v:{"t6":"2","t1":"قص ودمج","t2":"من غير برامج ولا حساب"}},
+{l:"c-badge-num",p:"snow",ts:"compact",m:"snap",dur:6,asp:"1:1",name:"لافتة رقم · ثلجي",ar:"رقم في مربع ملون والعنوان تحته",v:{"t6":"3","t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"c-badge-num",p:"olive",ts:"editorial",m:"blur",dur:3,asp:"1:1",name:"لافتة رقم · زيتوني",ar:"رقم في مربع ملون والعنوان تحته",v:{"t6":"3","t1":"رفع الجودة","t2":"بسرعة وبساطة"}},
+{l:"c-badge-num",p:"ivory",ts:"poster",m:"slide",dur:6,asp:"1:1",name:"لافتة رقم · عاجي",ar:"رقم في مربع ملون والعنوان تحته",v:{"t6":"3","t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-badge-num",p:"sand",ts:"compact",m:"pop",dur:5,asp:"1:1",name:"لافتة رقم · رملي",ar:"رقم في مربع ملون والعنوان تحته",v:{"t6":"3","t1":"المونتاج","t2":"بسرعة وبساطة"}},
+{l:"c-badge-num",p:"cream",ts:"compact",m:"snap",dur:3,asp:"1:1",name:"لافتة رقم · كريمي",ar:"رقم في مربع ملون والعنوان تحته",v:{"t6":"1","t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"c-badge-num",p:"mint",ts:"mega",m:"snap",dur:3,asp:"1:1",name:"لافتة رقم · نعناعي",ar:"رقم في مربع ملون والعنوان تحته",v:{"t6":"3","t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-badge-num",p:"ocean",ts:"mega",m:"fade",dur:6,asp:"1:1",name:"لافتة رقم · محيطي",ar:"رقم في مربع ملون والعنوان تحته",v:{"t6":"1","t1":"كروما كي","t2":"في المتصفح على طول"}},
+{l:"c-badge-num",p:"sky",ts:"poster",m:"wipe",dur:4,asp:"1:1",name:"لافتة رقم · سماوي",ar:"رقم في مربع ملون والعنوان تحته",v:{"t6":"1","t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"c-badge-num",p:"forest",ts:"mega",m:"blur",dur:5,asp:"1:1",name:"لافتة رقم · غابة",ar:"رقم في مربع ملون والعنوان تحته",v:{"t6":"1","t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-badge-num",p:"slate",ts:"compact",m:"blur",dur:3,asp:"1:1",name:"لافتة رقم · أردوازي",ar:"رقم في مربع ملون والعنوان تحته",v:{"t6":"2","t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"c-badge-num",p:"cobalt",ts:"compact",m:"pop",dur:4,asp:"1:1",name:"لافتة رقم · كوبالت",ar:"رقم في مربع ملون والعنوان تحته",v:{"t6":"1","t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"c-badge-num",p:"mono",ts:"mega",m:"rise",dur:3,asp:"1:1",name:"لافتة رقم · أبيض وأسود",ar:"رقم في مربع ملون والعنوان تحته",v:{"t6":"2","t1":"توليد الفيديو","t2":"مجانًا بالكامل"}},
+{l:"c-badge-num",p:"electric",ts:"compact",m:"fade",dur:3,asp:"1:1",name:"لافتة رقم · كهربي",ar:"رقم في مربع ملون والعنوان تحته",v:{"t6":"2","t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"c-badge-num",p:"charcoal",ts:"compact",m:"blur",dur:4,asp:"1:1",name:"لافتة رقم · فحمي",ar:"رقم في مربع ملون والعنوان تحته",v:{"t6":"3","t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"c-badge-num",p:"plum",ts:"editorial",m:"pop",dur:4,asp:"1:1",name:"لافتة رقم · برقوقي",ar:"رقم في مربع ملون والعنوان تحته",v:{"t6":"2","t1":"تصدير سريع","t2":"من غير برامج ولا حساب"}},
+{l:"c-offset",p:"charcoal",ts:"mega",m:"wipe",dur:3,asp:"16:9",name:"متعامد · فحمي",ar:"عنوان على اليمين وسطر بعيد على الشمال",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب","t3":"ملاحظة"}},
+{l:"c-offset",p:"plum",ts:"compact",m:"blur",dur:6,asp:"16:9",name:"متعامد · برقوقي",ar:"عنوان على اليمين وسطر بعيد على الشمال",v:{"t1":"المونتاج","t2":"بسرعة وبساطة","t3":"خطوة ١"}},
+{l:"c-offset",p:"midnight",ts:"mega",m:"zoom",dur:6,asp:"16:9",name:"متعامد · ليلي",ar:"عنوان على اليمين وسطر بعيد على الشمال",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب","t3":"ملاحظة"}},
+{l:"c-offset",p:"rust",ts:"poster",m:"zoom",dur:3,asp:"16:9",name:"متعامد · صدئي",ar:"عنوان على اليمين وسطر بعيد على الشمال",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية","t3":"الدرس الأول"}},
+{l:"c-offset",p:"clay",ts:"poster",m:"slide",dur:6,asp:"16:9",name:"متعامد · طيني",ar:"عنوان على اليمين وسطر بعيد على الشمال",v:{"t1":"المونتاج","t2":"بسرعة وبساطة","t3":"خطوة ١"}},
+{l:"c-offset",p:"olive",ts:"poster",m:"rise",dur:4,asp:"16:9",name:"متعامد · زيتوني",ar:"عنوان على اليمين وسطر بعيد على الشمال",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول","t3":"الفكرة"}},
+{l:"c-offset",p:"ivory",ts:"mega",m:"rise",dur:4,asp:"16:9",name:"متعامد · عاجي",ar:"عنوان على اليمين وسطر بعيد على الشمال",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب","t3":"ملاحظة"}},
+{l:"c-offset",p:"sand",ts:"compact",m:"wipe",dur:5,asp:"16:9",name:"متعامد · رملي",ar:"عنوان على اليمين وسطر بعيد على الشمال",v:{"t1":"كروما كي","t2":"في المتصفح على طول","t3":"الفكرة"}},
+{l:"c-offset",p:"cream",ts:"poster",m:"slide",dur:4,asp:"16:9",name:"متعامد · كريمي",ar:"عنوان على اليمين وسطر بعيد على الشمال",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب","t3":"ملاحظة"}},
+{l:"c-offset",p:"mint",ts:"editorial",m:"zoom",dur:6,asp:"16:9",name:"متعامد · نعناعي",ar:"عنوان على اليمين وسطر بعيد على الشمال",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة","t3":"خطوة ١"}},
+{l:"v-hook",p:"sand",ts:"editorial",m:"fade",dur:3,asp:"9:16",name:"هوك ريلز · رملي",ar:"جملة قوية فوق وشريط تقدم",v:{"t1":"جربتها بنفسي","t2":"وفّر ساعات","t3":"٦٠ ثانية"}},
+{l:"v-hook",p:"cream",ts:"poster",m:"wipe",dur:4,asp:"9:16",name:"هوك ريلز · كريمي",ar:"جملة قوية فوق وشريط تقدم",v:{"t1":"خد بالك من دي","t2":"الفيديو قصير","t3":"تريك"}},
+{l:"v-hook",p:"mint",ts:"compact",m:"fade",dur:5,asp:"9:16",name:"هوك ريلز · نعناعي",ar:"جملة قوية فوق وشريط تقدم",v:{"t1":"جربتها بنفسي","t2":"وفّر ساعات","t3":"٦٠ ثانية"}},
+{l:"v-hook",p:"ocean",ts:"editorial",m:"slide",dur:6,asp:"9:16",name:"هوك ريلز · محيطي",ar:"جملة قوية فوق وشريط تقدم",v:{"t1":"الطريقة الصح","t2":"احفظ البوست","t3":"ريلز"}},
+{l:"v-hook",p:"sky",ts:"mega",m:"zoom",dur:5,asp:"9:16",name:"هوك ريلز · سماوي",ar:"جملة قوية فوق وشريط تقدم",v:{"t1":"أسرع طريقة","t2":"اسمع للآخر","t3":"ريلز"}},
+{l:"v-hook",p:"forest",ts:"poster",m:"snap",dur:4,asp:"9:16",name:"هوك ريلز · غابة",ar:"جملة قوية فوق وشريط تقدم",v:{"t1":"الطريقة الصح","t2":"اسمع للآخر","t3":"٦٠ ثانية"}},
+{l:"v-hook",p:"slate",ts:"poster",m:"rise",dur:6,asp:"9:16",name:"هوك ريلز · أردوازي",ar:"جملة قوية فوق وشريط تقدم",v:{"t1":"الطريقة الصح","t2":"الفيديو قصير","t3":"تريك"}},
+{l:"v-hook",p:"cobalt",ts:"mega",m:"fade",dur:3,asp:"9:16",name:"هوك ريلز · كوبالت",ar:"جملة قوية فوق وشريط تقدم",v:{"t1":"الطريقة الصح","t2":"احفظ البوست","t3":"٦٠ ثانية"}},
+{l:"v-hook",p:"mono",ts:"mega",m:"wipe",dur:5,asp:"9:16",name:"هوك ريلز · أبيض وأسود",ar:"جملة قوية فوق وشريط تقدم",v:{"t1":"وقف وقول آه","t2":"وفّر ساعات","t3":"ريلز"}},
+{l:"v-hook",p:"electric",ts:"mega",m:"pop",dur:4,asp:"9:16",name:"هوك ريلز · كهربي",ar:"جملة قوية فوق وشريط تقدم",v:{"t1":"جربتها بنفسي","t2":"احفظ البوست","t3":"نصيحة"}},
+{l:"v-hook",p:"charcoal",ts:"poster",m:"pop",dur:4,asp:"9:16",name:"هوك ريلز · فحمي",ar:"جملة قوية فوق وشريط تقدم",v:{"t1":"أسرع طريقة","t2":"جرّبها النهاردة","t3":"تريك"}},
+{l:"v-hook",p:"plum",ts:"poster",m:"snap",dur:4,asp:"9:16",name:"هوك ريلز · برقوقي",ar:"جملة قوية فوق وشريط تقدم",v:{"t1":"أسرع طريقة","t2":"الفيديو قصير","t3":"تريك"}},
+{l:"v-hook",p:"teal",ts:"poster",m:"wipe",dur:6,asp:"9:16",name:"هوك ريلز · فيروزي",ar:"جملة قوية فوق وشريط تقدم",v:{"t1":"٣ حاجات هتغير شغلك","t2":"احفظ البوست","t3":"٦٠ ثانية"}},
+{l:"v-hook",p:"midnight",ts:"compact",m:"pop",dur:6,asp:"9:16",name:"هوك ريلز · ليلي",ar:"جملة قوية فوق وشريط تقدم",v:{"t1":"متضيّعش وقت","t2":"الفيديو قصير","t3":"تريك"}},
+{l:"v-hook",p:"aubergine",ts:"editorial",m:"slide",dur:3,asp:"9:16",name:"هوك ريلز · باذنجاني",ar:"جملة قوية فوق وشريط تقدم",v:{"t1":"أسرع طريقة","t2":"اسمع للآخر","t3":"٦٠ ثانية"}},
+{l:"v-hook",p:"rose",ts:"mega",m:"blur",dur:4,asp:"9:16",name:"هوك ريلز · وردي غامق",ar:"جملة قوية فوق وشريط تقدم",v:{"t1":"وقف وقول آه","t2":"جرّبها النهاردة","t3":"٦٠ ثانية"}},
+{l:"v-hook",p:"ink",ts:"poster",m:"blur",dur:5,asp:"9:16",name:"هوك ريلز · حبري",ar:"جملة قوية فوق وشريط تقدم",v:{"t1":"جربتها بنفسي","t2":"الفيديو قصير","t3":"٦٠ ثانية"}},
+{l:"v-hook",p:"paper",ts:"poster",m:"slide",dur:5,asp:"9:16",name:"هوك ريلز · ورقي",ar:"جملة قوية فوق وشريط تقدم",v:{"t1":"٣ حاجات هتغير شغلك","t2":"اسمع للآخر","t3":"تريك"}},
+{l:"v-hook",p:"graphite",ts:"compact",m:"slide",dur:4,asp:"9:16",name:"هوك ريلز · جرافيت",ar:"جملة قوية فوق وشريط تقدم",v:{"t1":"الطريقة الصح","t2":"جرّبها النهاردة","t3":"٦٠ ثانية"}},
+{l:"v-hook",p:"rust",ts:"editorial",m:"fade",dur:4,asp:"9:16",name:"هوك ريلز · صدئي",ar:"جملة قوية فوق وشريط تقدم",v:{"t1":"خد بالك من دي","t2":"وفّر ساعات","t3":"تريك"}},
+{l:"v-hook",p:"clay",ts:"mega",m:"rise",dur:3,asp:"9:16",name:"هوك ريلز · طيني",ar:"جملة قوية فوق وشريط تقدم",v:{"t1":"الطريقة الصح","t2":"وفّر ساعات","t3":"تريك"}},
+{l:"v-hook",p:"grape",ts:"mega",m:"pop",dur:6,asp:"9:16",name:"هوك ريلز · عنبري",ar:"جملة قوية فوق وشريط تقدم",v:{"t1":"وقف وقول آه","t2":"اسمع للآخر","t3":"٦٠ ثانية"}},
+{l:"v-poll",p:"rust",ts:"poster",m:"pop",dur:4,asp:"9:16",name:"تصويت · صدئي",ar:"بطاقة تصويت بخيارين ونسب",v:{"t1":"جربتها بنفسي","t4":"اختار · عدّل · نزّل · شارك"}},
+{l:"v-poll",p:"clay",ts:"poster",m:"zoom",dur:5,asp:"9:16",name:"تصويت · طيني",ar:"بطاقة تصويت بخيارين ونسب",v:{"t1":"متضيّعش وقت","t4":"اختار · عدّل · نزّل · شارك"}},
+{l:"v-poll",p:"grape",ts:"poster",m:"slide",dur:5,asp:"9:16",name:"تصويت · عنبري",ar:"بطاقة تصويت بخيارين ونسب",v:{"t1":"متضيّعش وقت","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"v-poll",p:"navy",ts:"mega",m:"fade",dur:3,asp:"9:16",name:"تصويت · كحلي",ar:"بطاقة تصويت بخيارين ونسب",v:{"t1":"جربتها بنفسي","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"v-poll",p:"wine",ts:"compact",m:"wipe",dur:6,asp:"9:16",name:"تصويت · نبيتي",ar:"بطاقة تصويت بخيارين ونسب",v:{"t1":"خد بالك من دي","t4":"قص · دمج · كروما · تصدير"}},
+{l:"v-poll",p:"blush",ts:"compact",m:"fade",dur:3,asp:"9:16",name:"تصويت · وردي",ar:"بطاقة تصويت بخيارين ونسب",v:{"t1":"وقف وقول آه","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"v-poll",p:"snow",ts:"compact",m:"slide",dur:3,asp:"9:16",name:"تصويت · ثلجي",ar:"بطاقة تصويت بخيارين ونسب",v:{"t1":"متضيّعش وقت","t4":"قص · دمج · كروما · تصدير"}},
+{l:"v-poll",p:"olive",ts:"poster",m:"blur",dur:4,asp:"9:16",name:"تصويت · زيتوني",ar:"بطاقة تصويت بخيارين ونسب",v:{"t1":"أسرع طريقة","t4":"افتح الأداة · ارفع الملف · عدّل · صدّر"}},
+{l:"v-poll",p:"ivory",ts:"poster",m:"slide",dur:4,asp:"9:16",name:"تصويت · عاجي",ar:"بطاقة تصويت بخيارين ونسب",v:{"t1":"الطريقة الصح","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"v-poll",p:"sand",ts:"mega",m:"wipe",dur:5,asp:"9:16",name:"تصويت · رملي",ar:"بطاقة تصويت بخيارين ونسب",v:{"t1":"وقف وقول آه","t4":"قص · دمج · كروما · تصدير"}},
+{l:"v-poll",p:"cream",ts:"mega",m:"pop",dur:5,asp:"9:16",name:"تصويت · كريمي",ar:"بطاقة تصويت بخيارين ونسب",v:{"t1":"أسرع طريقة","t4":"افتح الأداة · ارفع الملف · عدّل · صدّر"}},
+{l:"v-poll",p:"mint",ts:"editorial",m:"wipe",dur:5,asp:"9:16",name:"تصويت · نعناعي",ar:"بطاقة تصويت بخيارين ونسب",v:{"t1":"وقف وقول آه","t4":"قص · دمج · كروما · تصدير"}},
+{l:"v-poll",p:"ocean",ts:"editorial",m:"wipe",dur:6,asp:"9:16",name:"تصويت · محيطي",ar:"بطاقة تصويت بخيارين ونسب",v:{"t1":"٣ حاجات هتغير شغلك","t4":"اختار · عدّل · نزّل · شارك"}},
+{l:"v-poll",p:"sky",ts:"poster",m:"slide",dur:3,asp:"9:16",name:"تصويت · سماوي",ar:"بطاقة تصويت بخيارين ونسب",v:{"t1":"جربتها بنفسي","t4":"افتح الأداة · ارفع الملف · عدّل · صدّر"}},
+{l:"v-poll",p:"forest",ts:"mega",m:"blur",dur:5,asp:"9:16",name:"تصويت · غابة",ar:"بطاقة تصويت بخيارين ونسب",v:{"t1":"خد بالك من دي","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"v-poll",p:"slate",ts:"mega",m:"snap",dur:5,asp:"9:16",name:"تصويت · أردوازي",ar:"بطاقة تصويت بخيارين ونسب",v:{"t1":"متضيّعش وقت","t4":"اختار · عدّل · نزّل · شارك"}},
+{l:"v-poll",p:"cobalt",ts:"poster",m:"slide",dur:3,asp:"9:16",name:"تصويت · كوبالت",ar:"بطاقة تصويت بخيارين ونسب",v:{"t1":"وقف وقول آه","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"v-poll",p:"mono",ts:"compact",m:"snap",dur:4,asp:"9:16",name:"تصويت · أبيض وأسود",ar:"بطاقة تصويت بخيارين ونسب",v:{"t1":"خد بالك من دي","t4":"افتح الأداة · ارفع الملف · عدّل · صدّر"}},
+{l:"v-poll",p:"electric",ts:"mega",m:"pop",dur:4,asp:"9:16",name:"تصويت · كهربي",ar:"بطاقة تصويت بخيارين ونسب",v:{"t1":"جربتها بنفسي","t4":"قص · دمج · كروما · تصدير"}},
+{l:"v-poll",p:"charcoal",ts:"poster",m:"blur",dur:4,asp:"9:16",name:"تصويت · فحمي",ar:"بطاقة تصويت بخيارين ونسب",v:{"t1":"وقف وقول آه","t4":"اختار · عدّل · نزّل · شارك"}},
+{l:"v-poll",p:"plum",ts:"mega",m:"slide",dur:3,asp:"9:16",name:"تصويت · برقوقي",ar:"بطاقة تصويت بخيارين ونسب",v:{"t1":"جربتها بنفسي","t4":"افتح الأداة · ارفع الملف · عدّل · صدّر"}},
+{l:"v-poll",p:"teal",ts:"poster",m:"fade",dur:5,asp:"9:16",name:"تصويت · فيروزي",ar:"بطاقة تصويت بخيارين ونسب",v:{"t1":"خد بالك من دي","t4":"قص · دمج · كروما · تصدير"}},
+{l:"v-steps",p:"charcoal",ts:"editorial",m:"wipe",dur:4,asp:"9:16",name:"خطوات · فحمي",ar:"٣ خطوات مرقّمة تحت بعض",v:{"t1":"خد بالك من دي","t4":"قص · دمج · كروما · تصدير"}},
+{l:"v-steps",p:"plum",ts:"compact",m:"blur",dur:6,asp:"9:16",name:"خطوات · برقوقي",ar:"٣ خطوات مرقّمة تحت بعض",v:{"t1":"جربتها بنفسي","t4":"قص · دمج · كروما · تصدير"}},
+{l:"v-steps",p:"teal",ts:"mega",m:"pop",dur:6,asp:"9:16",name:"خطوات · فيروزي",ar:"٣ خطوات مرقّمة تحت بعض",v:{"t1":"خد بالك من دي","t4":"افتح الأداة · ارفع الملف · عدّل · صدّر"}},
+{l:"v-steps",p:"midnight",ts:"mega",m:"snap",dur:6,asp:"9:16",name:"خطوات · ليلي",ar:"٣ خطوات مرقّمة تحت بعض",v:{"t1":"جربتها بنفسي","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"v-steps",p:"aubergine",ts:"compact",m:"slide",dur:3,asp:"9:16",name:"خطوات · باذنجاني",ar:"٣ خطوات مرقّمة تحت بعض",v:{"t1":"جربتها بنفسي","t4":"افتح الأداة · ارفع الملف · عدّل · صدّر"}},
+{l:"v-steps",p:"rose",ts:"mega",m:"rise",dur:3,asp:"9:16",name:"خطوات · وردي غامق",ar:"٣ خطوات مرقّمة تحت بعض",v:{"t1":"٣ حاجات هتغير شغلك","t4":"اختار · عدّل · نزّل · شارك"}},
+{l:"v-steps",p:"ink",ts:"mega",m:"fade",dur:5,asp:"9:16",name:"خطوات · حبري",ar:"٣ خطوات مرقّمة تحت بعض",v:{"t1":"الطريقة الصح","t4":"افتح الأداة · ارفع الملف · عدّل · صدّر"}},
+{l:"v-steps",p:"paper",ts:"editorial",m:"fade",dur:6,asp:"9:16",name:"خطوات · ورقي",ar:"٣ خطوات مرقّمة تحت بعض",v:{"t1":"الطريقة الصح","t4":"قص · دمج · كروما · تصدير"}},
+{l:"v-steps",p:"graphite",ts:"compact",m:"pop",dur:3,asp:"9:16",name:"خطوات · جرافيت",ar:"٣ خطوات مرقّمة تحت بعض",v:{"t1":"أسرع طريقة","t4":"اختار · عدّل · نزّل · شارك"}},
+{l:"v-steps",p:"rust",ts:"compact",m:"fade",dur:3,asp:"9:16",name:"خطوات · صدئي",ar:"٣ خطوات مرقّمة تحت بعض",v:{"t1":"وقف وقول آه","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"v-steps",p:"clay",ts:"editorial",m:"rise",dur:4,asp:"9:16",name:"خطوات · طيني",ar:"٣ خطوات مرقّمة تحت بعض",v:{"t1":"أسرع طريقة","t4":"قص · دمج · كروما · تصدير"}},
+{l:"v-steps",p:"grape",ts:"editorial",m:"wipe",dur:4,asp:"9:16",name:"خطوات · عنبري",ar:"٣ خطوات مرقّمة تحت بعض",v:{"t1":"٣ حاجات هتغير شغلك","t4":"اختار · عدّل · نزّل · شارك"}},
+{l:"v-steps",p:"navy",ts:"poster",m:"pop",dur:6,asp:"9:16",name:"خطوات · كحلي",ar:"٣ خطوات مرقّمة تحت بعض",v:{"t1":"خد بالك من دي","t4":"اختار · عدّل · نزّل · شارك"}},
+{l:"v-steps",p:"wine",ts:"compact",m:"snap",dur:4,asp:"9:16",name:"خطوات · نبيتي",ar:"٣ خطوات مرقّمة تحت بعض",v:{"t1":"متضيّعش وقت","t4":"افتح الأداة · ارفع الملف · عدّل · صدّر"}},
+{l:"v-steps",p:"blush",ts:"poster",m:"rise",dur:5,asp:"9:16",name:"خطوات · وردي",ar:"٣ خطوات مرقّمة تحت بعض",v:{"t1":"٣ حاجات هتغير شغلك","t4":"افتح الأداة · ارفع الملف · عدّل · صدّر"}},
+{l:"v-steps",p:"snow",ts:"compact",m:"blur",dur:4,asp:"9:16",name:"خطوات · ثلجي",ar:"٣ خطوات مرقّمة تحت بعض",v:{"t1":"خد بالك من دي","t4":"افتح الأداة · ارفع الملف · عدّل · صدّر"}},
+{l:"v-steps",p:"olive",ts:"mega",m:"slide",dur:6,asp:"9:16",name:"خطوات · زيتوني",ar:"٣ خطوات مرقّمة تحت بعض",v:{"t1":"خد بالك من دي","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"v-steps",p:"ivory",ts:"editorial",m:"zoom",dur:6,asp:"9:16",name:"خطوات · عاجي",ar:"٣ خطوات مرقّمة تحت بعض",v:{"t1":"جربتها بنفسي","t4":"اختار · عدّل · نزّل · شارك"}},
+{l:"v-steps",p:"sand",ts:"editorial",m:"wipe",dur:3,asp:"9:16",name:"خطوات · رملي",ar:"٣ خطوات مرقّمة تحت بعض",v:{"t1":"جربتها بنفسي","t4":"اختار · عدّل · نزّل · شارك"}},
+{l:"v-steps",p:"cream",ts:"editorial",m:"slide",dur:5,asp:"9:16",name:"خطوات · كريمي",ar:"٣ خطوات مرقّمة تحت بعض",v:{"t1":"جربتها بنفسي","t4":"قص · دمج · كروما · تصدير"}},
+{l:"v-steps",p:"mint",ts:"poster",m:"blur",dur:3,asp:"9:16",name:"خطوات · نعناعي",ar:"٣ خطوات مرقّمة تحت بعض",v:{"t1":"متضيّعش وقت","t4":"افتح الأداة · ارفع الملف · عدّل · صدّر"}},
+{l:"v-steps",p:"ocean",ts:"poster",m:"rise",dur:6,asp:"9:16",name:"خطوات · محيطي",ar:"٣ خطوات مرقّمة تحت بعض",v:{"t1":"أسرع طريقة","t4":"قص · دمج · كروما · تصدير"}},
+{l:"v-karaoke",p:"cream",ts:"mega",m:"wipe",dur:3,asp:"9:16",name:"كاريوكي · كريمي",ar:"الكلام بيظهر كلمة كلمة",v:{"t1":"جربتها بنفسي"}},
+{l:"v-karaoke",p:"mint",ts:"editorial",m:"zoom",dur:3,asp:"9:16",name:"كاريوكي · نعناعي",ar:"الكلام بيظهر كلمة كلمة",v:{"t1":"الطريقة الصح"}},
+{l:"v-karaoke",p:"ocean",ts:"poster",m:"slide",dur:6,asp:"9:16",name:"كاريوكي · محيطي",ar:"الكلام بيظهر كلمة كلمة",v:{"t1":"وقف وقول آه"}},
+{l:"v-karaoke",p:"sky",ts:"mega",m:"wipe",dur:6,asp:"9:16",name:"كاريوكي · سماوي",ar:"الكلام بيظهر كلمة كلمة",v:{"t1":"الطريقة الصح"}},
+{l:"v-karaoke",p:"forest",ts:"compact",m:"zoom",dur:6,asp:"9:16",name:"كاريوكي · غابة",ar:"الكلام بيظهر كلمة كلمة",v:{"t1":"٣ حاجات هتغير شغلك"}},
+{l:"v-karaoke",p:"slate",ts:"mega",m:"blur",dur:6,asp:"9:16",name:"كاريوكي · أردوازي",ar:"الكلام بيظهر كلمة كلمة",v:{"t1":"خد بالك من دي"}},
+{l:"v-karaoke",p:"cobalt",ts:"compact",m:"snap",dur:3,asp:"9:16",name:"كاريوكي · كوبالت",ar:"الكلام بيظهر كلمة كلمة",v:{"t1":"خد بالك من دي"}},
+{l:"v-karaoke",p:"mono",ts:"compact",m:"wipe",dur:6,asp:"9:16",name:"كاريوكي · أبيض وأسود",ar:"الكلام بيظهر كلمة كلمة",v:{"t1":"متضيّعش وقت"}},
+{l:"v-karaoke",p:"electric",ts:"mega",m:"rise",dur:5,asp:"9:16",name:"كاريوكي · كهربي",ar:"الكلام بيظهر كلمة كلمة",v:{"t1":"جربتها بنفسي"}},
+{l:"v-karaoke",p:"charcoal",ts:"mega",m:"rise",dur:3,asp:"9:16",name:"كاريوكي · فحمي",ar:"الكلام بيظهر كلمة كلمة",v:{"t1":"متضيّعش وقت"}},
+{l:"v-karaoke",p:"plum",ts:"editorial",m:"fade",dur:3,asp:"9:16",name:"كاريوكي · برقوقي",ar:"الكلام بيظهر كلمة كلمة",v:{"t1":"أسرع طريقة"}},
+{l:"v-karaoke",p:"teal",ts:"mega",m:"zoom",dur:3,asp:"9:16",name:"كاريوكي · فيروزي",ar:"الكلام بيظهر كلمة كلمة",v:{"t1":"جربتها بنفسي"}},
+{l:"v-karaoke",p:"midnight",ts:"mega",m:"blur",dur:6,asp:"9:16",name:"كاريوكي · ليلي",ar:"الكلام بيظهر كلمة كلمة",v:{"t1":"وقف وقول آه"}},
+{l:"v-karaoke",p:"aubergine",ts:"compact",m:"blur",dur:3,asp:"9:16",name:"كاريوكي · باذنجاني",ar:"الكلام بيظهر كلمة كلمة",v:{"t1":"متضيّعش وقت"}},
+{l:"v-karaoke",p:"rose",ts:"poster",m:"rise",dur:5,asp:"9:16",name:"كاريوكي · وردي غامق",ar:"الكلام بيظهر كلمة كلمة",v:{"t1":"٣ حاجات هتغير شغلك"}},
+{l:"v-karaoke",p:"ink",ts:"mega",m:"wipe",dur:4,asp:"9:16",name:"كاريوكي · حبري",ar:"الكلام بيظهر كلمة كلمة",v:{"t1":"وقف وقول آه"}},
+{l:"v-karaoke",p:"paper",ts:"poster",m:"slide",dur:6,asp:"9:16",name:"كاريوكي · ورقي",ar:"الكلام بيظهر كلمة كلمة",v:{"t1":"وقف وقول آه"}},
+{l:"v-karaoke",p:"graphite",ts:"compact",m:"fade",dur:5,asp:"9:16",name:"كاريوكي · جرافيت",ar:"الكلام بيظهر كلمة كلمة",v:{"t1":"جربتها بنفسي"}},
+{l:"v-karaoke",p:"rust",ts:"editorial",m:"slide",dur:5,asp:"9:16",name:"كاريوكي · صدئي",ar:"الكلام بيظهر كلمة كلمة",v:{"t1":"وقف وقول آه"}},
+{l:"v-karaoke",p:"clay",ts:"compact",m:"zoom",dur:3,asp:"9:16",name:"كاريوكي · طيني",ar:"الكلام بيظهر كلمة كلمة",v:{"t1":"وقف وقول آه"}},
+{l:"v-karaoke",p:"grape",ts:"mega",m:"snap",dur:6,asp:"9:16",name:"كاريوكي · عنبري",ar:"الكلام بيظهر كلمة كلمة",v:{"t1":"٣ حاجات هتغير شغلك"}},
+{l:"v-karaoke",p:"navy",ts:"mega",m:"pop",dur:5,asp:"9:16",name:"كاريوكي · كحلي",ar:"الكلام بيظهر كلمة كلمة",v:{"t1":"أسرع طريقة"}},
+{l:"v-sticker",p:"clay",ts:"compact",m:"wipe",dur:6,asp:"9:16",name:"ستيكر مايل · طيني",ar:"لافتة مايلة بحواف سميكة",v:{"t1":"خد بالك من دي","t2":"اسمع للآخر"}},
+{l:"v-sticker",p:"grape",ts:"poster",m:"blur",dur:5,asp:"9:16",name:"ستيكر مايل · عنبري",ar:"لافتة مايلة بحواف سميكة",v:{"t1":"الطريقة الصح","t2":"الفيديو قصير"}},
+{l:"v-sticker",p:"navy",ts:"compact",m:"zoom",dur:4,asp:"9:16",name:"ستيكر مايل · كحلي",ar:"لافتة مايلة بحواف سميكة",v:{"t1":"خد بالك من دي","t2":"الفيديو قصير"}},
+{l:"v-sticker",p:"wine",ts:"compact",m:"fade",dur:4,asp:"9:16",name:"ستيكر مايل · نبيتي",ar:"لافتة مايلة بحواف سميكة",v:{"t1":"خد بالك من دي","t2":"احفظ البوست"}},
+{l:"v-sticker",p:"blush",ts:"poster",m:"zoom",dur:5,asp:"9:16",name:"ستيكر مايل · وردي",ar:"لافتة مايلة بحواف سميكة",v:{"t1":"خد بالك من دي","t2":"احفظ البوست"}},
+{l:"v-sticker",p:"snow",ts:"mega",m:"blur",dur:4,asp:"9:16",name:"ستيكر مايل · ثلجي",ar:"لافتة مايلة بحواف سميكة",v:{"t1":"جربتها بنفسي","t2":"جرّبها النهاردة"}},
+{l:"v-sticker",p:"olive",ts:"poster",m:"zoom",dur:4,asp:"9:16",name:"ستيكر مايل · زيتوني",ar:"لافتة مايلة بحواف سميكة",v:{"t1":"٣ حاجات هتغير شغلك","t2":"احفظ البوست"}},
+{l:"v-sticker",p:"ivory",ts:"poster",m:"wipe",dur:6,asp:"9:16",name:"ستيكر مايل · عاجي",ar:"لافتة مايلة بحواف سميكة",v:{"t1":"وقف وقول آه","t2":"اسمع للآخر"}},
+{l:"v-sticker",p:"sand",ts:"mega",m:"wipe",dur:6,asp:"9:16",name:"ستيكر مايل · رملي",ar:"لافتة مايلة بحواف سميكة",v:{"t1":"٣ حاجات هتغير شغلك","t2":"جرّبها النهاردة"}},
+{l:"v-sticker",p:"cream",ts:"editorial",m:"snap",dur:3,asp:"9:16",name:"ستيكر مايل · كريمي",ar:"لافتة مايلة بحواف سميكة",v:{"t1":"جربتها بنفسي","t2":"اسمع للآخر"}},
+{l:"v-sticker",p:"mint",ts:"mega",m:"pop",dur:5,asp:"9:16",name:"ستيكر مايل · نعناعي",ar:"لافتة مايلة بحواف سميكة",v:{"t1":"وقف وقول آه","t2":"الفيديو قصير"}},
+{l:"v-sticker",p:"ocean",ts:"compact",m:"blur",dur:4,asp:"9:16",name:"ستيكر مايل · محيطي",ar:"لافتة مايلة بحواف سميكة",v:{"t1":"أسرع طريقة","t2":"اسمع للآخر"}},
+{l:"v-sticker",p:"sky",ts:"compact",m:"rise",dur:4,asp:"9:16",name:"ستيكر مايل · سماوي",ar:"لافتة مايلة بحواف سميكة",v:{"t1":"خد بالك من دي","t2":"وفّر ساعات"}},
+{l:"v-sticker",p:"forest",ts:"mega",m:"pop",dur:5,asp:"9:16",name:"ستيكر مايل · غابة",ar:"لافتة مايلة بحواف سميكة",v:{"t1":"الطريقة الصح","t2":"الفيديو قصير"}},
+{l:"v-sticker",p:"slate",ts:"editorial",m:"wipe",dur:3,asp:"9:16",name:"ستيكر مايل · أردوازي",ar:"لافتة مايلة بحواف سميكة",v:{"t1":"متضيّعش وقت","t2":"احفظ البوست"}},
+{l:"v-sticker",p:"cobalt",ts:"poster",m:"pop",dur:6,asp:"9:16",name:"ستيكر مايل · كوبالت",ar:"لافتة مايلة بحواف سميكة",v:{"t1":"جربتها بنفسي","t2":"الفيديو قصير"}},
+{l:"v-sticker",p:"mono",ts:"editorial",m:"blur",dur:3,asp:"9:16",name:"ستيكر مايل · أبيض وأسود",ar:"لافتة مايلة بحواف سميكة",v:{"t1":"وقف وقول آه","t2":"جرّبها النهاردة"}},
+{l:"v-sticker",p:"electric",ts:"editorial",m:"pop",dur:6,asp:"9:16",name:"ستيكر مايل · كهربي",ar:"لافتة مايلة بحواف سميكة",v:{"t1":"متضيّعش وقت","t2":"احفظ البوست"}},
+{l:"v-sticker",p:"charcoal",ts:"editorial",m:"fade",dur:5,asp:"9:16",name:"ستيكر مايل · فحمي",ar:"لافتة مايلة بحواف سميكة",v:{"t1":"الطريقة الصح","t2":"جرّبها النهاردة"}},
+{l:"v-sticker",p:"plum",ts:"mega",m:"slide",dur:4,asp:"9:16",name:"ستيكر مايل · برقوقي",ar:"لافتة مايلة بحواف سميكة",v:{"t1":"متضيّعش وقت","t2":"الفيديو قصير"}},
+{l:"v-sticker",p:"teal",ts:"mega",m:"snap",dur:5,asp:"9:16",name:"ستيكر مايل · فيروزي",ar:"لافتة مايلة بحواف سميكة",v:{"t1":"الطريقة الصح","t2":"جرّبها النهاردة"}},
+{l:"v-sticker",p:"midnight",ts:"compact",m:"fade",dur:5,asp:"9:16",name:"ستيكر مايل · ليلي",ar:"لافتة مايلة بحواف سميكة",v:{"t1":"أسرع طريقة","t2":"اسمع للآخر"}},
+{l:"v-swipe",p:"ink",ts:"poster",m:"rise",dur:3,asp:"9:16",name:"اسحب لفوق · حبري",ar:"سهم لفوق ودعوة للسحب",v:{"t1":"خد بالك من دي","t5":"اسحب لفوق"}},
+{l:"v-swipe",p:"graphite",ts:"compact",m:"wipe",dur:5,asp:"9:16",name:"اسحب لفوق · جرافيت",ar:"سهم لفوق ودعوة للسحب",v:{"t1":"جربتها بنفسي","t5":"اسحب لفوق"}},
+{l:"v-swipe",p:"navy",ts:"compact",m:"wipe",dur:3,asp:"9:16",name:"اسحب لفوق · كحلي",ar:"سهم لفوق ودعوة للسحب",v:{"t1":"متضيّعش وقت","t5":"اسحب لفوق"}},
+{l:"v-swipe",p:"blush",ts:"mega",m:"blur",dur:4,asp:"9:16",name:"اسحب لفوق · وردي",ar:"سهم لفوق ودعوة للسحب",v:{"t1":"وقف وقول آه","t5":"اسحب لفوق"}},
+{l:"v-swipe",p:"snow",ts:"compact",m:"pop",dur:3,asp:"9:16",name:"اسحب لفوق · ثلجي",ar:"سهم لفوق ودعوة للسحب",v:{"t1":"أسرع طريقة","t5":"اسحب لفوق"}},
+{l:"v-swipe",p:"olive",ts:"editorial",m:"zoom",dur:3,asp:"9:16",name:"اسحب لفوق · زيتوني",ar:"سهم لفوق ودعوة للسحب",v:{"t1":"متضيّعش وقت","t5":"شوف الفيديو"}},
+{l:"v-swipe",p:"ivory",ts:"poster",m:"fade",dur:3,asp:"9:16",name:"اسحب لفوق · عاجي",ar:"سهم لفوق ودعوة للسحب",v:{"t1":"جربتها بنفسي","t5":"اسحب لفوق"}},
+{l:"v-swipe",p:"sand",ts:"editorial",m:"zoom",dur:4,asp:"9:16",name:"اسحب لفوق · رملي",ar:"سهم لفوق ودعوة للسحب",v:{"t1":"الطريقة الصح","t5":"اسحب لفوق"}},
+{l:"v-swipe",p:"cream",ts:"compact",m:"zoom",dur:6,asp:"9:16",name:"اسحب لفوق · كريمي",ar:"سهم لفوق ودعوة للسحب",v:{"t1":"الطريقة الصح","t5":"شوف الفيديو"}},
+{l:"v-swipe",p:"sky",ts:"compact",m:"slide",dur:6,asp:"9:16",name:"اسحب لفوق · سماوي",ar:"سهم لفوق ودعوة للسحب",v:{"t1":"خد بالك من دي","t5":"شوف الفيديو"}},
+{l:"v-side",p:"mint",ts:"poster",m:"rise",dur:5,asp:"9:16",name:"عمود جانبي رأسى · نعناعي",ar:"كلمة على الجنب وعنوان كبير",v:{"t1":"جربتها بنفسي","t2":"وفّر ساعات","t3":"نصيحة"}},
+{l:"v-side",p:"ocean",ts:"editorial",m:"zoom",dur:3,asp:"9:16",name:"عمود جانبي رأسى · محيطي",ar:"كلمة على الجنب وعنوان كبير",v:{"t1":"خد بالك من دي","t2":"اسمع للآخر","t3":"ريلز"}},
+{l:"v-side",p:"sky",ts:"compact",m:"snap",dur:3,asp:"9:16",name:"عمود جانبي رأسى · سماوي",ar:"كلمة على الجنب وعنوان كبير",v:{"t1":"أسرع طريقة","t2":"الفيديو قصير","t3":"تريك"}},
+{l:"v-side",p:"forest",ts:"compact",m:"wipe",dur:3,asp:"9:16",name:"عمود جانبي رأسى · غابة",ar:"كلمة على الجنب وعنوان كبير",v:{"t1":"خد بالك من دي","t2":"وفّر ساعات","t3":"نصيحة"}},
+{l:"v-side",p:"slate",ts:"mega",m:"zoom",dur:4,asp:"9:16",name:"عمود جانبي رأسى · أردوازي",ar:"كلمة على الجنب وعنوان كبير",v:{"t1":"أسرع طريقة","t2":"جرّبها النهاردة","t3":"ريلز"}},
+{l:"v-side",p:"cobalt",ts:"compact",m:"blur",dur:5,asp:"9:16",name:"عمود جانبي رأسى · كوبالت",ar:"كلمة على الجنب وعنوان كبير",v:{"t1":"خد بالك من دي","t2":"احفظ البوست","t3":"نصيحة"}},
+{l:"v-side",p:"mono",ts:"compact",m:"rise",dur:5,asp:"9:16",name:"عمود جانبي رأسى · أبيض وأسود",ar:"كلمة على الجنب وعنوان كبير",v:{"t1":"وقف وقول آه","t2":"وفّر ساعات","t3":"تريك"}},
+{l:"v-side",p:"electric",ts:"compact",m:"wipe",dur:6,asp:"9:16",name:"عمود جانبي رأسى · كهربي",ar:"كلمة على الجنب وعنوان كبير",v:{"t1":"جربتها بنفسي","t2":"جرّبها النهاردة","t3":"٦٠ ثانية"}},
+{l:"v-side",p:"charcoal",ts:"compact",m:"blur",dur:6,asp:"9:16",name:"عمود جانبي رأسى · فحمي",ar:"كلمة على الجنب وعنوان كبير",v:{"t1":"متضيّعش وقت","t2":"اسمع للآخر","t3":"ريلز"}},
+{l:"v-side",p:"plum",ts:"mega",m:"pop",dur:4,asp:"9:16",name:"عمود جانبي رأسى · برقوقي",ar:"كلمة على الجنب وعنوان كبير",v:{"t1":"أسرع طريقة","t2":"احفظ البوست","t3":"ريلز"}},
+{l:"v-side",p:"teal",ts:"compact",m:"zoom",dur:5,asp:"9:16",name:"عمود جانبي رأسى · فيروزي",ar:"كلمة على الجنب وعنوان كبير",v:{"t1":"جربتها بنفسي","t2":"احفظ البوست","t3":"٦٠ ثانية"}},
+{l:"v-side",p:"midnight",ts:"mega",m:"slide",dur:5,asp:"9:16",name:"عمود جانبي رأسى · ليلي",ar:"كلمة على الجنب وعنوان كبير",v:{"t1":"الطريقة الصح","t2":"وفّر ساعات","t3":"تريك"}},
+{l:"v-side",p:"aubergine",ts:"poster",m:"snap",dur:4,asp:"9:16",name:"عمود جانبي رأسى · باذنجاني",ar:"كلمة على الجنب وعنوان كبير",v:{"t1":"٣ حاجات هتغير شغلك","t2":"احفظ البوست","t3":"٦٠ ثانية"}},
+{l:"v-side",p:"rose",ts:"poster",m:"blur",dur:4,asp:"9:16",name:"عمود جانبي رأسى · وردي غامق",ar:"كلمة على الجنب وعنوان كبير",v:{"t1":"الطريقة الصح","t2":"احفظ البوست","t3":"نصيحة"}},
+{l:"v-side",p:"ink",ts:"poster",m:"slide",dur:4,asp:"9:16",name:"عمود جانبي رأسى · حبري",ar:"كلمة على الجنب وعنوان كبير",v:{"t1":"٣ حاجات هتغير شغلك","t2":"وفّر ساعات","t3":"٦٠ ثانية"}},
+{l:"v-side",p:"paper",ts:"editorial",m:"zoom",dur:3,asp:"9:16",name:"عمود جانبي رأسى · ورقي",ar:"كلمة على الجنب وعنوان كبير",v:{"t1":"وقف وقول آه","t2":"الفيديو قصير","t3":"ريلز"}},
+{l:"v-side",p:"graphite",ts:"poster",m:"rise",dur:6,asp:"9:16",name:"عمود جانبي رأسى · جرافيت",ar:"كلمة على الجنب وعنوان كبير",v:{"t1":"أسرع طريقة","t2":"احفظ البوست","t3":"نصيحة"}},
+{l:"v-side",p:"rust",ts:"editorial",m:"rise",dur:5,asp:"9:16",name:"عمود جانبي رأسى · صدئي",ar:"كلمة على الجنب وعنوان كبير",v:{"t1":"خد بالك من دي","t2":"الفيديو قصير","t3":"تريك"}},
+{l:"v-side",p:"clay",ts:"editorial",m:"zoom",dur:4,asp:"9:16",name:"عمود جانبي رأسى · طيني",ar:"كلمة على الجنب وعنوان كبير",v:{"t1":"٣ حاجات هتغير شغلك","t2":"جرّبها النهاردة","t3":"ريلز"}},
+{l:"v-side",p:"grape",ts:"editorial",m:"zoom",dur:6,asp:"9:16",name:"عمود جانبي رأسى · عنبري",ar:"كلمة على الجنب وعنوان كبير",v:{"t1":"متضيّعش وقت","t2":"وفّر ساعات","t3":"نصيحة"}},
+{l:"v-side",p:"navy",ts:"editorial",m:"blur",dur:6,asp:"9:16",name:"عمود جانبي رأسى · كحلي",ar:"كلمة على الجنب وعنوان كبير",v:{"t1":"متضيّعش وقت","t2":"الفيديو قصير","t3":"نصيحة"}},
+{l:"v-side",p:"wine",ts:"compact",m:"snap",dur:6,asp:"9:16",name:"عمود جانبي رأسى · نبيتي",ar:"كلمة على الجنب وعنوان كبير",v:{"t1":"خد بالك من دي","t2":"وفّر ساعات","t3":"٦٠ ثانية"}},
+{l:"v-list",p:"grape",ts:"mega",m:"blur",dur:6,asp:"9:16",name:"قايمة طويلة · عنبري",ar:"قايمة بنود بفواصل رفيعة",v:{"t1":"خد بالك من دي","t4":"افتح الأداة · ارفع الملف · عدّل · صدّر"}},
+{l:"v-list",p:"wine",ts:"poster",m:"wipe",dur:3,asp:"9:16",name:"قايمة طويلة · نبيتي",ar:"قايمة بنود بفواصل رفيعة",v:{"t1":"جربتها بنفسي","t4":"اختار · عدّل · نزّل · شارك"}},
+{l:"v-list",p:"sand",ts:"mega",m:"pop",dur:4,asp:"9:16",name:"قايمة طويلة · رملي",ar:"قايمة بنود بفواصل رفيعة",v:{"t1":"الطريقة الصح","t4":"افتح الأداة · ارفع الملف · عدّل · صدّر"}},
+{l:"v-list",p:"ocean",ts:"compact",m:"wipe",dur:5,asp:"9:16",name:"قايمة طويلة · محيطي",ar:"قايمة بنود بفواصل رفيعة",v:{"t1":"وقف وقول آه","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"v-list",p:"sky",ts:"poster",m:"fade",dur:5,asp:"9:16",name:"قايمة طويلة · سماوي",ar:"قايمة بنود بفواصل رفيعة",v:{"t1":"وقف وقول آه","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"v-list",p:"forest",ts:"compact",m:"zoom",dur:4,asp:"9:16",name:"قايمة طويلة · غابة",ar:"قايمة بنود بفواصل رفيعة",v:{"t1":"جربتها بنفسي","t4":"افتح الأداة · ارفع الملف · عدّل · صدّر"}},
+{l:"v-list",p:"slate",ts:"mega",m:"wipe",dur:5,asp:"9:16",name:"قايمة طويلة · أردوازي",ar:"قايمة بنود بفواصل رفيعة",v:{"t1":"الطريقة الصح","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"v-list",p:"cobalt",ts:"mega",m:"slide",dur:4,asp:"9:16",name:"قايمة طويلة · كوبالت",ar:"قايمة بنود بفواصل رفيعة",v:{"t1":"متضيّعش وقت","t4":"اختار · عدّل · نزّل · شارك"}},
+{l:"v-list",p:"mono",ts:"editorial",m:"rise",dur:5,asp:"9:16",name:"قايمة طويلة · أبيض وأسود",ar:"قايمة بنود بفواصل رفيعة",v:{"t1":"متضيّعش وقت","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"v-list",p:"charcoal",ts:"compact",m:"rise",dur:3,asp:"9:16",name:"قايمة طويلة · فحمي",ar:"قايمة بنود بفواصل رفيعة",v:{"t1":"وقف وقول آه","t4":"قص · دمج · كروما · تصدير"}},
+{l:"y-thumbbold",p:"teal",ts:"mega",m:"rise",dur:6,asp:"16:9",name:"ثامبنيل جسور · فيروزي",ar:"عنوان ثقيل مع بلوك لون",v:{"t1":"من الصفر للتصدير","t3":"شرح"}},
+{l:"y-thumbbold",p:"midnight",ts:"mega",m:"slide",dur:6,asp:"16:9",name:"ثامبنيل جسور · ليلي",ar:"عنوان ثقيل مع بلوك لون",v:{"t1":"من الصفر للتصدير","t3":"جديد"}},
+{l:"y-thumbbold",p:"aubergine",ts:"mega",m:"zoom",dur:6,asp:"16:9",name:"ثامبنيل جسور · باذنجاني",ar:"عنوان ثقيل مع بلوك لون",v:{"t1":"اعمل فيديو في ٥ دقايق","t3":"توب ٧"}},
+{l:"y-thumbbold",p:"rose",ts:"compact",m:"snap",dur:5,asp:"16:9",name:"ثامبنيل جسور · وردي غامق",ar:"عنوان ثقيل مع بلوك لون",v:{"t1":"من الصفر للتصدير","t3":"توب ٧"}},
+{l:"y-thumbbold",p:"ink",ts:"compact",m:"slide",dur:4,asp:"16:9",name:"ثامبنيل جسور · حبري",ar:"عنوان ثقيل مع بلوك لون",v:{"t1":"من الصفر للتصدير","t3":"توب ٧"}},
+{l:"y-thumbbold",p:"paper",ts:"editorial",m:"blur",dur:4,asp:"16:9",name:"ثامبنيل جسور · ورقي",ar:"عنوان ثقيل مع بلوك لون",v:{"t1":"الأداة اللي بتوفر وقتك","t3":"توب ٧"}},
+{l:"y-thumbbold",p:"graphite",ts:"mega",m:"zoom",dur:6,asp:"16:9",name:"ثامبنيل جسور · جرافيت",ar:"عنوان ثقيل مع بلوك لون",v:{"t1":"من الصفر للتصدير","t3":"توب ٧"}},
+{l:"y-thumbbold",p:"rust",ts:"compact",m:"zoom",dur:5,asp:"16:9",name:"ثامبنيل جسور · صدئي",ar:"عنوان ثقيل مع بلوك لون",v:{"t1":"الأداة اللي بتوفر وقتك","t3":"شرح"}},
+{l:"y-thumbbold",p:"clay",ts:"poster",m:"fade",dur:5,asp:"16:9",name:"ثامبنيل جسور · طيني",ar:"عنوان ثقيل مع بلوك لون",v:{"t1":"من الصفر للتصدير","t3":"شرح"}},
+{l:"y-thumbbold",p:"grape",ts:"mega",m:"rise",dur:3,asp:"16:9",name:"ثامبنيل جسور · عنبري",ar:"عنوان ثقيل مع بلوك لون",v:{"t1":"اعمل فيديو في ٥ دقايق","t3":"شرح"}},
+{l:"y-thumbbold",p:"navy",ts:"poster",m:"pop",dur:4,asp:"16:9",name:"ثامبنيل جسور · كحلي",ar:"عنوان ثقيل مع بلوك لون",v:{"t1":"من الصفر للتصدير","t3":"جديد"}},
+{l:"y-thumbbold",p:"wine",ts:"mega",m:"pop",dur:3,asp:"16:9",name:"ثامبنيل جسور · نبيتي",ar:"عنوان ثقيل مع بلوك لون",v:{"t1":"أسرع طريقة للمونتاج","t3":"توب ٧"}},
+{l:"y-thumbbold",p:"blush",ts:"mega",m:"wipe",dur:4,asp:"16:9",name:"ثامبنيل جسور · وردي",ar:"عنوان ثقيل مع بلوك لون",v:{"t1":"أسرع طريقة للمونتاج","t3":"توب ٧"}},
+{l:"y-thumbbold",p:"snow",ts:"compact",m:"zoom",dur:3,asp:"16:9",name:"ثامبنيل جسور · ثلجي",ar:"عنوان ثقيل مع بلوك لون",v:{"t1":"أسرع طريقة للمونتاج","t3":"شرح"}},
+{l:"y-thumbbold",p:"olive",ts:"mega",m:"pop",dur:6,asp:"16:9",name:"ثامبنيل جسور · زيتوني",ar:"عنوان ثقيل مع بلوك لون",v:{"t1":"أسرع طريقة للمونتاج","t3":"توب ٧"}},
+{l:"y-thumbbold",p:"ivory",ts:"compact",m:"blur",dur:5,asp:"16:9",name:"ثامبنيل جسور · عاجي",ar:"عنوان ثقيل مع بلوك لون",v:{"t1":"اعمل فيديو في ٥ دقايق","t3":"توب ٧"}},
+{l:"y-thumbbold",p:"sand",ts:"mega",m:"slide",dur:3,asp:"16:9",name:"ثامبنيل جسور · رملي",ar:"عنوان ثقيل مع بلوك لون",v:{"t1":"٧ أدوات مجانية","t3":"جديد"}},
+{l:"y-thumbbold",p:"cream",ts:"poster",m:"pop",dur:4,asp:"16:9",name:"ثامبنيل جسور · كريمي",ar:"عنوان ثقيل مع بلوك لون",v:{"t1":"الأداة اللي بتوفر وقتك","t3":"جديد"}},
+{l:"y-thumbbold",p:"mint",ts:"compact",m:"blur",dur:3,asp:"16:9",name:"ثامبنيل جسور · نعناعي",ar:"عنوان ثقيل مع بلوك لون",v:{"t1":"٧ أدوات مجانية","t3":"توب ٧"}},
+{l:"y-thumbbold",p:"ocean",ts:"poster",m:"snap",dur:5,asp:"16:9",name:"ثامبنيل جسور · محيطي",ar:"عنوان ثقيل مع بلوك لون",v:{"t1":"اعمل فيديو في ٥ دقايق","t3":"جديد"}},
+{l:"y-thumbbold",p:"sky",ts:"editorial",m:"fade",dur:6,asp:"16:9",name:"ثامبنيل جسور · سماوي",ar:"عنوان ثقيل مع بلوك لون",v:{"t1":"اعمل فيديو في ٥ دقايق","t3":"جديد"}},
+{l:"y-thumbbold",p:"forest",ts:"mega",m:"rise",dur:3,asp:"16:9",name:"ثامبنيل جسور · غابة",ar:"عنوان ثقيل مع بلوك لون",v:{"t1":"٧ أدوات مجانية","t3":"جديد"}},
+{l:"y-arrow",p:"sky",ts:"poster",m:"rise",dur:6,asp:"16:9",name:"ثامبنيل سهم · سماوي",ar:"عنوان وسهم عريض على جنب",v:{"t1":"أسرع طريقة للمونتاج","t2":"شرح كامل"}},
+{l:"y-arrow",p:"ink",ts:"mega",m:"snap",dur:5,asp:"16:9",name:"ثامبنيل سهم · حبري",ar:"عنوان وسهم عريض على جنب",v:{"t1":"٧ أدوات مجانية","t2":"خطوة بخطوة"}},
+{l:"y-arrow",p:"rust",ts:"compact",m:"wipe",dur:6,asp:"16:9",name:"ثامبنيل سهم · صدئي",ar:"عنوان وسهم عريض على جنب",v:{"t1":"أسرع طريقة للمونتاج","t2":"شرح كامل"}},
+{l:"y-arrow",p:"blush",ts:"poster",m:"rise",dur:5,asp:"16:9",name:"ثامبنيل سهم · وردي",ar:"عنوان وسهم عريض على جنب",v:{"t1":"٧ أدوات مجانية","t2":"من غير فلوس"}},
+{l:"y-split",p:"navy",ts:"editorial",m:"fade",dur:6,asp:"16:9",name:"ثامبنيل مقسوم · كحلي",ar:"نص لون ونص صورة بلون ورقم",v:{"t1":"أسرع طريقة للمونتاج","t2":"من غير فلوس","t6":"10"}},
+{l:"y-split",p:"wine",ts:"compact",m:"blur",dur:4,asp:"16:9",name:"ثامبنيل مقسوم · نبيتي",ar:"نص لون ونص صورة بلون ورقم",v:{"t1":"الأداة اللي بتوفر وقتك","t2":"خطوة بخطوة","t6":"5"}},
+{l:"y-split",p:"blush",ts:"editorial",m:"pop",dur:4,asp:"16:9",name:"ثامبنيل مقسوم · وردي",ar:"نص لون ونص صورة بلون ورقم",v:{"t1":"من الصفر للتصدير","t2":"شرح كامل","t6":"7"}},
+{l:"y-split",p:"snow",ts:"mega",m:"snap",dur:4,asp:"16:9",name:"ثامبنيل مقسوم · ثلجي",ar:"نص لون ونص صورة بلون ورقم",v:{"t1":"أسرع طريقة للمونتاج","t2":"خطوة بخطوة","t6":"5"}},
+{l:"y-split",p:"olive",ts:"compact",m:"zoom",dur:6,asp:"16:9",name:"ثامبنيل مقسوم · زيتوني",ar:"نص لون ونص صورة بلون ورقم",v:{"t1":"٧ أدوات مجانية","t2":"شرح كامل","t6":"7"}},
+{l:"y-split",p:"ivory",ts:"mega",m:"wipe",dur:4,asp:"16:9",name:"ثامبنيل مقسوم · عاجي",ar:"نص لون ونص صورة بلون ورقم",v:{"t1":"الأداة اللي بتوفر وقتك","t2":"شرح كامل","t6":"7"}},
+{l:"y-split",p:"sand",ts:"editorial",m:"snap",dur:5,asp:"16:9",name:"ثامبنيل مقسوم · رملي",ar:"نص لون ونص صورة بلون ورقم",v:{"t1":"الأداة اللي بتوفر وقتك","t2":"من غير فلوس","t6":"10"}},
+{l:"y-split",p:"cream",ts:"editorial",m:"zoom",dur:4,asp:"16:9",name:"ثامبنيل مقسوم · كريمي",ar:"نص لون ونص صورة بلون ورقم",v:{"t1":"أسرع طريقة للمونتاج","t2":"من غير فلوس","t6":"10"}},
+{l:"y-split",p:"mint",ts:"mega",m:"rise",dur:4,asp:"16:9",name:"ثامبنيل مقسوم · نعناعي",ar:"نص لون ونص صورة بلون ورقم",v:{"t1":"أسرع طريقة للمونتاج","t2":"من غير فلوس","t6":"10"}},
+{l:"y-split",p:"ocean",ts:"editorial",m:"wipe",dur:4,asp:"16:9",name:"ثامبنيل مقسوم · محيطي",ar:"نص لون ونص صورة بلون ورقم",v:{"t1":"الأداة اللي بتوفر وقتك","t2":"من غير فلوس","t6":"10"}},
+{l:"y-split",p:"sky",ts:"compact",m:"zoom",dur:4,asp:"16:9",name:"ثامبنيل مقسوم · سماوي",ar:"نص لون ونص صورة بلون ورقم",v:{"t1":"من الصفر للتصدير","t2":"شرح كامل","t6":"7"}},
+{l:"y-split",p:"forest",ts:"poster",m:"fade",dur:4,asp:"16:9",name:"ثامبنيل مقسوم · غابة",ar:"نص لون ونص صورة بلون ورقم",v:{"t1":"أسرع طريقة للمونتاج","t2":"خطوة بخطوة","t6":"5"}},
+{l:"y-split",p:"slate",ts:"mega",m:"zoom",dur:5,asp:"16:9",name:"ثامبنيل مقسوم · أردوازي",ar:"نص لون ونص صورة بلون ورقم",v:{"t1":"أسرع طريقة للمونتاج","t2":"شرح كامل","t6":"7"}},
+{l:"y-split",p:"cobalt",ts:"mega",m:"snap",dur:5,asp:"16:9",name:"ثامبنيل مقسوم · كوبالت",ar:"نص لون ونص صورة بلون ورقم",v:{"t1":"الأداة اللي بتوفر وقتك","t2":"شرح كامل","t6":"7"}},
+{l:"y-split",p:"mono",ts:"editorial",m:"snap",dur:5,asp:"16:9",name:"ثامبنيل مقسوم · أبيض وأسود",ar:"نص لون ونص صورة بلون ورقم",v:{"t1":"اعمل فيديو في ٥ دقايق","t2":"من غير فلوس","t6":"10"}},
+{l:"y-split",p:"electric",ts:"poster",m:"zoom",dur:3,asp:"16:9",name:"ثامبنيل مقسوم · كهربي",ar:"نص لون ونص صورة بلون ورقم",v:{"t1":"من الصفر للتصدير","t2":"خطوة بخطوة","t6":"5"}},
+{l:"y-split",p:"charcoal",ts:"compact",m:"snap",dur:4,asp:"16:9",name:"ثامبنيل مقسوم · فحمي",ar:"نص لون ونص صورة بلون ورقم",v:{"t1":"اعمل فيديو في ٥ دقايق","t2":"شرح كامل","t6":"7"}},
+{l:"y-split",p:"plum",ts:"mega",m:"snap",dur:3,asp:"16:9",name:"ثامبنيل مقسوم · برقوقي",ar:"نص لون ونص صورة بلون ورقم",v:{"t1":"اعمل فيديو في ٥ دقايق","t2":"خطوة بخطوة","t6":"5"}},
+{l:"y-split",p:"teal",ts:"poster",m:"fade",dur:6,asp:"16:9",name:"ثامبنيل مقسوم · فيروزي",ar:"نص لون ونص صورة بلون ورقم",v:{"t1":"أسرع طريقة للمونتاج","t2":"شرح كامل","t6":"7"}},
+{l:"y-split",p:"midnight",ts:"editorial",m:"fade",dur:5,asp:"16:9",name:"ثامبنيل مقسوم · ليلي",ar:"نص لون ونص صورة بلون ورقم",v:{"t1":"اعمل فيديو في ٥ دقايق","t2":"شرح كامل","t6":"7"}},
+{l:"y-split",p:"aubergine",ts:"mega",m:"blur",dur:3,asp:"16:9",name:"ثامبنيل مقسوم · باذنجاني",ar:"نص لون ونص صورة بلون ورقم",v:{"t1":"من الصفر للتصدير","t2":"شرح كامل","t6":"7"}},
+{l:"y-split",p:"rose",ts:"poster",m:"blur",dur:3,asp:"16:9",name:"ثامبنيل مقسوم · وردي غامق",ar:"نص لون ونص صورة بلون ورقم",v:{"t1":"من الصفر للتصدير","t2":"خطوة بخطوة","t6":"5"}},
+{l:"y-endcard",p:"rose",ts:"editorial",m:"slide",dur:4,asp:"16:9",name:"كارت نهاية · وردي غامق",ar:"مربعين: فيديو تالي ودعوة",v:{"t1":"اعمل فيديو في ٥ دقايق","t2":"خطوة بخطوة","t5":"شوف الفيديو"}},
+{l:"y-endcard",p:"ink",ts:"compact",m:"rise",dur:6,asp:"16:9",name:"كارت نهاية · حبري",ar:"مربعين: فيديو تالي ودعوة",v:{"t1":"٧ أدوات مجانية","t2":"من غير فلوس","t5":"شوف الفيديو"}},
+{l:"y-endcard",p:"grape",ts:"poster",m:"fade",dur:3,asp:"16:9",name:"كارت نهاية · عنبري",ar:"مربعين: فيديو تالي ودعوة",v:{"t1":"أسرع طريقة للمونتاج","t2":"من غير فلوس","t5":"شوف الفيديو"}},
+{l:"y-endcard",p:"navy",ts:"poster",m:"snap",dur:3,asp:"16:9",name:"كارت نهاية · كحلي",ar:"مربعين: فيديو تالي ودعوة",v:{"t1":"الأداة اللي بتوفر وقتك","t2":"من غير فلوس","t5":"شوف الفيديو"}},
+{l:"y-endcard",p:"wine",ts:"poster",m:"zoom",dur:4,asp:"16:9",name:"كارت نهاية · نبيتي",ar:"مربعين: فيديو تالي ودعوة",v:{"t1":"٧ أدوات مجانية","t2":"شرح كامل","t5":"شوف الفيديو"}},
+{l:"y-endcard",p:"blush",ts:"mega",m:"rise",dur:3,asp:"16:9",name:"كارت نهاية · وردي",ar:"مربعين: فيديو تالي ودعوة",v:{"t1":"الأداة اللي بتوفر وقتك","t2":"شرح كامل","t5":"شوف الفيديو"}},
+{l:"y-endcard",p:"snow",ts:"compact",m:"slide",dur:3,asp:"16:9",name:"كارت نهاية · ثلجي",ar:"مربعين: فيديو تالي ودعوة",v:{"t1":"أسرع طريقة للمونتاج","t2":"من غير فلوس","t5":"شوف الفيديو"}},
+{l:"y-endcard",p:"olive",ts:"mega",m:"slide",dur:6,asp:"16:9",name:"كارت نهاية · زيتوني",ar:"مربعين: فيديو تالي ودعوة",v:{"t1":"أسرع طريقة للمونتاج","t2":"شرح كامل","t5":"اشترك"}},
+{l:"y-endcard",p:"sand",ts:"compact",m:"slide",dur:6,asp:"16:9",name:"كارت نهاية · رملي",ar:"مربعين: فيديو تالي ودعوة",v:{"t1":"الأداة اللي بتوفر وقتك","t2":"شرح كامل","t5":"شوف الفيديو"}},
+{l:"y-endcard",p:"cream",ts:"mega",m:"fade",dur:5,asp:"16:9",name:"كارت نهاية · كريمي",ar:"مربعين: فيديو تالي ودعوة",v:{"t1":"٧ أدوات مجانية","t2":"شرح كامل","t5":"اشترك"}},
+{l:"y-endcard",p:"mint",ts:"compact",m:"rise",dur:5,asp:"16:9",name:"كارت نهاية · نعناعي",ar:"مربعين: فيديو تالي ودعوة",v:{"t1":"الأداة اللي بتوفر وقتك","t2":"شرح كامل","t5":"شوف الفيديو"}},
+{l:"y-endcard",p:"slate",ts:"compact",m:"wipe",dur:5,asp:"16:9",name:"كارت نهاية · أردوازي",ar:"مربعين: فيديو تالي ودعوة",v:{"t1":"من الصفر للتصدير","t2":"خطوة بخطوة","t5":"اشترك"}},
+{l:"q-badge",p:"sky",ts:"poster",m:"wipe",dur:5,asp:"1:1",name:"دايرة ونص · سماوي",ar:"نص حوالين دايرة في المربع",v:{"t1":"عرض الأسبوع","t2":"اختار وعدّل وصدّر","t3":"جديد"}},
+{l:"q-badge",p:"forest",ts:"compact",m:"fade",dur:5,asp:"1:1",name:"دايرة ونص · غابة",ar:"نص حوالين دايرة في المربع",v:{"t1":"بوست النهاردة","t2":"بدون تصميم من الأول","t3":"معلومة"}},
+{l:"q-badge",p:"slate",ts:"poster",m:"wipe",dur:5,asp:"1:1",name:"دايرة ونص · أردوازي",ar:"نص حوالين دايرة في المربع",v:{"t1":"قوالب جاهزة","t2":"٣ ثواني وخلاص","t3":"معلومة"}},
+{l:"q-badge",p:"cobalt",ts:"editorial",m:"fade",dur:6,asp:"1:1",name:"دايرة ونص · كوبالت",ar:"نص حوالين دايرة في المربع",v:{"t1":"عرض الأسبوع","t2":"على الموبايل","t3":"معلومة"}},
+{l:"q-badge",p:"mono",ts:"compact",m:"fade",dur:5,asp:"1:1",name:"دايرة ونص · أبيض وأسود",ar:"نص حوالين دايرة في المربع",v:{"t1":"بوست النهاردة","t2":"اختار وعدّل وصدّر","t3":"جديد"}},
+{l:"q-badge",p:"electric",ts:"editorial",m:"snap",dur:3,asp:"1:1",name:"دايرة ونص · كهربي",ar:"نص حوالين دايرة في المربع",v:{"t1":"معلومة سريعة","t2":"بدون تصميم من الأول","t3":"عرض"}},
+{l:"q-badge",p:"charcoal",ts:"compact",m:"pop",dur:4,asp:"1:1",name:"دايرة ونص · فحمي",ar:"نص حوالين دايرة في المربع",v:{"t1":"بوست النهاردة","t2":"٣ ثواني وخلاص","t3":"عرض"}},
+{l:"q-badge",p:"plum",ts:"mega",m:"blur",dur:6,asp:"1:1",name:"دايرة ونص · برقوقي",ar:"نص حوالين دايرة في المربع",v:{"t1":"ستوري جديد","t2":"٣ ثواني وخلاص","t3":"جديد"}},
+{l:"q-badge",p:"teal",ts:"compact",m:"blur",dur:5,asp:"1:1",name:"دايرة ونص · فيروزي",ar:"نص حوالين دايرة في المربع",v:{"t1":"عرض الأسبوع","t2":"على الموبايل","t3":"جديد"}},
+{l:"q-badge",p:"midnight",ts:"mega",m:"wipe",dur:3,asp:"1:1",name:"دايرة ونص · ليلي",ar:"نص حوالين دايرة في المربع",v:{"t1":"ستوري جديد","t2":"٣ ثواني وخلاص","t3":"عرض"}},
+{l:"q-badge",p:"aubergine",ts:"poster",m:"fade",dur:6,asp:"1:1",name:"دايرة ونص · باذنجاني",ar:"نص حوالين دايرة في المربع",v:{"t1":"بوست النهاردة","t2":"بدون تصميم من الأول","t3":"معلومة"}},
+{l:"q-badge",p:"rose",ts:"mega",m:"zoom",dur:5,asp:"1:1",name:"دايرة ونص · وردي غامق",ar:"نص حوالين دايرة في المربع",v:{"t1":"عرض الأسبوع","t2":"بدون تصميم من الأول","t3":"عرض"}},
+{l:"q-badge",p:"ink",ts:"compact",m:"blur",dur:3,asp:"1:1",name:"دايرة ونص · حبري",ar:"نص حوالين دايرة في المربع",v:{"t1":"عرض الأسبوع","t2":"بدون تصميم من الأول","t3":"معلومة"}},
+{l:"q-badge",p:"paper",ts:"poster",m:"wipe",dur:6,asp:"1:1",name:"دايرة ونص · ورقي",ar:"نص حوالين دايرة في المربع",v:{"t1":"عرض الأسبوع","t2":"اختار وعدّل وصدّر","t3":"معلومة"}},
+{l:"q-badge",p:"graphite",ts:"compact",m:"rise",dur:4,asp:"1:1",name:"دايرة ونص · جرافيت",ar:"نص حوالين دايرة في المربع",v:{"t1":"ستوري جديد","t2":"على الموبايل","t3":"جديد"}},
+{l:"q-badge",p:"rust",ts:"mega",m:"fade",dur:6,asp:"1:1",name:"دايرة ونص · صدئي",ar:"نص حوالين دايرة في المربع",v:{"t1":"بوست النهاردة","t2":"٣ ثواني وخلاص","t3":"معلومة"}},
+{l:"q-badge",p:"clay",ts:"editorial",m:"zoom",dur:3,asp:"1:1",name:"دايرة ونص · طيني",ar:"نص حوالين دايرة في المربع",v:{"t1":"ستوري جديد","t2":"اختار وعدّل وصدّر","t3":"جديد"}},
+{l:"q-badge",p:"grape",ts:"poster",m:"pop",dur:4,asp:"1:1",name:"دايرة ونص · عنبري",ar:"نص حوالين دايرة في المربع",v:{"t1":"معلومة سريعة","t2":"على الموبايل","t3":"جديد"}},
+{l:"q-badge",p:"navy",ts:"mega",m:"pop",dur:3,asp:"1:1",name:"دايرة ونص · كحلي",ar:"نص حوالين دايرة في المربع",v:{"t1":"عرض الأسبوع","t2":"على الموبايل","t3":"عرض"}},
+{l:"q-badge",p:"wine",ts:"poster",m:"fade",dur:6,asp:"1:1",name:"دايرة ونص · نبيتي",ar:"نص حوالين دايرة في المربع",v:{"t1":"معلومة سريعة","t2":"على الموبايل","t3":"معلومة"}},
+{l:"q-badge",p:"blush",ts:"compact",m:"rise",dur:4,asp:"1:1",name:"دايرة ونص · وردي",ar:"نص حوالين دايرة في المربع",v:{"t1":"بوست النهاردة","t2":"على الموبايل","t3":"عرض"}},
+{l:"q-badge",p:"snow",ts:"compact",m:"pop",dur:4,asp:"1:1",name:"دايرة ونص · ثلجي",ar:"نص حوالين دايرة في المربع",v:{"t1":"قوالب جاهزة","t2":"بدون تصميم من الأول","t3":"معلومة"}},
+{l:"q-grid",p:"wine",ts:"mega",m:"snap",dur:4,asp:"1:1",name:"أربع مربعات · نبيتي",ar:"٢×٢ بلوكات بعناوين",v:{"t1":"ستوري جديد","t4":"صور · فيديو · نص · صوت"}},
+{l:"q-grid",p:"blush",ts:"mega",m:"wipe",dur:4,asp:"1:1",name:"أربع مربعات · وردي",ar:"٢×٢ بلوكات بعناوين",v:{"t1":"عرض الأسبوع","t4":"صور · فيديو · نص · صوت"}},
+{l:"q-grid",p:"snow",ts:"compact",m:"fade",dur:3,asp:"1:1",name:"أربع مربعات · ثلجي",ar:"٢×٢ بلوكات بعناوين",v:{"t1":"عرض الأسبوع","t4":"صور · فيديو · نص · صوت"}},
+{l:"q-grid",p:"olive",ts:"editorial",m:"zoom",dur:6,asp:"1:1",name:"أربع مربعات · زيتوني",ar:"٢×٢ بلوكات بعناوين",v:{"t1":"بوست النهاردة","t4":"سريع · سهل · مجاني · عربي"}},
+{l:"q-grid",p:"ivory",ts:"compact",m:"pop",dur:3,asp:"1:1",name:"أربع مربعات · عاجي",ar:"٢×٢ بلوكات بعناوين",v:{"t1":"عرض الأسبوع","t4":"صور · فيديو · نص · صوت"}},
+{l:"q-grid",p:"sand",ts:"compact",m:"zoom",dur:5,asp:"1:1",name:"أربع مربعات · رملي",ar:"٢×٢ بلوكات بعناوين",v:{"t1":"ستوري جديد","t4":"صور · فيديو · نص · صوت"}},
+{l:"q-grid",p:"cream",ts:"editorial",m:"slide",dur:3,asp:"1:1",name:"أربع مربعات · كريمي",ar:"٢×٢ بلوكات بعناوين",v:{"t1":"بوست النهاردة","t4":"سريع · سهل · مجاني · عربي"}},
+{l:"q-grid",p:"mint",ts:"compact",m:"wipe",dur:5,asp:"1:1",name:"أربع مربعات · نعناعي",ar:"٢×٢ بلوكات بعناوين",v:{"t1":"معلومة سريعة","t4":"صور · فيديو · نص · صوت"}},
+{l:"q-grid",p:"ocean",ts:"editorial",m:"fade",dur:6,asp:"1:1",name:"أربع مربعات · محيطي",ar:"٢×٢ بلوكات بعناوين",v:{"t1":"معلومة سريعة","t4":"سريع · سهل · مجاني · عربي"}},
+{l:"q-grid",p:"sky",ts:"compact",m:"rise",dur:5,asp:"1:1",name:"أربع مربعات · سماوي",ar:"٢×٢ بلوكات بعناوين",v:{"t1":"قوالب جاهزة","t4":"سريع · سهل · مجاني · عربي"}},
+{l:"q-grid",p:"forest",ts:"compact",m:"pop",dur:5,asp:"1:1",name:"أربع مربعات · غابة",ar:"٢×٢ بلوكات بعناوين",v:{"t1":"بوست النهاردة","t4":"صور · فيديو · نص · صوت"}},
+{l:"q-grid",p:"slate",ts:"editorial",m:"slide",dur:3,asp:"1:1",name:"أربع مربعات · أردوازي",ar:"٢×٢ بلوكات بعناوين",v:{"t1":"معلومة سريعة","t4":"سريع · سهل · مجاني · عربي"}},
+{l:"q-grid",p:"cobalt",ts:"poster",m:"slide",dur:3,asp:"1:1",name:"أربع مربعات · كوبالت",ar:"٢×٢ بلوكات بعناوين",v:{"t1":"ستوري جديد","t4":"صور · فيديو · نص · صوت"}},
+{l:"q-grid",p:"mono",ts:"mega",m:"pop",dur:4,asp:"1:1",name:"أربع مربعات · أبيض وأسود",ar:"٢×٢ بلوكات بعناوين",v:{"t1":"معلومة سريعة","t4":"سريع · سهل · مجاني · عربي"}},
+{l:"q-grid",p:"electric",ts:"editorial",m:"fade",dur:5,asp:"1:1",name:"أربع مربعات · كهربي",ar:"٢×٢ بلوكات بعناوين",v:{"t1":"قوالب جاهزة","t4":"صور · فيديو · نص · صوت"}},
+{l:"q-grid",p:"charcoal",ts:"compact",m:"zoom",dur:6,asp:"1:1",name:"أربع مربعات · فحمي",ar:"٢×٢ بلوكات بعناوين",v:{"t1":"عرض الأسبوع","t4":"سريع · سهل · مجاني · عربي"}},
+{l:"q-grid",p:"plum",ts:"compact",m:"pop",dur:5,asp:"1:1",name:"أربع مربعات · برقوقي",ar:"٢×٢ بلوكات بعناوين",v:{"t1":"بوست النهاردة","t4":"سريع · سهل · مجاني · عربي"}},
+{l:"q-grid",p:"teal",ts:"editorial",m:"slide",dur:6,asp:"1:1",name:"أربع مربعات · فيروزي",ar:"٢×٢ بلوكات بعناوين",v:{"t1":"قوالب جاهزة","t4":"صور · فيديو · نص · صوت"}},
+{l:"q-grid",p:"midnight",ts:"compact",m:"blur",dur:3,asp:"1:1",name:"أربع مربعات · ليلي",ar:"٢×٢ بلوكات بعناوين",v:{"t1":"عرض الأسبوع","t4":"سريع · سهل · مجاني · عربي"}},
+{l:"q-grid",p:"aubergine",ts:"mega",m:"rise",dur:6,asp:"1:1",name:"أربع مربعات · باذنجاني",ar:"٢×٢ بلوكات بعناوين",v:{"t1":"قوالب جاهزة","t4":"صور · فيديو · نص · صوت"}},
+{l:"q-grid",p:"rose",ts:"mega",m:"snap",dur:5,asp:"1:1",name:"أربع مربعات · وردي غامق",ar:"٢×٢ بلوكات بعناوين",v:{"t1":"بوست النهاردة","t4":"صور · فيديو · نص · صوت"}},
+{l:"q-grid",p:"ink",ts:"poster",m:"blur",dur:6,asp:"1:1",name:"أربع مربعات · حبري",ar:"٢×٢ بلوكات بعناوين",v:{"t1":"قوالب جاهزة","t4":"صور · فيديو · نص · صوت"}},
+{l:"q-stat",p:"aubergine",ts:"mega",m:"rise",dur:6,asp:"1:1",name:"رقم كبير · باذنجاني",ar:"إحصائية برقم ضخم وسطر تحت",v:{"t6":"70","t1":"معلومة سريعة","t2":"على الموبايل"}},
+{l:"q-stat",p:"rose",ts:"mega",m:"rise",dur:5,asp:"1:1",name:"رقم كبير · وردي غامق",ar:"إحصائية برقم ضخم وسطر تحت",v:{"t6":"70","t1":"معلومة سريعة","t2":"على الموبايل"}},
+{l:"q-stat",p:"ink",ts:"compact",m:"fade",dur:6,asp:"1:1",name:"رقم كبير · حبري",ar:"إحصائية برقم ضخم وسطر تحت",v:{"t6":"90","t1":"معلومة سريعة","t2":"على الموبايل"}},
+{l:"q-stat",p:"paper",ts:"compact",m:"slide",dur:5,asp:"1:1",name:"رقم كبير · ورقي",ar:"إحصائية برقم ضخم وسطر تحت",v:{"t6":"70","t1":"عرض الأسبوع","t2":"اختار وعدّل وصدّر"}},
+{l:"q-stat",p:"graphite",ts:"compact",m:"zoom",dur:4,asp:"1:1",name:"رقم كبير · جرافيت",ar:"إحصائية برقم ضخم وسطر تحت",v:{"t6":"50","t1":"عرض الأسبوع","t2":"على الموبايل"}},
+{l:"q-stat",p:"rust",ts:"mega",m:"fade",dur:6,asp:"1:1",name:"رقم كبير · صدئي",ar:"إحصائية برقم ضخم وسطر تحت",v:{"t6":"90","t1":"ستوري جديد","t2":"٣ ثواني وخلاص"}},
+{l:"q-stat",p:"clay",ts:"compact",m:"rise",dur:5,asp:"1:1",name:"رقم كبير · طيني",ar:"إحصائية برقم ضخم وسطر تحت",v:{"t6":"50","t1":"ستوري جديد","t2":"٣ ثواني وخلاص"}},
+{l:"q-stat",p:"grape",ts:"poster",m:"zoom",dur:4,asp:"1:1",name:"رقم كبير · عنبري",ar:"إحصائية برقم ضخم وسطر تحت",v:{"t6":"90","t1":"معلومة سريعة","t2":"على الموبايل"}},
+{l:"q-stat",p:"navy",ts:"compact",m:"blur",dur:4,asp:"1:1",name:"رقم كبير · كحلي",ar:"إحصائية برقم ضخم وسطر تحت",v:{"t6":"90","t1":"عرض الأسبوع","t2":"على الموبايل"}},
+{l:"q-stat",p:"wine",ts:"poster",m:"pop",dur:6,asp:"1:1",name:"رقم كبير · نبيتي",ar:"إحصائية برقم ضخم وسطر تحت",v:{"t6":"90","t1":"بوست النهاردة","t2":"بدون تصميم من الأول"}},
+{l:"q-stat",p:"blush",ts:"mega",m:"rise",dur:3,asp:"1:1",name:"رقم كبير · وردي",ar:"إحصائية برقم ضخم وسطر تحت",v:{"t6":"70","t1":"معلومة سريعة","t2":"بدون تصميم من الأول"}},
+{l:"q-stat",p:"snow",ts:"mega",m:"snap",dur:5,asp:"1:1",name:"رقم كبير · ثلجي",ar:"إحصائية برقم ضخم وسطر تحت",v:{"t6":"70","t1":"معلومة سريعة","t2":"بدون تصميم من الأول"}},
+{l:"q-stat",p:"olive",ts:"poster",m:"pop",dur:3,asp:"1:1",name:"رقم كبير · زيتوني",ar:"إحصائية برقم ضخم وسطر تحت",v:{"t6":"50","t1":"قوالب جاهزة","t2":"اختار وعدّل وصدّر"}},
+{l:"q-stat",p:"ivory",ts:"editorial",m:"blur",dur:5,asp:"1:1",name:"رقم كبير · عاجي",ar:"إحصائية برقم ضخم وسطر تحت",v:{"t6":"50","t1":"عرض الأسبوع","t2":"على الموبايل"}},
+{l:"q-stat",p:"sand",ts:"mega",m:"blur",dur:3,asp:"1:1",name:"رقم كبير · رملي",ar:"إحصائية برقم ضخم وسطر تحت",v:{"t6":"50","t1":"قوالب جاهزة","t2":"بدون تصميم من الأول"}},
+{l:"q-stat",p:"cream",ts:"poster",m:"snap",dur:5,asp:"1:1",name:"رقم كبير · كريمي",ar:"إحصائية برقم ضخم وسطر تحت",v:{"t6":"50","t1":"معلومة سريعة","t2":"٣ ثواني وخلاص"}},
+{l:"q-stat",p:"mint",ts:"compact",m:"wipe",dur:3,asp:"1:1",name:"رقم كبير · نعناعي",ar:"إحصائية برقم ضخم وسطر تحت",v:{"t6":"50","t1":"ستوري جديد","t2":"على الموبايل"}},
+{l:"q-stat",p:"ocean",ts:"mega",m:"wipe",dur:3,asp:"1:1",name:"رقم كبير · محيطي",ar:"إحصائية برقم ضخم وسطر تحت",v:{"t6":"50","t1":"بوست النهاردة","t2":"اختار وعدّل وصدّر"}},
+{l:"q-stat",p:"sky",ts:"editorial",m:"wipe",dur:6,asp:"1:1",name:"رقم كبير · سماوي",ar:"إحصائية برقم ضخم وسطر تحت",v:{"t6":"50","t1":"بوست النهاردة","t2":"اختار وعدّل وصدّر"}},
+{l:"q-stat",p:"forest",ts:"poster",m:"slide",dur:5,asp:"1:1",name:"رقم كبير · غابة",ar:"إحصائية برقم ضخم وسطر تحت",v:{"t6":"90","t1":"بوست النهاردة","t2":"على الموبايل"}},
+{l:"q-stat",p:"slate",ts:"mega",m:"rise",dur:6,asp:"1:1",name:"رقم كبير · أردوازي",ar:"إحصائية برقم ضخم وسطر تحت",v:{"t6":"50","t1":"بوست النهاردة","t2":"٣ ثواني وخلاص"}},
+{l:"q-stat",p:"cobalt",ts:"poster",m:"pop",dur:6,asp:"1:1",name:"رقم كبير · كوبالت",ar:"إحصائية برقم ضخم وسطر تحت",v:{"t6":"90","t1":"بوست النهاردة","t2":"على الموبايل"}},
+{l:"q-quote",p:"forest",ts:"poster",m:"zoom",dur:4,asp:"1:1",name:"اقتباس مربع · غابة",ar:"اقتباس واسم صاحبه",v:{"t7":"مفيش أداة بتغنيك عن الفكرة","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"q-quote",p:"slate",ts:"compact",m:"slide",dur:6,asp:"1:1",name:"اقتباس مربع · أردوازي",ar:"اقتباس واسم صاحبه",v:{"t7":"اللي بيتعلم لوحده بيكمّل أسرع","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"q-quote",p:"cobalt",ts:"mega",m:"pop",dur:5,asp:"1:1",name:"اقتباس مربع · كوبالت",ar:"اقتباس واسم صاحبه",v:{"t7":"مفيش أداة بتغنيك عن الفكرة","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"q-quote",p:"mono",ts:"compact",m:"rise",dur:4,asp:"1:1",name:"اقتباس مربع · أبيض وأسود",ar:"اقتباس واسم صاحبه",v:{"t7":"البساطة أصعب من الزحمة","t8":"كريم فؤاد","t9":"مخرج"}},
+{l:"q-quote",p:"electric",ts:"mega",m:"blur",dur:6,asp:"1:1",name:"اقتباس مربع · كهربي",ar:"اقتباس واسم صاحبه",v:{"t7":"الشغل الحلو بياخد وقته، بس بيبان","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"q-quote",p:"charcoal",ts:"compact",m:"slide",dur:6,asp:"1:1",name:"اقتباس مربع · فحمي",ar:"اقتباس واسم صاحبه",v:{"t7":"اللي بيتعلم لوحده بيكمّل أسرع","t8":"كريم فؤاد","t9":"مخرج"}},
+{l:"q-quote",p:"plum",ts:"mega",m:"snap",dur:4,asp:"1:1",name:"اقتباس مربع · برقوقي",ar:"اقتباس واسم صاحبه",v:{"t7":"اللي بيتعلم لوحده بيكمّل أسرع","t8":"سارة أحمد","t9":"مصممة"}},
+{l:"q-quote",p:"teal",ts:"compact",m:"snap",dur:5,asp:"1:1",name:"اقتباس مربع · فيروزي",ar:"اقتباس واسم صاحبه",v:{"t7":"مفيش أداة بتغنيك عن الفكرة","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"q-quote",p:"midnight",ts:"mega",m:"blur",dur:3,asp:"1:1",name:"اقتباس مربع · ليلي",ar:"اقتباس واسم صاحبه",v:{"t7":"اللي بيتعلم لوحده بيكمّل أسرع","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"q-quote",p:"aubergine",ts:"compact",m:"blur",dur:5,asp:"1:1",name:"اقتباس مربع · باذنجاني",ar:"اقتباس واسم صاحبه",v:{"t7":"مفيش أداة بتغنيك عن الفكرة","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"q-quote",p:"rose",ts:"poster",m:"rise",dur:6,asp:"1:1",name:"اقتباس مربع · وردي غامق",ar:"اقتباس واسم صاحبه",v:{"t7":"مفيش أداة بتغنيك عن الفكرة","t8":"كريم فؤاد","t9":"مخرج"}},
+{l:"q-quote",p:"ink",ts:"mega",m:"pop",dur:5,asp:"1:1",name:"اقتباس مربع · حبري",ar:"اقتباس واسم صاحبه",v:{"t7":"الشغل الحلو بياخد وقته، بس بيبان","t8":"كريم فؤاد","t9":"مخرج"}},
+{l:"q-quote",p:"paper",ts:"mega",m:"pop",dur:5,asp:"1:1",name:"اقتباس مربع · ورقي",ar:"اقتباس واسم صاحبه",v:{"t7":"البساطة أصعب من الزحمة","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"q-quote",p:"graphite",ts:"mega",m:"zoom",dur:4,asp:"1:1",name:"اقتباس مربع · جرافيت",ar:"اقتباس واسم صاحبه",v:{"t7":"الشغل الحلو بياخد وقته، بس بيبان","t8":"كريم فؤاد","t9":"مخرج"}},
+{l:"q-quote",p:"rust",ts:"mega",m:"pop",dur:5,asp:"1:1",name:"اقتباس مربع · صدئي",ar:"اقتباس واسم صاحبه",v:{"t7":"البساطة أصعب من الزحمة","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"q-quote",p:"clay",ts:"compact",m:"slide",dur:5,asp:"1:1",name:"اقتباس مربع · طيني",ar:"اقتباس واسم صاحبه",v:{"t7":"اللي بيتعلم لوحده بيكمّل أسرع","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"q-quote",p:"grape",ts:"poster",m:"fade",dur:4,asp:"1:1",name:"اقتباس مربع · عنبري",ar:"اقتباس واسم صاحبه",v:{"t7":"مفيش أداة بتغنيك عن الفكرة","t8":"سارة أحمد","t9":"مصممة"}},
+{l:"q-quote",p:"navy",ts:"editorial",m:"slide",dur:4,asp:"1:1",name:"اقتباس مربع · كحلي",ar:"اقتباس واسم صاحبه",v:{"t7":"مفيش أداة بتغنيك عن الفكرة","t8":"سارة أحمد","t9":"مصممة"}},
+{l:"q-quote",p:"wine",ts:"editorial",m:"blur",dur:5,asp:"1:1",name:"اقتباس مربع · نبيتي",ar:"اقتباس واسم صاحبه",v:{"t7":"الشغل الحلو بياخد وقته، بس بيبان","t8":"كريم فؤاد","t9":"مخرج"}},
+{l:"q-quote",p:"blush",ts:"editorial",m:"snap",dur:6,asp:"1:1",name:"اقتباس مربع · وردي",ar:"اقتباس واسم صاحبه",v:{"t7":"الشغل الحلو بياخد وقته، بس بيبان","t8":"سارة أحمد","t9":"مصممة"}},
+{l:"q-quote",p:"snow",ts:"compact",m:"pop",dur:3,asp:"1:1",name:"اقتباس مربع · ثلجي",ar:"اقتباس واسم صاحبه",v:{"t7":"الشغل الحلو بياخد وقته، بس بيبان","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"q-quote",p:"olive",ts:"editorial",m:"rise",dur:3,asp:"1:1",name:"اقتباس مربع · زيتوني",ar:"اقتباس واسم صاحبه",v:{"t7":"البساطة أصعب من الزحمة","t8":"سارة أحمد","t9":"مصممة"}},
+{l:"q-offer",p:"blush",ts:"poster",m:"snap",dur:3,asp:"1:1",name:"عرض مربع · وردي",ar:"عرض بسعر بارز وزر",v:{"t1":"سعر خاص","ta":"٤٩٩ ج","t5":"كود WARSHA"}},
+{l:"q-offer",p:"snow",ts:"mega",m:"slide",dur:5,asp:"1:1",name:"عرض مربع · ثلجي",ar:"عرض بسعر بارز وزر",v:{"t1":"الباقة الشهرية","ta":"٤٩٩ ج","t5":"كود WARSHA"}},
+{l:"q-offer",p:"olive",ts:"mega",m:"blur",dur:4,asp:"1:1",name:"عرض مربع · زيتوني",ar:"عرض بسعر بارز وزر",v:{"t1":"الاشتراك","ta":"٤٩٩ ج","t5":"اطلب دلوقتي"}},
+{l:"q-offer",p:"ivory",ts:"editorial",m:"pop",dur:4,asp:"1:1",name:"عرض مربع · عاجي",ar:"عرض بسعر بارز وزر",v:{"t1":"عرض الافتتاح","ta":"٤٩٩ ج","t5":"كود WARSHA"}},
+{l:"q-offer",p:"sand",ts:"mega",m:"snap",dur:5,asp:"1:1",name:"عرض مربع · رملي",ar:"عرض بسعر بارز وزر",v:{"t1":"الاشتراك","ta":"٤٩٩ ج","t5":"كود WARSHA"}},
+{l:"q-offer",p:"cream",ts:"editorial",m:"blur",dur:3,asp:"1:1",name:"عرض مربع · كريمي",ar:"عرض بسعر بارز وزر",v:{"t1":"عرض الافتتاح","ta":"٤٩٩ ج","t5":"اطلب دلوقتي"}},
+{l:"q-offer",p:"mint",ts:"mega",m:"slide",dur:6,asp:"1:1",name:"عرض مربع · نعناعي",ar:"عرض بسعر بارز وزر",v:{"t1":"باقة الفريق","ta":"٤٩٩ ج","t5":"كود WARSHA"}},
+{l:"q-offer",p:"ocean",ts:"poster",m:"snap",dur:4,asp:"1:1",name:"عرض مربع · محيطي",ar:"عرض بسعر بارز وزر",v:{"t1":"الباقة الشهرية","ta":"٤٩٩ ج","t5":"اطلب دلوقتي"}},
+{l:"q-offer",p:"sky",ts:"mega",m:"slide",dur:6,asp:"1:1",name:"عرض مربع · سماوي",ar:"عرض بسعر بارز وزر",v:{"t1":"الباقة الشهرية","ta":"٤٩٩ ج","t5":"اطلب دلوقتي"}},
+{l:"q-offer",p:"forest",ts:"mega",m:"zoom",dur:6,asp:"1:1",name:"عرض مربع · غابة",ar:"عرض بسعر بارز وزر",v:{"t1":"سعر خاص","ta":"٤٩٩ ج","t5":"كود WARSHA"}},
+{l:"q-offer",p:"slate",ts:"mega",m:"rise",dur:3,asp:"1:1",name:"عرض مربع · أردوازي",ar:"عرض بسعر بارز وزر",v:{"t1":"سعر خاص","ta":"٤٩٩ ج","t5":"اطلب دلوقتي"}},
+{l:"q-offer",p:"cobalt",ts:"editorial",m:"blur",dur:6,asp:"1:1",name:"عرض مربع · كوبالت",ar:"عرض بسعر بارز وزر",v:{"t1":"الاشتراك","ta":"٤٩٩ ج","t5":"كود WARSHA"}},
+{l:"q-offer",p:"mono",ts:"poster",m:"blur",dur:5,asp:"1:1",name:"عرض مربع · أبيض وأسود",ar:"عرض بسعر بارز وزر",v:{"t1":"باقة الفريق","ta":"٤٩٩ ج","t5":"اطلب دلوقتي"}},
+{l:"q-offer",p:"electric",ts:"compact",m:"pop",dur:3,asp:"1:1",name:"عرض مربع · كهربي",ar:"عرض بسعر بارز وزر",v:{"t1":"باقة الفريق","ta":"٤٩٩ ج","t5":"كود WARSHA"}},
+{l:"q-offer",p:"charcoal",ts:"poster",m:"snap",dur:5,asp:"1:1",name:"عرض مربع · فحمي",ar:"عرض بسعر بارز وزر",v:{"t1":"الباقة الشهرية","ta":"٤٩٩ ج","t5":"اطلب دلوقتي"}},
+{l:"q-offer",p:"plum",ts:"mega",m:"slide",dur:3,asp:"1:1",name:"عرض مربع · برقوقي",ar:"عرض بسعر بارز وزر",v:{"t1":"سعر خاص","ta":"٤٩٩ ج","t5":"اطلب دلوقتي"}},
+{l:"q-offer",p:"teal",ts:"mega",m:"slide",dur:4,asp:"1:1",name:"عرض مربع · فيروزي",ar:"عرض بسعر بارز وزر",v:{"t1":"الباقة الشهرية","ta":"٤٩٩ ج","t5":"كود WARSHA"}},
+{l:"q-offer",p:"midnight",ts:"editorial",m:"rise",dur:5,asp:"1:1",name:"عرض مربع · ليلي",ar:"عرض بسعر بارز وزر",v:{"t1":"سعر خاص","ta":"٤٩٩ ج","t5":"اطلب دلوقتي"}},
+{l:"q-offer",p:"aubergine",ts:"compact",m:"pop",dur:4,asp:"1:1",name:"عرض مربع · باذنجاني",ar:"عرض بسعر بارز وزر",v:{"t1":"باقة الفريق","ta":"٤٩٩ ج","t5":"كود WARSHA"}},
+{l:"q-offer",p:"rose",ts:"editorial",m:"snap",dur:6,asp:"1:1",name:"عرض مربع · وردي غامق",ar:"عرض بسعر بارز وزر",v:{"t1":"سعر خاص","ta":"٤٩٩ ج","t5":"كود WARSHA"}},
+{l:"q-offer",p:"ink",ts:"mega",m:"rise",dur:5,asp:"1:1",name:"عرض مربع · حبري",ar:"عرض بسعر بارز وزر",v:{"t1":"الاشتراك","ta":"٤٩٩ ج","t5":"كود WARSHA"}},
+{l:"q-offer",p:"paper",ts:"editorial",m:"wipe",dur:4,asp:"1:1",name:"عرض مربع · ورقي",ar:"عرض بسعر بارز وزر",v:{"t1":"باقة الفريق","ta":"٤٩٩ ج","t5":"اطلب دلوقتي"}},
+{l:"t-marquee",p:"rose",ts:"mega",m:"slide",dur:4,asp:"16:9",name:"شريط متحرك · وردي غامق",ar:"نص بيلف في شريط عريض",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب"}},
+{l:"t-marquee",p:"ink",ts:"compact",m:"rise",dur:4,asp:"16:9",name:"شريط متحرك · حبري",ar:"نص بيلف في شريط عريض",v:{"t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"t-marquee",p:"paper",ts:"compact",m:"rise",dur:6,asp:"16:9",name:"شريط متحرك · ورقي",ar:"نص بيلف في شريط عريض",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب"}},
+{l:"t-marquee",p:"graphite",ts:"compact",m:"wipe",dur:5,asp:"16:9",name:"شريط متحرك · جرافيت",ar:"نص بيلف في شريط عريض",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب"}},
+{l:"t-marquee",p:"rust",ts:"mega",m:"snap",dur:5,asp:"16:9",name:"شريط متحرك · صدئي",ar:"نص بيلف في شريط عريض",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"t-marquee",p:"clay",ts:"poster",m:"pop",dur:4,asp:"16:9",name:"شريط متحرك · طيني",ar:"نص بيلف في شريط عريض",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب"}},
+{l:"t-marquee",p:"grape",ts:"compact",m:"blur",dur:3,asp:"16:9",name:"شريط متحرك · عنبري",ar:"نص بيلف في شريط عريض",v:{"t1":"توليد الفيديو","t2":"مجانًا بالكامل"}},
+{l:"t-marquee",p:"navy",ts:"mega",m:"wipe",dur:5,asp:"16:9",name:"شريط متحرك · كحلي",ar:"نص بيلف في شريط عريض",v:{"t1":"كروما كي","t2":"في المتصفح على طول"}},
+{l:"t-marquee",p:"wine",ts:"compact",m:"wipe",dur:6,asp:"16:9",name:"شريط متحرك · نبيتي",ar:"نص بيلف في شريط عريض",v:{"t1":"كروما كي","t2":"في المتصفح على طول"}},
+{l:"t-marquee",p:"blush",ts:"editorial",m:"pop",dur:4,asp:"16:9",name:"شريط متحرك · وردي",ar:"نص بيلف في شريط عريض",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة"}},
+{l:"t-marquee",p:"snow",ts:"editorial",m:"wipe",dur:6,asp:"16:9",name:"شريط متحرك · ثلجي",ar:"نص بيلف في شريط عريض",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة"}},
+{l:"t-marquee",p:"olive",ts:"compact",m:"wipe",dur:5,asp:"16:9",name:"شريط متحرك · زيتوني",ar:"نص بيلف في شريط عريض",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"t-marquee",p:"ivory",ts:"editorial",m:"rise",dur:5,asp:"16:9",name:"شريط متحرك · عاجي",ar:"نص بيلف في شريط عريض",v:{"t1":"كروما كي","t2":"في المتصفح على طول"}},
+{l:"t-marquee",p:"sand",ts:"poster",m:"rise",dur:6,asp:"16:9",name:"شريط متحرك · رملي",ar:"نص بيلف في شريط عريض",v:{"t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"t-marquee",p:"cream",ts:"poster",m:"wipe",dur:4,asp:"16:9",name:"شريط متحرك · كريمي",ar:"نص بيلف في شريط عريض",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"t-marquee",p:"mint",ts:"editorial",m:"rise",dur:6,asp:"16:9",name:"شريط متحرك · نعناعي",ar:"نص بيلف في شريط عريض",v:{"t1":"توليد الفيديو","t2":"مجانًا بالكامل"}},
+{l:"t-marquee",p:"ocean",ts:"compact",m:"blur",dur:6,asp:"16:9",name:"شريط متحرك · محيطي",ar:"نص بيلف في شريط عريض",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"t-marquee",p:"sky",ts:"mega",m:"pop",dur:4,asp:"16:9",name:"شريط متحرك · سماوي",ar:"نص بيلف في شريط عريض",v:{"t1":"المونتاج","t2":"بسرعة وبساطة"}},
+{l:"t-marquee",p:"forest",ts:"compact",m:"slide",dur:5,asp:"16:9",name:"شريط متحرك · غابة",ar:"نص بيلف في شريط عريض",v:{"t1":"كروما كي","t2":"في المتصفح على طول"}},
+{l:"t-marquee",p:"slate",ts:"editorial",m:"wipe",dur:6,asp:"16:9",name:"شريط متحرك · أردوازي",ar:"نص بيلف في شريط عريض",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"t-marquee",p:"cobalt",ts:"poster",m:"zoom",dur:5,asp:"16:9",name:"شريط متحرك · كوبالت",ar:"نص بيلف في شريط عريض",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة"}},
+{l:"t-marquee",p:"mono",ts:"compact",m:"rise",dur:5,asp:"16:9",name:"شريط متحرك · أبيض وأسود",ar:"نص بيلف في شريط عريض",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"t-pullquote",p:"ink",ts:"poster",m:"snap",dur:4,asp:"16:9",name:"اقتباس كبير · حبري",ar:"علامة اقتباس كبيرة ونص واسم",v:{"t7":"البساطة أصعب من الزحمة","t8":"كريم فؤاد","t9":"مخرج"}},
+{l:"t-pullquote",p:"paper",ts:"poster",m:"snap",dur:4,asp:"16:9",name:"اقتباس كبير · ورقي",ar:"علامة اقتباس كبيرة ونص واسم",v:{"t7":"مفيش أداة بتغنيك عن الفكرة","t8":"كريم فؤاد","t9":"مخرج"}},
+{l:"t-pullquote",p:"graphite",ts:"poster",m:"rise",dur:6,asp:"16:9",name:"اقتباس كبير · جرافيت",ar:"علامة اقتباس كبيرة ونص واسم",v:{"t7":"اللي بيتعلم لوحده بيكمّل أسرع","t8":"كريم فؤاد","t9":"مخرج"}},
+{l:"t-pullquote",p:"clay",ts:"mega",m:"blur",dur:6,asp:"16:9",name:"اقتباس كبير · طيني",ar:"علامة اقتباس كبيرة ونص واسم",v:{"t7":"الشغل الحلو بياخد وقته، بس بيبان","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"t-pullquote",p:"navy",ts:"poster",m:"fade",dur:6,asp:"16:9",name:"اقتباس كبير · كحلي",ar:"علامة اقتباس كبيرة ونص واسم",v:{"t7":"البساطة أصعب من الزحمة","t8":"سارة أحمد","t9":"مصممة"}},
+{l:"t-pullquote",p:"wine",ts:"poster",m:"zoom",dur:5,asp:"16:9",name:"اقتباس كبير · نبيتي",ar:"علامة اقتباس كبيرة ونص واسم",v:{"t7":"البساطة أصعب من الزحمة","t8":"كريم فؤاد","t9":"مخرج"}},
+{l:"t-pullquote",p:"blush",ts:"mega",m:"pop",dur:6,asp:"16:9",name:"اقتباس كبير · وردي",ar:"علامة اقتباس كبيرة ونص واسم",v:{"t7":"اللي بيتعلم لوحده بيكمّل أسرع","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"t-pullquote",p:"snow",ts:"poster",m:"zoom",dur:4,asp:"16:9",name:"اقتباس كبير · ثلجي",ar:"علامة اقتباس كبيرة ونص واسم",v:{"t7":"البساطة أصعب من الزحمة","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"t-pullquote",p:"olive",ts:"mega",m:"snap",dur:3,asp:"16:9",name:"اقتباس كبير · زيتوني",ar:"علامة اقتباس كبيرة ونص واسم",v:{"t7":"مفيش أداة بتغنيك عن الفكرة","t8":"كريم فؤاد","t9":"مخرج"}},
+{l:"t-pullquote",p:"ivory",ts:"poster",m:"zoom",dur:4,asp:"16:9",name:"اقتباس كبير · عاجي",ar:"علامة اقتباس كبيرة ونص واسم",v:{"t7":"اللي بيتعلم لوحده بيكمّل أسرع","t8":"كريم فؤاد","t9":"مخرج"}},
+{l:"t-pullquote",p:"sand",ts:"compact",m:"zoom",dur:4,asp:"16:9",name:"اقتباس كبير · رملي",ar:"علامة اقتباس كبيرة ونص واسم",v:{"t7":"اللي بيتعلم لوحده بيكمّل أسرع","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"t-pullquote",p:"cream",ts:"editorial",m:"fade",dur:4,asp:"16:9",name:"اقتباس كبير · كريمي",ar:"علامة اقتباس كبيرة ونص واسم",v:{"t7":"مفيش أداة بتغنيك عن الفكرة","t8":"كريم فؤاد","t9":"مخرج"}},
+{l:"t-pullquote",p:"mint",ts:"compact",m:"pop",dur:3,asp:"16:9",name:"اقتباس كبير · نعناعي",ar:"علامة اقتباس كبيرة ونص واسم",v:{"t7":"اللي بيتعلم لوحده بيكمّل أسرع","t8":"كريم فؤاد","t9":"مخرج"}},
+{l:"t-pullquote",p:"ocean",ts:"poster",m:"snap",dur:4,asp:"16:9",name:"اقتباس كبير · محيطي",ar:"علامة اقتباس كبيرة ونص واسم",v:{"t7":"مفيش أداة بتغنيك عن الفكرة","t8":"كريم فؤاد","t9":"مخرج"}},
+{l:"t-pullquote",p:"forest",ts:"mega",m:"wipe",dur:3,asp:"16:9",name:"اقتباس كبير · غابة",ar:"علامة اقتباس كبيرة ونص واسم",v:{"t7":"اللي بيتعلم لوحده بيكمّل أسرع","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"t-pullquote",p:"slate",ts:"mega",m:"fade",dur:3,asp:"16:9",name:"اقتباس كبير · أردوازي",ar:"علامة اقتباس كبيرة ونص واسم",v:{"t7":"الشغل الحلو بياخد وقته، بس بيبان","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"t-pullquote",p:"cobalt",ts:"compact",m:"zoom",dur:3,asp:"16:9",name:"اقتباس كبير · كوبالت",ar:"علامة اقتباس كبيرة ونص واسم",v:{"t7":"اللي بيتعلم لوحده بيكمّل أسرع","t8":"كريم فؤاد","t9":"مخرج"}},
+{l:"t-pullquote",p:"mono",ts:"editorial",m:"rise",dur:6,asp:"16:9",name:"اقتباس كبير · أبيض وأسود",ar:"علامة اقتباس كبيرة ونص واسم",v:{"t7":"مفيش أداة بتغنيك عن الفكرة","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"t-pullquote",p:"electric",ts:"compact",m:"slide",dur:5,asp:"16:9",name:"اقتباس كبير · كهربي",ar:"علامة اقتباس كبيرة ونص واسم",v:{"t7":"البساطة أصعب من الزحمة","t8":"سارة أحمد","t9":"مصممة"}},
+{l:"t-subtitle",p:"cobalt",ts:"mega",m:"zoom",dur:5,asp:"16:9",name:"ترجمة سفلية · كوبالت",ar:"شريط ترجمة تحت واسم المتكلم",v:{"t1":"خد بالك من دي","t8":"محمود"}},
+{l:"t-subtitle",p:"electric",ts:"compact",m:"rise",dur:4,asp:"16:9",name:"ترجمة سفلية · كهربي",ar:"شريط ترجمة تحت واسم المتكلم",v:{"t1":"جربتها بنفسي","t8":"محمود"}},
+{l:"t-subtitle",p:"charcoal",ts:"poster",m:"zoom",dur:4,asp:"16:9",name:"ترجمة سفلية · فحمي",ar:"شريط ترجمة تحت واسم المتكلم",v:{"t1":"خد بالك من دي","t8":"محمود"}},
+{l:"t-subtitle",p:"plum",ts:"compact",m:"snap",dur:5,asp:"16:9",name:"ترجمة سفلية · برقوقي",ar:"شريط ترجمة تحت واسم المتكلم",v:{"t1":"أسرع طريقة","t8":"محمود"}},
+{l:"t-subtitle",p:"teal",ts:"compact",m:"rise",dur:4,asp:"16:9",name:"ترجمة سفلية · فيروزي",ar:"شريط ترجمة تحت واسم المتكلم",v:{"t1":"٣ حاجات هتغير شغلك","t8":"محمود"}},
+{l:"t-subtitle",p:"aubergine",ts:"compact",m:"zoom",dur:6,asp:"16:9",name:"ترجمة سفلية · باذنجاني",ar:"شريط ترجمة تحت واسم المتكلم",v:{"t1":"الطريقة الصح","t8":"محمود"}},
+{l:"t-subtitle",p:"rose",ts:"mega",m:"fade",dur:3,asp:"16:9",name:"ترجمة سفلية · وردي غامق",ar:"شريط ترجمة تحت واسم المتكلم",v:{"t1":"خد بالك من دي","t8":"محمود"}},
+{l:"t-subtitle",p:"ink",ts:"compact",m:"snap",dur:4,asp:"16:9",name:"ترجمة سفلية · حبري",ar:"شريط ترجمة تحت واسم المتكلم",v:{"t1":"الطريقة الصح","t8":"محمود"}},
+{l:"t-subtitle",p:"paper",ts:"poster",m:"fade",dur:6,asp:"16:9",name:"ترجمة سفلية · ورقي",ar:"شريط ترجمة تحت واسم المتكلم",v:{"t1":"جربتها بنفسي","t8":"محمود"}},
+{l:"t-subtitle",p:"graphite",ts:"poster",m:"rise",dur:4,asp:"16:9",name:"ترجمة سفلية · جرافيت",ar:"شريط ترجمة تحت واسم المتكلم",v:{"t1":"٣ حاجات هتغير شغلك","t8":"محمود"}},
+{l:"t-subtitle",p:"rust",ts:"compact",m:"pop",dur:3,asp:"16:9",name:"ترجمة سفلية · صدئي",ar:"شريط ترجمة تحت واسم المتكلم",v:{"t1":"جربتها بنفسي","t8":"محمود"}},
+{l:"t-subtitle",p:"clay",ts:"mega",m:"zoom",dur:5,asp:"16:9",name:"ترجمة سفلية · طيني",ar:"شريط ترجمة تحت واسم المتكلم",v:{"t1":"الطريقة الصح","t8":"محمود"}},
+{l:"t-subtitle",p:"grape",ts:"mega",m:"wipe",dur:5,asp:"16:9",name:"ترجمة سفلية · عنبري",ar:"شريط ترجمة تحت واسم المتكلم",v:{"t1":"متضيّعش وقت","t8":"محمود"}},
+{l:"t-subtitle",p:"navy",ts:"mega",m:"wipe",dur:6,asp:"16:9",name:"ترجمة سفلية · كحلي",ar:"شريط ترجمة تحت واسم المتكلم",v:{"t1":"٣ حاجات هتغير شغلك","t8":"محمود"}},
+{l:"t-subtitle",p:"wine",ts:"poster",m:"slide",dur:5,asp:"16:9",name:"ترجمة سفلية · نبيتي",ar:"شريط ترجمة تحت واسم المتكلم",v:{"t1":"وقف وقول آه","t8":"محمود"}},
+{l:"t-subtitle",p:"blush",ts:"poster",m:"pop",dur:5,asp:"16:9",name:"ترجمة سفلية · وردي",ar:"شريط ترجمة تحت واسم المتكلم",v:{"t1":"جربتها بنفسي","t8":"محمود"}},
+{l:"t-subtitle",p:"snow",ts:"poster",m:"snap",dur:6,asp:"16:9",name:"ترجمة سفلية · ثلجي",ar:"شريط ترجمة تحت واسم المتكلم",v:{"t1":"متضيّعش وقت","t8":"محمود"}},
+{l:"t-subtitle",p:"olive",ts:"compact",m:"slide",dur:6,asp:"16:9",name:"ترجمة سفلية · زيتوني",ar:"شريط ترجمة تحت واسم المتكلم",v:{"t1":"متضيّعش وقت","t8":"محمود"}},
+{l:"t-subtitle",p:"ivory",ts:"poster",m:"rise",dur:4,asp:"16:9",name:"ترجمة سفلية · عاجي",ar:"شريط ترجمة تحت واسم المتكلم",v:{"t1":"خد بالك من دي","t8":"محمود"}},
+{l:"t-subtitle",p:"sand",ts:"compact",m:"pop",dur:5,asp:"16:9",name:"ترجمة سفلية · رملي",ar:"شريط ترجمة تحت واسم المتكلم",v:{"t1":"الطريقة الصح","t8":"محمود"}},
+{l:"d-count",p:"mono",ts:"compact",m:"rise",dur:3,asp:"16:9",name:"عدّاد رقم · أبيض وأسود",ar:"رقم بيتعدّد لحد القيمة",v:{"t1":"المقارنة","t6":"72","t2":"مقارنة بالشهر اللي فات"}},
+{l:"d-count",p:"midnight",ts:"compact",m:"wipe",dur:6,asp:"16:9",name:"عدّاد رقم · ليلي",ar:"رقم بيتعدّد لحد القيمة",v:{"t1":"المقارنة","t6":"120","t2":"متوسط الاستخدام"}},
+{l:"d-progress",p:"paper",ts:"compact",m:"slide",dur:3,asp:"16:9",name:"شريط نسبة · ورقي",ar:"شريط بيتعبّى بنسبة مئوية",v:{"t1":"أرقام الشهر","t6":"90","t2":"بعد التجربة"}},
+{l:"d-progress",p:"graphite",ts:"poster",m:"rise",dur:3,asp:"16:9",name:"شريط نسبة · جرافيت",ar:"شريط بيتعبّى بنسبة مئوية",v:{"t1":"المقارنة","t6":"120","t2":"متوسط الاستخدام"}},
+{l:"d-progress",p:"rust",ts:"mega",m:"wipe",dur:3,asp:"16:9",name:"شريط نسبة · صدئي",ar:"شريط بيتعبّى بنسبة مئوية",v:{"t1":"نسبة الإنجاز","t6":"90","t2":"بعد التجربة"}},
+{l:"d-progress",p:"clay",ts:"poster",m:"fade",dur:6,asp:"16:9",name:"شريط نسبة · طيني",ar:"شريط بيتعبّى بنسبة مئوية",v:{"t1":"المقارنة","t6":"90","t2":"بعد التجربة"}},
+{l:"d-progress",p:"grape",ts:"mega",m:"snap",dur:6,asp:"16:9",name:"شريط نسبة · عنبري",ar:"شريط بيتعبّى بنسبة مئوية",v:{"t1":"أرقام الشهر","t6":"72","t2":"مقارنة بالشهر اللي فات"}},
+{l:"d-progress",p:"navy",ts:"editorial",m:"wipe",dur:6,asp:"16:9",name:"شريط نسبة · كحلي",ar:"شريط بيتعبّى بنسبة مئوية",v:{"t1":"أرقام الشهر","t6":"120","t2":"متوسط الاستخدام"}},
+{l:"d-progress",p:"wine",ts:"compact",m:"zoom",dur:4,asp:"16:9",name:"شريط نسبة · نبيتي",ar:"شريط بيتعبّى بنسبة مئوية",v:{"t1":"النتيجة النهائية","t6":"120","t2":"متوسط الاستخدام"}},
+{l:"d-progress",p:"blush",ts:"poster",m:"rise",dur:6,asp:"16:9",name:"شريط نسبة · وردي",ar:"شريط بيتعبّى بنسبة مئوية",v:{"t1":"الوقت اللي وفّرناه","t6":"72","t2":"مقارنة بالشهر اللي فات"}},
+{l:"d-progress",p:"snow",ts:"poster",m:"zoom",dur:3,asp:"16:9",name:"شريط نسبة · ثلجي",ar:"شريط بيتعبّى بنسبة مئوية",v:{"t1":"نسبة الإنجاز","t6":"120","t2":"متوسط الاستخدام"}},
+{l:"d-progress",p:"olive",ts:"mega",m:"zoom",dur:4,asp:"16:9",name:"شريط نسبة · زيتوني",ar:"شريط بيتعبّى بنسبة مئوية",v:{"t1":"المقارنة","t6":"64","t2":"من ١٠٠ مستخدم"}},
+{l:"d-progress",p:"ivory",ts:"compact",m:"snap",dur:5,asp:"16:9",name:"شريط نسبة · عاجي",ar:"شريط بيتعبّى بنسبة مئوية",v:{"t1":"الوقت اللي وفّرناه","t6":"72","t2":"مقارنة بالشهر اللي فات"}},
+{l:"d-progress",p:"sand",ts:"poster",m:"wipe",dur:3,asp:"16:9",name:"شريط نسبة · رملي",ar:"شريط بيتعبّى بنسبة مئوية",v:{"t1":"الوقت اللي وفّرناه","t6":"72","t2":"مقارنة بالشهر اللي فات"}},
+{l:"d-progress",p:"cream",ts:"compact",m:"rise",dur:3,asp:"16:9",name:"شريط نسبة · كريمي",ar:"شريط بيتعبّى بنسبة مئوية",v:{"t1":"النتيجة النهائية","t6":"64","t2":"من ١٠٠ مستخدم"}},
+{l:"d-progress",p:"mint",ts:"compact",m:"pop",dur:4,asp:"16:9",name:"شريط نسبة · نعناعي",ar:"شريط بيتعبّى بنسبة مئوية",v:{"t1":"نسبة الإنجاز","t6":"72","t2":"مقارنة بالشهر اللي فات"}},
+{l:"d-progress",p:"ocean",ts:"mega",m:"pop",dur:5,asp:"16:9",name:"شريط نسبة · محيطي",ar:"شريط بيتعبّى بنسبة مئوية",v:{"t1":"النتيجة النهائية","t6":"90","t2":"بعد التجربة"}},
+{l:"d-progress",p:"sky",ts:"mega",m:"blur",dur:5,asp:"16:9",name:"شريط نسبة · سماوي",ar:"شريط بيتعبّى بنسبة مئوية",v:{"t1":"أرقام الشهر","t6":"64","t2":"من ١٠٠ مستخدم"}},
+{l:"d-progress",p:"forest",ts:"poster",m:"pop",dur:5,asp:"16:9",name:"شريط نسبة · غابة",ar:"شريط بيتعبّى بنسبة مئوية",v:{"t1":"المقارنة","t6":"72","t2":"مقارنة بالشهر اللي فات"}},
+{l:"d-progress",p:"slate",ts:"compact",m:"blur",dur:4,asp:"16:9",name:"شريط نسبة · أردوازي",ar:"شريط بيتعبّى بنسبة مئوية",v:{"t1":"الوقت اللي وفّرناه","t6":"90","t2":"بعد التجربة"}},
+{l:"d-progress",p:"cobalt",ts:"mega",m:"slide",dur:4,asp:"16:9",name:"شريط نسبة · كوبالت",ar:"شريط بيتعبّى بنسبة مئوية",v:{"t1":"نسبة الإنجاز","t6":"72","t2":"مقارنة بالشهر اللي فات"}},
+{l:"d-progress",p:"mono",ts:"editorial",m:"blur",dur:5,asp:"16:9",name:"شريط نسبة · أبيض وأسود",ar:"شريط بيتعبّى بنسبة مئوية",v:{"t1":"النتيجة النهائية","t6":"64","t2":"من ١٠٠ مستخدم"}},
+{l:"d-progress",p:"electric",ts:"compact",m:"fade",dur:4,asp:"16:9",name:"شريط نسبة · كهربي",ar:"شريط بيتعبّى بنسبة مئوية",v:{"t1":"نسبة الإنجاز","t6":"120","t2":"متوسط الاستخدام"}},
+{l:"d-progress",p:"charcoal",ts:"mega",m:"snap",dur:3,asp:"16:9",name:"شريط نسبة · فحمي",ar:"شريط بيتعبّى بنسبة مئوية",v:{"t1":"المقارنة","t6":"90","t2":"بعد التجربة"}},
+{l:"d-bars",p:"mono",ts:"poster",m:"fade",dur:4,asp:"16:9",name:"أعمدة بيانية · أبيض وأسود",ar:"أعمدة بتطلع لفوق",v:{"t1":"النتيجة النهائية","t4":"٩٠٠ · ١٢٠٠ · ٤٥٠ · ٣١٠"}},
+{l:"d-bars",p:"electric",ts:"editorial",m:"wipe",dur:4,asp:"16:9",name:"أعمدة بيانية · كهربي",ar:"أعمدة بتطلع لفوق",v:{"t1":"أرقام الشهر","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"d-bars",p:"charcoal",ts:"compact",m:"rise",dur:6,asp:"16:9",name:"أعمدة بيانية · فحمي",ar:"أعمدة بتطلع لفوق",v:{"t1":"النتيجة النهائية","t4":"٩٠٠ · ١٢٠٠ · ٤٥٠ · ٣١٠"}},
+{l:"d-bars",p:"plum",ts:"poster",m:"pop",dur:6,asp:"16:9",name:"أعمدة بيانية · برقوقي",ar:"أعمدة بتطلع لفوق",v:{"t1":"أرقام الشهر","t4":"٩٠٠ · ١٢٠٠ · ٤٥٠ · ٣١٠"}},
+{l:"d-bars",p:"teal",ts:"compact",m:"zoom",dur:3,asp:"16:9",name:"أعمدة بيانية · فيروزي",ar:"أعمدة بتطلع لفوق",v:{"t1":"النتيجة النهائية","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"d-bars",p:"midnight",ts:"compact",m:"zoom",dur:3,asp:"16:9",name:"أعمدة بيانية · ليلي",ar:"أعمدة بتطلع لفوق",v:{"t1":"أرقام الشهر","t4":"٩٠٠ · ١٢٠٠ · ٤٥٠ · ٣١٠"}},
+{l:"d-bars",p:"aubergine",ts:"compact",m:"blur",dur:3,asp:"16:9",name:"أعمدة بيانية · باذنجاني",ar:"أعمدة بتطلع لفوق",v:{"t1":"أرقام الشهر","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"d-bars",p:"rose",ts:"mega",m:"zoom",dur:4,asp:"16:9",name:"أعمدة بيانية · وردي غامق",ar:"أعمدة بتطلع لفوق",v:{"t1":"الوقت اللي وفّرناه","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"d-bars",p:"ink",ts:"compact",m:"rise",dur:6,asp:"16:9",name:"أعمدة بيانية · حبري",ar:"أعمدة بتطلع لفوق",v:{"t1":"نسبة الإنجاز","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"d-bars",p:"paper",ts:"editorial",m:"wipe",dur:4,asp:"16:9",name:"أعمدة بيانية · ورقي",ar:"أعمدة بتطلع لفوق",v:{"t1":"أرقام الشهر","t4":"٩٠٠ · ١٢٠٠ · ٤٥٠ · ٣١٠"}},
+{l:"d-bars",p:"graphite",ts:"compact",m:"pop",dur:4,asp:"16:9",name:"أعمدة بيانية · جرافيت",ar:"أعمدة بتطلع لفوق",v:{"t1":"نسبة الإنجاز","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"d-bars",p:"rust",ts:"mega",m:"wipe",dur:3,asp:"16:9",name:"أعمدة بيانية · صدئي",ar:"أعمدة بتطلع لفوق",v:{"t1":"أرقام الشهر","t4":"٩٠٠ · ١٢٠٠ · ٤٥٠ · ٣١٠"}},
+{l:"d-bars",p:"clay",ts:"poster",m:"pop",dur:6,asp:"16:9",name:"أعمدة بيانية · طيني",ar:"أعمدة بتطلع لفوق",v:{"t1":"النتيجة النهائية","t4":"٩٠٠ · ١٢٠٠ · ٤٥٠ · ٣١٠"}},
+{l:"d-bars",p:"grape",ts:"compact",m:"fade",dur:5,asp:"16:9",name:"أعمدة بيانية · عنبري",ar:"أعمدة بتطلع لفوق",v:{"t1":"المقارنة","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"d-bars",p:"navy",ts:"compact",m:"wipe",dur:5,asp:"16:9",name:"أعمدة بيانية · كحلي",ar:"أعمدة بتطلع لفوق",v:{"t1":"المقارنة","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"d-bars",p:"wine",ts:"poster",m:"slide",dur:4,asp:"16:9",name:"أعمدة بيانية · نبيتي",ar:"أعمدة بتطلع لفوق",v:{"t1":"النتيجة النهائية","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"d-bars",p:"blush",ts:"poster",m:"snap",dur:4,asp:"16:9",name:"أعمدة بيانية · وردي",ar:"أعمدة بتطلع لفوق",v:{"t1":"أرقام الشهر","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"d-bars",p:"snow",ts:"compact",m:"wipe",dur:5,asp:"16:9",name:"أعمدة بيانية · ثلجي",ar:"أعمدة بتطلع لفوق",v:{"t1":"الوقت اللي وفّرناه","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"d-bars",p:"olive",ts:"poster",m:"slide",dur:6,asp:"16:9",name:"أعمدة بيانية · زيتوني",ar:"أعمدة بتطلع لفوق",v:{"t1":"المقارنة","t4":"٩٠٠ · ١٢٠٠ · ٤٥٠ · ٣١٠"}},
+{l:"d-bars",p:"ivory",ts:"poster",m:"rise",dur:3,asp:"16:9",name:"أعمدة بيانية · عاجي",ar:"أعمدة بتطلع لفوق",v:{"t1":"أرقام الشهر","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"d-bars",p:"sand",ts:"poster",m:"zoom",dur:3,asp:"16:9",name:"أعمدة بيانية · رملي",ar:"أعمدة بتطلع لفوق",v:{"t1":"النتيجة النهائية","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"d-bars",p:"cream",ts:"editorial",m:"rise",dur:6,asp:"16:9",name:"أعمدة بيانية · كريمي",ar:"أعمدة بتطلع لفوق",v:{"t1":"أرقام الشهر","t4":"٩٠٠ · ١٢٠٠ · ٤٥٠ · ٣١٠"}},
+{l:"d-donut",p:"ivory",ts:"editorial",m:"slide",dur:4,asp:"1:1",name:"دايرة نسب · عاجي",ar:"دايرة نسبة مئوية في النص",v:{"t1":"النتيجة النهائية","t6":"90"}},
+{l:"d-donut",p:"sand",ts:"mega",m:"rise",dur:6,asp:"1:1",name:"دايرة نسب · رملي",ar:"دايرة نسبة مئوية في النص",v:{"t1":"نسبة الإنجاز","t6":"90"}},
+{l:"d-donut",p:"cream",ts:"poster",m:"wipe",dur:3,asp:"1:1",name:"دايرة نسب · كريمي",ar:"دايرة نسبة مئوية في النص",v:{"t1":"النتيجة النهائية","t6":"72"}},
+{l:"d-donut",p:"mint",ts:"editorial",m:"fade",dur:6,asp:"1:1",name:"دايرة نسب · نعناعي",ar:"دايرة نسبة مئوية في النص",v:{"t1":"نسبة الإنجاز","t6":"90"}},
+{l:"d-donut",p:"ocean",ts:"editorial",m:"rise",dur:3,asp:"1:1",name:"دايرة نسب · محيطي",ar:"دايرة نسبة مئوية في النص",v:{"t1":"الوقت اللي وفّرناه","t6":"120"}},
+{l:"d-donut",p:"sky",ts:"compact",m:"blur",dur:5,asp:"1:1",name:"دايرة نسب · سماوي",ar:"دايرة نسبة مئوية في النص",v:{"t1":"الوقت اللي وفّرناه","t6":"120"}},
+{l:"d-donut",p:"forest",ts:"compact",m:"snap",dur:6,asp:"1:1",name:"دايرة نسب · غابة",ar:"دايرة نسبة مئوية في النص",v:{"t1":"المقارنة","t6":"64"}},
+{l:"d-donut",p:"slate",ts:"compact",m:"pop",dur:5,asp:"1:1",name:"دايرة نسب · أردوازي",ar:"دايرة نسبة مئوية في النص",v:{"t1":"الوقت اللي وفّرناه","t6":"72"}},
+{l:"d-donut",p:"cobalt",ts:"poster",m:"blur",dur:3,asp:"1:1",name:"دايرة نسب · كوبالت",ar:"دايرة نسبة مئوية في النص",v:{"t1":"أرقام الشهر","t6":"64"}},
+{l:"d-donut",p:"mono",ts:"poster",m:"zoom",dur:3,asp:"1:1",name:"دايرة نسب · أبيض وأسود",ar:"دايرة نسبة مئوية في النص",v:{"t1":"نسبة الإنجاز","t6":"120"}},
+{l:"d-donut",p:"electric",ts:"compact",m:"fade",dur:5,asp:"1:1",name:"دايرة نسب · كهربي",ar:"دايرة نسبة مئوية في النص",v:{"t1":"نسبة الإنجاز","t6":"64"}},
+{l:"d-donut",p:"charcoal",ts:"compact",m:"fade",dur:3,asp:"1:1",name:"دايرة نسب · فحمي",ar:"دايرة نسبة مئوية في النص",v:{"t1":"أرقام الشهر","t6":"72"}},
+{l:"d-donut",p:"plum",ts:"poster",m:"zoom",dur:4,asp:"1:1",name:"دايرة نسب · برقوقي",ar:"دايرة نسبة مئوية في النص",v:{"t1":"نسبة الإنجاز","t6":"120"}},
+{l:"d-donut",p:"teal",ts:"compact",m:"blur",dur:4,asp:"1:1",name:"دايرة نسب · فيروزي",ar:"دايرة نسبة مئوية في النص",v:{"t1":"المقارنة","t6":"90"}},
+{l:"d-donut",p:"midnight",ts:"poster",m:"snap",dur:5,asp:"1:1",name:"دايرة نسب · ليلي",ar:"دايرة نسبة مئوية في النص",v:{"t1":"نسبة الإنجاز","t6":"120"}},
+{l:"d-donut",p:"aubergine",ts:"poster",m:"slide",dur:3,asp:"1:1",name:"دايرة نسب · باذنجاني",ar:"دايرة نسبة مئوية في النص",v:{"t1":"المقارنة","t6":"64"}},
+{l:"d-donut",p:"rose",ts:"poster",m:"pop",dur:6,asp:"1:1",name:"دايرة نسب · وردي غامق",ar:"دايرة نسبة مئوية في النص",v:{"t1":"نسبة الإنجاز","t6":"90"}},
+{l:"d-donut",p:"ink",ts:"poster",m:"pop",dur:5,asp:"1:1",name:"دايرة نسب · حبري",ar:"دايرة نسبة مئوية في النص",v:{"t1":"الوقت اللي وفّرناه","t6":"64"}},
+{l:"d-donut",p:"paper",ts:"mega",m:"fade",dur:5,asp:"1:1",name:"دايرة نسب · ورقي",ar:"دايرة نسبة مئوية في النص",v:{"t1":"نسبة الإنجاز","t6":"72"}},
+{l:"d-donut",p:"graphite",ts:"compact",m:"wipe",dur:3,asp:"1:1",name:"دايرة نسب · جرافيت",ar:"دايرة نسبة مئوية في النص",v:{"t1":"نسبة الإنجاز","t6":"90"}},
+{l:"d-donut",p:"rust",ts:"poster",m:"slide",dur:3,asp:"1:1",name:"دايرة نسب · صدئي",ar:"دايرة نسبة مئوية في النص",v:{"t1":"أرقام الشهر","t6":"120"}},
+{l:"d-donut",p:"clay",ts:"poster",m:"snap",dur:6,asp:"1:1",name:"دايرة نسب · طيني",ar:"دايرة نسبة مئوية في النص",v:{"t1":"النتيجة النهائية","t6":"120"}},
+{l:"d-stats3",p:"graphite",ts:"editorial",m:"wipe",dur:3,asp:"16:9",name:"تلات أرقام · جرافيت",ar:"٣ إحصائيات بفواصل",v:{"t1":"المقارنة","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"d-stats3",p:"rust",ts:"mega",m:"blur",dur:5,asp:"16:9",name:"تلات أرقام · صدئي",ar:"٣ إحصائيات بفواصل",v:{"t1":"نسبة الإنجاز","t4":"٩٠٠ · ١٢٠٠ · ٤٥٠ · ٣١٠"}},
+{l:"d-stats3",p:"clay",ts:"mega",m:"zoom",dur:6,asp:"16:9",name:"تلات أرقام · طيني",ar:"٣ إحصائيات بفواصل",v:{"t1":"النتيجة النهائية","t4":"٩٠٠ · ١٢٠٠ · ٤٥٠ · ٣١٠"}},
+{l:"d-stats3",p:"grape",ts:"poster",m:"fade",dur:5,asp:"16:9",name:"تلات أرقام · عنبري",ar:"٣ إحصائيات بفواصل",v:{"t1":"النتيجة النهائية","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"d-stats3",p:"navy",ts:"mega",m:"fade",dur:6,asp:"16:9",name:"تلات أرقام · كحلي",ar:"٣ إحصائيات بفواصل",v:{"t1":"المقارنة","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"d-stats3",p:"blush",ts:"editorial",m:"rise",dur:6,asp:"16:9",name:"تلات أرقام · وردي",ar:"٣ إحصائيات بفواصل",v:{"t1":"المقارنة","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"d-stats3",p:"snow",ts:"compact",m:"zoom",dur:6,asp:"16:9",name:"تلات أرقام · ثلجي",ar:"٣ إحصائيات بفواصل",v:{"t1":"نسبة الإنجاز","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"d-stats3",p:"olive",ts:"mega",m:"fade",dur:4,asp:"16:9",name:"تلات أرقام · زيتوني",ar:"٣ إحصائيات بفواصل",v:{"t1":"نسبة الإنجاز","t4":"٩٠٠ · ١٢٠٠ · ٤٥٠ · ٣١٠"}},
+{l:"d-stats3",p:"sand",ts:"poster",m:"blur",dur:4,asp:"16:9",name:"تلات أرقام · رملي",ar:"٣ إحصائيات بفواصل",v:{"t1":"أرقام الشهر","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"d-stats3",p:"cream",ts:"mega",m:"zoom",dur:5,asp:"16:9",name:"تلات أرقام · كريمي",ar:"٣ إحصائيات بفواصل",v:{"t1":"أرقام الشهر","t4":"٩٠٠ · ١٢٠٠ · ٤٥٠ · ٣١٠"}},
+{l:"d-stats3",p:"mint",ts:"poster",m:"slide",dur:4,asp:"16:9",name:"تلات أرقام · نعناعي",ar:"٣ إحصائيات بفواصل",v:{"t1":"أرقام الشهر","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"d-stats3",p:"slate",ts:"mega",m:"rise",dur:6,asp:"16:9",name:"تلات أرقام · أردوازي",ar:"٣ إحصائيات بفواصل",v:{"t1":"أرقام الشهر","t4":"٩٠٠ · ١٢٠٠ · ٤٥٠ · ٣١٠"}},
+{l:"d-stats3",p:"cobalt",ts:"mega",m:"rise",dur:6,asp:"16:9",name:"تلات أرقام · كوبالت",ar:"٣ إحصائيات بفواصل",v:{"t1":"المقارنة","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"d-stats3",p:"mono",ts:"compact",m:"zoom",dur:6,asp:"16:9",name:"تلات أرقام · أبيض وأسود",ar:"٣ إحصائيات بفواصل",v:{"t1":"النتيجة النهائية","t4":"٩٠٠ · ١٢٠٠ · ٤٥٠ · ٣١٠"}},
+{l:"d-stats3",p:"electric",ts:"compact",m:"slide",dur:3,asp:"16:9",name:"تلات أرقام · كهربي",ar:"٣ إحصائيات بفواصل",v:{"t1":"الوقت اللي وفّرناه","t4":"صور · فيديو · صوت · قوالب"}},
+{l:"p-price",p:"electric",ts:"editorial",m:"pop",dur:5,asp:"16:9",name:"سعر واحد · كهربي",ar:"بطاقة سعر بسعر قديم مشطوب",v:{"t1":"الاشتراك","ta":"٤٩٩ ج","t2":"بدل ٧٥٠","t5":"كود WARSHA"}},
+{l:"p-price",p:"charcoal",ts:"poster",m:"zoom",dur:5,asp:"16:9",name:"سعر واحد · فحمي",ar:"بطاقة سعر بسعر قديم مشطوب",v:{"t1":"سعر خاص","ta":"٤٩٩ ج","t2":"بدل ٧٥٠","t5":"اطلب دلوقتي"}},
+{l:"p-price",p:"plum",ts:"compact",m:"zoom",dur:6,asp:"16:9",name:"سعر واحد · برقوقي",ar:"بطاقة سعر بسعر قديم مشطوب",v:{"t1":"سعر خاص","ta":"٤٩٩ ج","t2":"بدل ٩٩٩","t5":"اطلب دلوقتي"}},
+{l:"p-price",p:"teal",ts:"mega",m:"slide",dur:6,asp:"16:9",name:"سعر واحد · فيروزي",ar:"بطاقة سعر بسعر قديم مشطوب",v:{"t1":"عرض الافتتاح","ta":"٤٩٩ ج","t2":"بدل ٩٩٩","t5":"كود WARSHA"}},
+{l:"p-price",p:"midnight",ts:"compact",m:"fade",dur:3,asp:"16:9",name:"سعر واحد · ليلي",ar:"بطاقة سعر بسعر قديم مشطوب",v:{"t1":"عرض الافتتاح","ta":"٤٩٩ ج","t2":"بدل ٩٩٩","t5":"اطلب دلوقتي"}},
+{l:"p-price",p:"aubergine",ts:"compact",m:"zoom",dur:6,asp:"16:9",name:"سعر واحد · باذنجاني",ar:"بطاقة سعر بسعر قديم مشطوب",v:{"t1":"سعر خاص","ta":"٤٩٩ ج","t2":"بدل ٧٥٠","t5":"كود WARSHA"}},
+{l:"p-price",p:"rose",ts:"mega",m:"rise",dur:3,asp:"16:9",name:"سعر واحد · وردي غامق",ar:"بطاقة سعر بسعر قديم مشطوب",v:{"t1":"سعر خاص","ta":"٤٩٩ ج","t2":"بدل ٧٥٠","t5":"كود WARSHA"}},
+{l:"p-price",p:"paper",ts:"mega",m:"slide",dur:3,asp:"16:9",name:"سعر واحد · ورقي",ar:"بطاقة سعر بسعر قديم مشطوب",v:{"t1":"الباقة الشهرية","ta":"٤٩٩ ج","t2":"لفترة محدودة","t5":"اطلب دلوقتي"}},
+{l:"p-price",p:"clay",ts:"editorial",m:"wipe",dur:3,asp:"16:9",name:"سعر واحد · طيني",ar:"بطاقة سعر بسعر قديم مشطوب",v:{"t1":"سعر خاص","ta":"٤٩٩ ج","t2":"بدل ٩٩٩","t5":"اطلب دلوقتي"}},
+{l:"p-price",p:"grape",ts:"compact",m:"snap",dur:3,asp:"16:9",name:"سعر واحد · عنبري",ar:"بطاقة سعر بسعر قديم مشطوب",v:{"t1":"الباقة الشهرية","ta":"٤٩٩ ج","t2":"بدل ٧٥٠","t5":"كود WARSHA"}},
+{l:"p-price",p:"wine",ts:"compact",m:"snap",dur:5,asp:"16:9",name:"سعر واحد · نبيتي",ar:"بطاقة سعر بسعر قديم مشطوب",v:{"t1":"الباقة الشهرية","ta":"٤٩٩ ج","t2":"بدل ٧٥٠","t5":"كود WARSHA"}},
+{l:"p-price",p:"snow",ts:"poster",m:"slide",dur:5,asp:"16:9",name:"سعر واحد · ثلجي",ar:"بطاقة سعر بسعر قديم مشطوب",v:{"t1":"الاشتراك","ta":"٤٩٩ ج","t2":"لفترة محدودة","t5":"كود WARSHA"}},
+{l:"p-price",p:"olive",ts:"mega",m:"fade",dur:3,asp:"16:9",name:"سعر واحد · زيتوني",ar:"بطاقة سعر بسعر قديم مشطوب",v:{"t1":"الاشتراك","ta":"٤٩٩ ج","t2":"لفترة محدودة","t5":"اطلب دلوقتي"}},
+{l:"p-price",p:"cream",ts:"mega",m:"snap",dur:5,asp:"16:9",name:"سعر واحد · كريمي",ar:"بطاقة سعر بسعر قديم مشطوب",v:{"t1":"باقة الفريق","ta":"٤٩٩ ج","t2":"بدل ٧٥٠","t5":"اطلب دلوقتي"}},
+{l:"p-price",p:"mint",ts:"poster",m:"snap",dur:6,asp:"16:9",name:"سعر واحد · نعناعي",ar:"بطاقة سعر بسعر قديم مشطوب",v:{"t1":"الباقة الشهرية","ta":"٤٩٩ ج","t2":"لفترة محدودة","t5":"كود WARSHA"}},
+{l:"p-tiers",p:"sand",ts:"poster",m:"slide",dur:6,asp:"16:9",name:"تلات باقات · رملي",ar:"٣ باقات بسعر كل واحدة",v:{"t1":"باقة الفريق","t4":"أساسي ٢٩٩ · برو ٤٩٩ · فريق ٧٩٩"}},
+{l:"p-tiers",p:"cream",ts:"mega",m:"zoom",dur:6,asp:"16:9",name:"تلات باقات · كريمي",ar:"٣ باقات بسعر كل واحدة",v:{"t1":"سعر خاص","t4":"شهري ١٩٩ · سنوي ١٩٩٠ · مدى الحياة ٤٩٩٠"}},
+{l:"p-tiers",p:"mint",ts:"compact",m:"rise",dur:6,asp:"16:9",name:"تلات باقات · نعناعي",ar:"٣ باقات بسعر كل واحدة",v:{"t1":"سعر خاص","t4":"أساسي ٢٩٩ · برو ٤٩٩ · فريق ٧٩٩"}},
+{l:"p-tiers",p:"ocean",ts:"mega",m:"snap",dur:6,asp:"16:9",name:"تلات باقات · محيطي",ar:"٣ باقات بسعر كل واحدة",v:{"t1":"الاشتراك","t4":"شهري ١٩٩ · سنوي ١٩٩٠ · مدى الحياة ٤٩٩٠"}},
+{l:"p-tiers",p:"forest",ts:"editorial",m:"pop",dur:3,asp:"16:9",name:"تلات باقات · غابة",ar:"٣ باقات بسعر كل واحدة",v:{"t1":"سعر خاص","t4":"أساسي ٢٩٩ · برو ٤٩٩ · فريق ٧٩٩"}},
+{l:"p-tiers",p:"slate",ts:"poster",m:"zoom",dur:3,asp:"16:9",name:"تلات باقات · أردوازي",ar:"٣ باقات بسعر كل واحدة",v:{"t1":"سعر خاص","t4":"شهري ١٩٩ · سنوي ١٩٩٠ · مدى الحياة ٤٩٩٠"}},
+{l:"p-tiers",p:"cobalt",ts:"poster",m:"slide",dur:4,asp:"16:9",name:"تلات باقات · كوبالت",ar:"٣ باقات بسعر كل واحدة",v:{"t1":"عرض الافتتاح","t4":"أساسي ٢٩٩ · برو ٤٩٩ · فريق ٧٩٩"}},
+{l:"p-tiers",p:"mono",ts:"poster",m:"blur",dur:3,asp:"16:9",name:"تلات باقات · أبيض وأسود",ar:"٣ باقات بسعر كل واحدة",v:{"t1":"الاشتراك","t4":"شهري ١٩٩ · سنوي ١٩٩٠ · مدى الحياة ٤٩٩٠"}},
+{l:"p-tiers",p:"electric",ts:"mega",m:"fade",dur:4,asp:"16:9",name:"تلات باقات · كهربي",ar:"٣ باقات بسعر كل واحدة",v:{"t1":"عرض الافتتاح","t4":"أساسي ٢٩٩ · برو ٤٩٩ · فريق ٧٩٩"}},
+{l:"p-tiers",p:"charcoal",ts:"mega",m:"zoom",dur:5,asp:"16:9",name:"تلات باقات · فحمي",ar:"٣ باقات بسعر كل واحدة",v:{"t1":"الاشتراك","t4":"شهري ١٩٩ · سنوي ١٩٩٠ · مدى الحياة ٤٩٩٠"}},
+{l:"p-tiers",p:"plum",ts:"mega",m:"blur",dur:6,asp:"16:9",name:"تلات باقات · برقوقي",ar:"٣ باقات بسعر كل واحدة",v:{"t1":"الاشتراك","t4":"شهري ١٩٩ · سنوي ١٩٩٠ · مدى الحياة ٤٩٩٠"}},
+{l:"p-tiers",p:"teal",ts:"poster",m:"zoom",dur:5,asp:"16:9",name:"تلات باقات · فيروزي",ar:"٣ باقات بسعر كل واحدة",v:{"t1":"عرض الافتتاح","t4":"أساسي ٢٩٩ · برو ٤٩٩ · فريق ٧٩٩"}},
+{l:"p-tiers",p:"midnight",ts:"poster",m:"pop",dur:4,asp:"16:9",name:"تلات باقات · ليلي",ar:"٣ باقات بسعر كل واحدة",v:{"t1":"باقة الفريق","t4":"شهري ١٩٩ · سنوي ١٩٩٠ · مدى الحياة ٤٩٩٠"}},
+{l:"p-tiers",p:"aubergine",ts:"compact",m:"rise",dur:3,asp:"16:9",name:"تلات باقات · باذنجاني",ar:"٣ باقات بسعر كل واحدة",v:{"t1":"سعر خاص","t4":"أساسي ٢٩٩ · برو ٤٩٩ · فريق ٧٩٩"}},
+{l:"p-tiers",p:"paper",ts:"poster",m:"pop",dur:4,asp:"16:9",name:"تلات باقات · ورقي",ar:"٣ باقات بسعر كل واحدة",v:{"t1":"الاشتراك","t4":"شهري ١٩٩ · سنوي ١٩٩٠ · مدى الحياة ٤٩٩٠"}},
+{l:"p-tiers",p:"graphite",ts:"editorial",m:"zoom",dur:4,asp:"16:9",name:"تلات باقات · جرافيت",ar:"٣ باقات بسعر كل واحدة",v:{"t1":"باقة الفريق","t4":"أساسي ٢٩٩ · برو ٤٩٩ · فريق ٧٩٩"}},
+{l:"p-tiers",p:"rust",ts:"mega",m:"blur",dur:4,asp:"16:9",name:"تلات باقات · صدئي",ar:"٣ باقات بسعر كل واحدة",v:{"t1":"باقة الفريق","t4":"شهري ١٩٩ · سنوي ١٩٩٠ · مدى الحياة ٤٩٩٠"}},
+{l:"p-tiers",p:"clay",ts:"compact",m:"rise",dur:3,asp:"16:9",name:"تلات باقات · طيني",ar:"٣ باقات بسعر كل واحدة",v:{"t1":"عرض الافتتاح","t4":"شهري ١٩٩ · سنوي ١٩٩٠ · مدى الحياة ٤٩٩٠"}},
+{l:"p-coupon",p:"rust",ts:"mega",m:"fade",dur:5,asp:"16:9",name:"كوبون · صدئي",ar:"تذكرة بكود خصم وخط متقطع",v:{"t1":"الباقة الشهرية","t5":"كود WARSHA","tb":"صالح ٧ أيام"}},
+{l:"p-coupon",p:"clay",ts:"poster",m:"blur",dur:4,asp:"16:9",name:"كوبون · طيني",ar:"تذكرة بكود خصم وخط متقطع",v:{"t1":"عرض الافتتاح","t5":"كود WARSHA","tb":"صالح ٧ أيام"}},
+{l:"p-coupon",p:"grape",ts:"compact",m:"fade",dur:6,asp:"16:9",name:"كوبون · عنبري",ar:"تذكرة بكود خصم وخط متقطع",v:{"t1":"عرض الافتتاح","t5":"اطلب دلوقتي","tb":"صالح ٧ أيام"}},
+{l:"p-coupon",p:"navy",ts:"poster",m:"fade",dur:3,asp:"16:9",name:"كوبون · كحلي",ar:"تذكرة بكود خصم وخط متقطع",v:{"t1":"باقة الفريق","t5":"اطلب دلوقتي","tb":"صالح ٧ أيام"}},
+{l:"p-coupon",p:"wine",ts:"poster",m:"fade",dur:6,asp:"16:9",name:"كوبون · نبيتي",ar:"تذكرة بكود خصم وخط متقطع",v:{"t1":"الباقة الشهرية","t5":"اطلب دلوقتي","tb":"صالح ٧ أيام"}},
+{l:"p-coupon",p:"blush",ts:"mega",m:"snap",dur:4,asp:"16:9",name:"كوبون · وردي",ar:"تذكرة بكود خصم وخط متقطع",v:{"t1":"سعر خاص","t5":"اطلب دلوقتي","tb":"صالح ٧ أيام"}},
+{l:"p-coupon",p:"snow",ts:"compact",m:"slide",dur:3,asp:"16:9",name:"كوبون · ثلجي",ar:"تذكرة بكود خصم وخط متقطع",v:{"t1":"باقة الفريق","t5":"اطلب دلوقتي","tb":"صالح ٧ أيام"}},
+{l:"p-coupon",p:"olive",ts:"poster",m:"blur",dur:6,asp:"16:9",name:"كوبون · زيتوني",ar:"تذكرة بكود خصم وخط متقطع",v:{"t1":"الاشتراك","t5":"كود WARSHA","tb":"صالح ٧ أيام"}},
+{l:"p-coupon",p:"ivory",ts:"editorial",m:"zoom",dur:4,asp:"16:9",name:"كوبون · عاجي",ar:"تذكرة بكود خصم وخط متقطع",v:{"t1":"الباقة الشهرية","t5":"اطلب دلوقتي","tb":"صالح ٧ أيام"}},
+{l:"p-coupon",p:"sand",ts:"compact",m:"zoom",dur:6,asp:"16:9",name:"كوبون · رملي",ar:"تذكرة بكود خصم وخط متقطع",v:{"t1":"الاشتراك","t5":"اطلب دلوقتي","tb":"صالح ٧ أيام"}},
+{l:"p-coupon",p:"cream",ts:"editorial",m:"slide",dur:5,asp:"16:9",name:"كوبون · كريمي",ar:"تذكرة بكود خصم وخط متقطع",v:{"t1":"باقة الفريق","t5":"كود WARSHA","tb":"صالح ٧ أيام"}},
+{l:"p-coupon",p:"mint",ts:"editorial",m:"pop",dur:4,asp:"16:9",name:"كوبون · نعناعي",ar:"تذكرة بكود خصم وخط متقطع",v:{"t1":"عرض الافتتاح","t5":"اطلب دلوقتي","tb":"صالح ٧ أيام"}},
+{l:"p-coupon",p:"ocean",ts:"editorial",m:"pop",dur:3,asp:"16:9",name:"كوبون · محيطي",ar:"تذكرة بكود خصم وخط متقطع",v:{"t1":"الاشتراك","t5":"كود WARSHA","tb":"صالح ٧ أيام"}},
+{l:"p-coupon",p:"forest",ts:"poster",m:"snap",dur:3,asp:"16:9",name:"كوبون · غابة",ar:"تذكرة بكود خصم وخط متقطع",v:{"t1":"سعر خاص","t5":"اطلب دلوقتي","tb":"صالح ٧ أيام"}},
+{l:"p-coupon",p:"slate",ts:"mega",m:"pop",dur:3,asp:"16:9",name:"كوبون · أردوازي",ar:"تذكرة بكود خصم وخط متقطع",v:{"t1":"باقة الفريق","t5":"كود WARSHA","tb":"صالح ٧ أيام"}},
+{l:"p-coupon",p:"mono",ts:"poster",m:"pop",dur:4,asp:"16:9",name:"كوبون · أبيض وأسود",ar:"تذكرة بكود خصم وخط متقطع",v:{"t1":"سعر خاص","t5":"كود WARSHA","tb":"صالح ٧ أيام"}},
+{l:"p-coupon",p:"electric",ts:"mega",m:"slide",dur:5,asp:"16:9",name:"كوبون · كهربي",ar:"تذكرة بكود خصم وخط متقطع",v:{"t1":"سعر خاص","t5":"اطلب دلوقتي","tb":"صالح ٧ أيام"}},
+{l:"p-coupon",p:"charcoal",ts:"poster",m:"blur",dur:4,asp:"16:9",name:"كوبون · فحمي",ar:"تذكرة بكود خصم وخط متقطع",v:{"t1":"سعر خاص","t5":"كود WARSHA","tb":"صالح ٧ أيام"}},
+{l:"p-coupon",p:"plum",ts:"editorial",m:"snap",dur:5,asp:"16:9",name:"كوبون · برقوقي",ar:"تذكرة بكود خصم وخط متقطع",v:{"t1":"الباقة الشهرية","t5":"كود WARSHA","tb":"صالح ٧ أيام"}},
+{l:"p-coupon",p:"teal",ts:"mega",m:"pop",dur:3,asp:"16:9",name:"كوبون · فيروزي",ar:"تذكرة بكود خصم وخط متقطع",v:{"t1":"سعر خاص","t5":"اطلب دلوقتي","tb":"صالح ٧ أيام"}},
+{l:"p-discount",p:"charcoal",ts:"mega",m:"wipe",dur:6,asp:"1:1",name:"خصم متفجر · فحمي",ar:"نجمة خصم كبيرة والعرض",v:{"t6":"50","t1":"باقة الفريق"}},
+{l:"p-discount",p:"plum",ts:"compact",m:"wipe",dur:6,asp:"1:1",name:"خصم متفجر · برقوقي",ar:"نجمة خصم كبيرة والعرض",v:{"t6":"50","t1":"الباقة الشهرية"}},
+{l:"p-discount",p:"teal",ts:"mega",m:"zoom",dur:4,asp:"1:1",name:"خصم متفجر · فيروزي",ar:"نجمة خصم كبيرة والعرض",v:{"t6":"30","t1":"باقة الفريق"}},
+{l:"p-discount",p:"midnight",ts:"editorial",m:"snap",dur:4,asp:"1:1",name:"خصم متفجر · ليلي",ar:"نجمة خصم كبيرة والعرض",v:{"t6":"50","t1":"عرض الافتتاح"}},
+{l:"p-discount",p:"aubergine",ts:"compact",m:"wipe",dur:5,asp:"1:1",name:"خصم متفجر · باذنجاني",ar:"نجمة خصم كبيرة والعرض",v:{"t6":"30","t1":"الاشتراك"}},
+{l:"p-discount",p:"rose",ts:"compact",m:"pop",dur:6,asp:"1:1",name:"خصم متفجر · وردي غامق",ar:"نجمة خصم كبيرة والعرض",v:{"t6":"30","t1":"الباقة الشهرية"}},
+{l:"p-discount",p:"ink",ts:"poster",m:"zoom",dur:6,asp:"1:1",name:"خصم متفجر · حبري",ar:"نجمة خصم كبيرة والعرض",v:{"t6":"30","t1":"الاشتراك"}},
+{l:"p-discount",p:"paper",ts:"poster",m:"fade",dur:6,asp:"1:1",name:"خصم متفجر · ورقي",ar:"نجمة خصم كبيرة والعرض",v:{"t6":"50","t1":"الاشتراك"}},
+{l:"p-discount",p:"graphite",ts:"mega",m:"blur",dur:6,asp:"1:1",name:"خصم متفجر · جرافيت",ar:"نجمة خصم كبيرة والعرض",v:{"t6":"30","t1":"سعر خاص"}},
+{l:"p-discount",p:"rust",ts:"poster",m:"fade",dur:4,asp:"1:1",name:"خصم متفجر · صدئي",ar:"نجمة خصم كبيرة والعرض",v:{"t6":"50","t1":"الباقة الشهرية"}},
+{l:"p-discount",p:"clay",ts:"poster",m:"slide",dur:6,asp:"1:1",name:"خصم متفجر · طيني",ar:"نجمة خصم كبيرة والعرض",v:{"t6":"50","t1":"عرض الافتتاح"}},
+{l:"p-discount",p:"grape",ts:"poster",m:"zoom",dur:5,asp:"1:1",name:"خصم متفجر · عنبري",ar:"نجمة خصم كبيرة والعرض",v:{"t6":"30","t1":"الاشتراك"}},
+{l:"p-discount",p:"navy",ts:"poster",m:"snap",dur:4,asp:"1:1",name:"خصم متفجر · كحلي",ar:"نجمة خصم كبيرة والعرض",v:{"t6":"30","t1":"الاشتراك"}},
+{l:"p-discount",p:"wine",ts:"poster",m:"zoom",dur:5,asp:"1:1",name:"خصم متفجر · نبيتي",ar:"نجمة خصم كبيرة والعرض",v:{"t6":"30","t1":"الباقة الشهرية"}},
+{l:"p-discount",p:"blush",ts:"editorial",m:"pop",dur:3,asp:"1:1",name:"خصم متفجر · وردي",ar:"نجمة خصم كبيرة والعرض",v:{"t6":"30","t1":"عرض الافتتاح"}},
+{l:"p-discount",p:"snow",ts:"compact",m:"blur",dur:5,asp:"1:1",name:"خصم متفجر · ثلجي",ar:"نجمة خصم كبيرة والعرض",v:{"t6":"30","t1":"عرض الافتتاح"}},
+{l:"p-discount",p:"olive",ts:"editorial",m:"pop",dur:6,asp:"1:1",name:"خصم متفجر · زيتوني",ar:"نجمة خصم كبيرة والعرض",v:{"t6":"50","t1":"الاشتراك"}},
+{l:"p-discount",p:"ivory",ts:"editorial",m:"snap",dur:6,asp:"1:1",name:"خصم متفجر · عاجي",ar:"نجمة خصم كبيرة والعرض",v:{"t6":"30","t1":"الباقة الشهرية"}},
+{l:"p-discount",p:"sand",ts:"compact",m:"zoom",dur:4,asp:"1:1",name:"خصم متفجر · رملي",ar:"نجمة خصم كبيرة والعرض",v:{"t6":"30","t1":"الباقة الشهرية"}},
+{l:"p-discount",p:"cream",ts:"poster",m:"rise",dur:6,asp:"1:1",name:"خصم متفجر · كريمي",ar:"نجمة خصم كبيرة والعرض",v:{"t6":"50","t1":"سعر خاص"}},
+{l:"p-discount",p:"mint",ts:"mega",m:"wipe",dur:3,asp:"1:1",name:"خصم متفجر · نعناعي",ar:"نجمة خصم كبيرة والعرض",v:{"t6":"30","t1":"الباقة الشهرية"}},
+{l:"p-discount",p:"ocean",ts:"poster",m:"blur",dur:4,asp:"1:1",name:"خصم متفجر · محيطي",ar:"نجمة خصم كبيرة والعرض",v:{"t6":"50","t1":"سعر خاص"}},
+{l:"x-wipebar",p:"cream",ts:"compact",m:"pop",dur:3,asp:"16:9",name:"انتقال شريط · كريمي",ar:"شريط لون بيعدّي بعرض الشاشة",v:{}},
+{l:"x-wipebar",p:"mint",ts:"poster",m:"rise",dur:4,asp:"16:9",name:"انتقال شريط · نعناعي",ar:"شريط لون بيعدّي بعرض الشاشة",v:{}},
+{l:"x-wipebar",p:"ocean",ts:"mega",m:"blur",dur:4,asp:"16:9",name:"انتقال شريط · محيطي",ar:"شريط لون بيعدّي بعرض الشاشة",v:{}},
+{l:"x-wipebar",p:"sky",ts:"editorial",m:"zoom",dur:5,asp:"16:9",name:"انتقال شريط · سماوي",ar:"شريط لون بيعدّي بعرض الشاشة",v:{}},
+{l:"x-wipebar",p:"forest",ts:"poster",m:"slide",dur:4,asp:"16:9",name:"انتقال شريط · غابة",ar:"شريط لون بيعدّي بعرض الشاشة",v:{}},
+{l:"x-wipebar",p:"slate",ts:"compact",m:"fade",dur:4,asp:"16:9",name:"انتقال شريط · أردوازي",ar:"شريط لون بيعدّي بعرض الشاشة",v:{}},
+{l:"x-wipebar",p:"cobalt",ts:"editorial",m:"wipe",dur:4,asp:"16:9",name:"انتقال شريط · كوبالت",ar:"شريط لون بيعدّي بعرض الشاشة",v:{}},
+{l:"x-wipebar",p:"mono",ts:"compact",m:"blur",dur:6,asp:"16:9",name:"انتقال شريط · أبيض وأسود",ar:"شريط لون بيعدّي بعرض الشاشة",v:{}},
+{l:"x-wipebar",p:"electric",ts:"editorial",m:"fade",dur:4,asp:"16:9",name:"انتقال شريط · كهربي",ar:"شريط لون بيعدّي بعرض الشاشة",v:{}},
+{l:"x-wipebar",p:"charcoal",ts:"poster",m:"rise",dur:5,asp:"16:9",name:"انتقال شريط · فحمي",ar:"شريط لون بيعدّي بعرض الشاشة",v:{}},
+{l:"x-wipebar",p:"plum",ts:"poster",m:"wipe",dur:3,asp:"16:9",name:"انتقال شريط · برقوقي",ar:"شريط لون بيعدّي بعرض الشاشة",v:{}},
+{l:"x-wipebar",p:"teal",ts:"poster",m:"blur",dur:3,asp:"16:9",name:"انتقال شريط · فيروزي",ar:"شريط لون بيعدّي بعرض الشاشة",v:{}},
+{l:"x-wipebar",p:"midnight",ts:"mega",m:"pop",dur:5,asp:"16:9",name:"انتقال شريط · ليلي",ar:"شريط لون بيعدّي بعرض الشاشة",v:{}},
+{l:"x-wipebar",p:"aubergine",ts:"mega",m:"slide",dur:6,asp:"16:9",name:"انتقال شريط · باذنجاني",ar:"شريط لون بيعدّي بعرض الشاشة",v:{}},
+{l:"x-wipebar",p:"rose",ts:"mega",m:"rise",dur:5,asp:"16:9",name:"انتقال شريط · وردي غامق",ar:"شريط لون بيعدّي بعرض الشاشة",v:{}},
+{l:"x-wipebar",p:"ink",ts:"compact",m:"wipe",dur:5,asp:"16:9",name:"انتقال شريط · حبري",ar:"شريط لون بيعدّي بعرض الشاشة",v:{}},
+{l:"x-wipebar",p:"paper",ts:"compact",m:"slide",dur:3,asp:"16:9",name:"انتقال شريط · ورقي",ar:"شريط لون بيعدّي بعرض الشاشة",v:{}},
+{l:"x-wipebar",p:"graphite",ts:"mega",m:"blur",dur:6,asp:"16:9",name:"انتقال شريط · جرافيت",ar:"شريط لون بيعدّي بعرض الشاشة",v:{}},
+{l:"x-wipebar",p:"rust",ts:"compact",m:"wipe",dur:6,asp:"16:9",name:"انتقال شريط · صدئي",ar:"شريط لون بيعدّي بعرض الشاشة",v:{}},
+{l:"x-wipebar",p:"clay",ts:"compact",m:"snap",dur:5,asp:"16:9",name:"انتقال شريط · طيني",ar:"شريط لون بيعدّي بعرض الشاشة",v:{}},
+{l:"x-wipebar",p:"grape",ts:"mega",m:"zoom",dur:5,asp:"16:9",name:"انتقال شريط · عنبري",ar:"شريط لون بيعدّي بعرض الشاشة",v:{}},
+{l:"x-wipebar",p:"navy",ts:"poster",m:"rise",dur:3,asp:"16:9",name:"انتقال شريط · كحلي",ar:"شريط لون بيعدّي بعرض الشاشة",v:{}},
+{l:"x-iris",p:"clay",ts:"poster",m:"blur",dur:6,asp:"16:9",name:"انتقال دايرة · طيني",ar:"دايرة بتفتح على المشهد",v:{}},
+{l:"x-iris",p:"grape",ts:"mega",m:"fade",dur:3,asp:"16:9",name:"انتقال دايرة · عنبري",ar:"دايرة بتفتح على المشهد",v:{}},
+{l:"x-iris",p:"navy",ts:"mega",m:"fade",dur:6,asp:"16:9",name:"انتقال دايرة · كحلي",ar:"دايرة بتفتح على المشهد",v:{}},
+{l:"x-iris",p:"wine",ts:"mega",m:"blur",dur:3,asp:"16:9",name:"انتقال دايرة · نبيتي",ar:"دايرة بتفتح على المشهد",v:{}},
+{l:"x-iris",p:"blush",ts:"poster",m:"snap",dur:3,asp:"16:9",name:"انتقال دايرة · وردي",ar:"دايرة بتفتح على المشهد",v:{}},
+{l:"x-iris",p:"snow",ts:"editorial",m:"wipe",dur:3,asp:"16:9",name:"انتقال دايرة · ثلجي",ar:"دايرة بتفتح على المشهد",v:{}},
+{l:"x-iris",p:"olive",ts:"compact",m:"fade",dur:4,asp:"16:9",name:"انتقال دايرة · زيتوني",ar:"دايرة بتفتح على المشهد",v:{}},
+{l:"x-iris",p:"ivory",ts:"editorial",m:"rise",dur:4,asp:"16:9",name:"انتقال دايرة · عاجي",ar:"دايرة بتفتح على المشهد",v:{}},
+{l:"x-iris",p:"sand",ts:"mega",m:"pop",dur:4,asp:"16:9",name:"انتقال دايرة · رملي",ar:"دايرة بتفتح على المشهد",v:{}},
+{l:"x-iris",p:"cream",ts:"mega",m:"blur",dur:5,asp:"16:9",name:"انتقال دايرة · كريمي",ar:"دايرة بتفتح على المشهد",v:{}},
+{l:"x-iris",p:"mint",ts:"editorial",m:"slide",dur:3,asp:"16:9",name:"انتقال دايرة · نعناعي",ar:"دايرة بتفتح على المشهد",v:{}},
+{l:"x-iris",p:"ocean",ts:"compact",m:"blur",dur:5,asp:"16:9",name:"انتقال دايرة · محيطي",ar:"دايرة بتفتح على المشهد",v:{}},
+{l:"x-iris",p:"sky",ts:"compact",m:"rise",dur:5,asp:"16:9",name:"انتقال دايرة · سماوي",ar:"دايرة بتفتح على المشهد",v:{}},
+{l:"x-iris",p:"forest",ts:"compact",m:"wipe",dur:3,asp:"16:9",name:"انتقال دايرة · غابة",ar:"دايرة بتفتح على المشهد",v:{}},
+{l:"x-iris",p:"slate",ts:"poster",m:"snap",dur:5,asp:"16:9",name:"انتقال دايرة · أردوازي",ar:"دايرة بتفتح على المشهد",v:{}},
+{l:"x-iris",p:"cobalt",ts:"editorial",m:"blur",dur:4,asp:"16:9",name:"انتقال دايرة · كوبالت",ar:"دايرة بتفتح على المشهد",v:{}},
+{l:"x-iris",p:"mono",ts:"poster",m:"fade",dur:3,asp:"16:9",name:"انتقال دايرة · أبيض وأسود",ar:"دايرة بتفتح على المشهد",v:{}},
+{l:"x-iris",p:"electric",ts:"poster",m:"wipe",dur:4,asp:"16:9",name:"انتقال دايرة · كهربي",ar:"دايرة بتفتح على المشهد",v:{}},
+{l:"x-iris",p:"charcoal",ts:"editorial",m:"wipe",dur:4,asp:"16:9",name:"انتقال دايرة · فحمي",ar:"دايرة بتفتح على المشهد",v:{}},
+{l:"x-iris",p:"plum",ts:"compact",m:"wipe",dur:3,asp:"16:9",name:"انتقال دايرة · برقوقي",ar:"دايرة بتفتح على المشهد",v:{}},
+{l:"x-iris",p:"teal",ts:"mega",m:"zoom",dur:3,asp:"16:9",name:"انتقال دايرة · فيروزي",ar:"دايرة بتفتح على المشهد",v:{}},
+{l:"x-iris",p:"midnight",ts:"mega",m:"blur",dur:4,asp:"16:9",name:"انتقال دايرة · ليلي",ar:"دايرة بتفتح على المشهد",v:{}},
+{l:"x-glitch",p:"plum",ts:"editorial",m:"pop",dur:3,asp:"16:9",name:"انتقال جليتش · برقوقي",ar:"شرائح مشوّشة بألوان RGB",v:{}},
+{l:"x-glitch",p:"teal",ts:"poster",m:"wipe",dur:3,asp:"16:9",name:"انتقال جليتش · فيروزي",ar:"شرائح مشوّشة بألوان RGB",v:{}},
+{l:"x-glitch",p:"midnight",ts:"mega",m:"slide",dur:3,asp:"16:9",name:"انتقال جليتش · ليلي",ar:"شرائح مشوّشة بألوان RGB",v:{}},
+{l:"x-glitch",p:"aubergine",ts:"compact",m:"fade",dur:3,asp:"16:9",name:"انتقال جليتش · باذنجاني",ar:"شرائح مشوّشة بألوان RGB",v:{}},
+{l:"x-glitch",p:"rose",ts:"editorial",m:"pop",dur:3,asp:"16:9",name:"انتقال جليتش · وردي غامق",ar:"شرائح مشوّشة بألوان RGB",v:{}},
+{l:"x-glitch",p:"ink",ts:"poster",m:"zoom",dur:5,asp:"16:9",name:"انتقال جليتش · حبري",ar:"شرائح مشوّشة بألوان RGB",v:{}},
+{l:"x-glitch",p:"paper",ts:"poster",m:"pop",dur:5,asp:"16:9",name:"انتقال جليتش · ورقي",ar:"شرائح مشوّشة بألوان RGB",v:{}},
+{l:"x-glitch",p:"graphite",ts:"compact",m:"blur",dur:6,asp:"16:9",name:"انتقال جليتش · جرافيت",ar:"شرائح مشوّشة بألوان RGB",v:{}},
+{l:"x-glitch",p:"rust",ts:"editorial",m:"blur",dur:6,asp:"16:9",name:"انتقال جليتش · صدئي",ar:"شرائح مشوّشة بألوان RGB",v:{}},
+{l:"x-glitch",p:"clay",ts:"mega",m:"blur",dur:3,asp:"16:9",name:"انتقال جليتش · طيني",ar:"شرائح مشوّشة بألوان RGB",v:{}},
+{l:"x-glitch",p:"grape",ts:"mega",m:"slide",dur:6,asp:"16:9",name:"انتقال جليتش · عنبري",ar:"شرائح مشوّشة بألوان RGB",v:{}},
+{l:"x-glitch",p:"navy",ts:"poster",m:"zoom",dur:3,asp:"16:9",name:"انتقال جليتش · كحلي",ar:"شرائح مشوّشة بألوان RGB",v:{}},
+{l:"x-glitch",p:"wine",ts:"mega",m:"zoom",dur:4,asp:"16:9",name:"انتقال جليتش · نبيتي",ar:"شرائح مشوّشة بألوان RGB",v:{}},
+{l:"x-glitch",p:"blush",ts:"compact",m:"wipe",dur:6,asp:"16:9",name:"انتقال جليتش · وردي",ar:"شرائح مشوّشة بألوان RGB",v:{}},
+{l:"x-glitch",p:"snow",ts:"mega",m:"wipe",dur:5,asp:"16:9",name:"انتقال جليتش · ثلجي",ar:"شرائح مشوّشة بألوان RGB",v:{}},
+{l:"x-glitch",p:"olive",ts:"editorial",m:"zoom",dur:6,asp:"16:9",name:"انتقال جليتش · زيتوني",ar:"شرائح مشوّشة بألوان RGB",v:{}},
+{l:"x-glitch",p:"ivory",ts:"mega",m:"rise",dur:6,asp:"16:9",name:"انتقال جليتش · عاجي",ar:"شرائح مشوّشة بألوان RGB",v:{}},
+{l:"x-glitch",p:"sand",ts:"editorial",m:"zoom",dur:6,asp:"16:9",name:"انتقال جليتش · رملي",ar:"شرائح مشوّشة بألوان RGB",v:{}},
+{l:"x-glitch",p:"cream",ts:"poster",m:"fade",dur:3,asp:"16:9",name:"انتقال جليتش · كريمي",ar:"شرائح مشوّشة بألوان RGB",v:{}},
+{l:"x-glitch",p:"mint",ts:"mega",m:"slide",dur:5,asp:"16:9",name:"انتقال جليتش · نعناعي",ar:"شرائح مشوّشة بألوان RGB",v:{}},
+{l:"x-glitch",p:"ocean",ts:"compact",m:"blur",dur:3,asp:"16:9",name:"انتقال جليتش · محيطي",ar:"شرائح مشوّشة بألوان RGB",v:{}},
+{l:"x-glitch",p:"sky",ts:"compact",m:"wipe",dur:6,asp:"16:9",name:"انتقال جليتش · سماوي",ar:"شرائح مشوّشة بألوان RGB",v:{}},
+{l:"x-blocks",p:"mint",ts:"poster",m:"blur",dur:3,asp:"16:9",name:"انتقال بلوكات · نعناعي",ar:"مربعات بتدخل بالتتابع",v:{}},
+{l:"x-blocks",p:"ocean",ts:"mega",m:"blur",dur:4,asp:"16:9",name:"انتقال بلوكات · محيطي",ar:"مربعات بتدخل بالتتابع",v:{}},
+{l:"x-blocks",p:"sky",ts:"poster",m:"blur",dur:3,asp:"16:9",name:"انتقال بلوكات · سماوي",ar:"مربعات بتدخل بالتتابع",v:{}},
+{l:"x-blocks",p:"forest",ts:"editorial",m:"blur",dur:3,asp:"16:9",name:"انتقال بلوكات · غابة",ar:"مربعات بتدخل بالتتابع",v:{}},
+{l:"x-blocks",p:"slate",ts:"poster",m:"pop",dur:3,asp:"16:9",name:"انتقال بلوكات · أردوازي",ar:"مربعات بتدخل بالتتابع",v:{}},
+{l:"x-blocks",p:"mono",ts:"poster",m:"slide",dur:3,asp:"16:9",name:"انتقال بلوكات · أبيض وأسود",ar:"مربعات بتدخل بالتتابع",v:{}},
+{l:"x-blocks",p:"midnight",ts:"editorial",m:"zoom",dur:3,asp:"16:9",name:"انتقال بلوكات · ليلي",ar:"مربعات بتدخل بالتتابع",v:{}},
+{l:"x-blocks",p:"aubergine",ts:"compact",m:"slide",dur:3,asp:"16:9",name:"انتقال بلوكات · باذنجاني",ar:"مربعات بتدخل بالتتابع",v:{}},
+{l:"x-blocks",p:"rose",ts:"poster",m:"slide",dur:3,asp:"16:9",name:"انتقال بلوكات · وردي غامق",ar:"مربعات بتدخل بالتتابع",v:{}},
+{l:"x-blocks",p:"ink",ts:"compact",m:"fade",dur:5,asp:"16:9",name:"انتقال بلوكات · حبري",ar:"مربعات بتدخل بالتتابع",v:{}},
+{l:"x-blocks",p:"paper",ts:"editorial",m:"blur",dur:5,asp:"16:9",name:"انتقال بلوكات · ورقي",ar:"مربعات بتدخل بالتتابع",v:{}},
+{l:"x-blocks",p:"rust",ts:"compact",m:"rise",dur:5,asp:"16:9",name:"انتقال بلوكات · صدئي",ar:"مربعات بتدخل بالتتابع",v:{}},
+{l:"x-blocks",p:"clay",ts:"compact",m:"slide",dur:3,asp:"16:9",name:"انتقال بلوكات · طيني",ar:"مربعات بتدخل بالتتابع",v:{}},
+{l:"x-blocks",p:"grape",ts:"poster",m:"zoom",dur:3,asp:"16:9",name:"انتقال بلوكات · عنبري",ar:"مربعات بتدخل بالتتابع",v:{}},
+{l:"x-blocks",p:"navy",ts:"editorial",m:"pop",dur:5,asp:"16:9",name:"انتقال بلوكات · كحلي",ar:"مربعات بتدخل بالتتابع",v:{}},
+{l:"x-blocks",p:"wine",ts:"editorial",m:"slide",dur:6,asp:"16:9",name:"انتقال بلوكات · نبيتي",ar:"مربعات بتدخل بالتتابع",v:{}},
+{l:"e-chapter",p:"grape",ts:"poster",m:"blur",dur:5,asp:"16:9",name:"فصل · عنبري",ar:"كارت فصل برقم كبير",v:{"t3":"تريك","t1":"الفصل الأول","t2":"الخطوة اللي بعدها"}},
+{l:"e-chapter",p:"navy",ts:"poster",m:"fade",dur:4,asp:"16:9",name:"فصل · كحلي",ar:"كارت فصل برقم كبير",v:{"t3":"خطوة","t1":"الفصل الأول","t2":"جرّبها بنفسك"}},
+{l:"e-chapter",p:"wine",ts:"compact",m:"slide",dur:3,asp:"16:9",name:"فصل · نبيتي",ar:"كارت فصل برقم كبير",v:{"t3":"تريك","t1":"نصيحة مهمة","t2":"الخطوة اللي بعدها"}},
+{l:"e-chapter",p:"blush",ts:"mega",m:"pop",dur:6,asp:"16:9",name:"فصل · وردي",ar:"كارت فصل برقم كبير",v:{"t3":"خطوة","t1":"الطريقة الصح","t2":"جرّبها بنفسك"}},
+{l:"e-chapter",p:"snow",ts:"poster",m:"pop",dur:5,asp:"16:9",name:"فصل · ثلجي",ar:"كارت فصل برقم كبير",v:{"t3":"خطوة","t1":"نصيحة مهمة","t2":"جرّبها بنفسك"}},
+{l:"e-chapter",p:"olive",ts:"poster",m:"snap",dur:3,asp:"16:9",name:"فصل · زيتوني",ar:"كارت فصل برقم كبير",v:{"t3":"الدرس","t1":"قبل وبعد","t2":"التفاصيل تحت"}},
+{l:"e-chapter",p:"ivory",ts:"poster",m:"rise",dur:6,asp:"16:9",name:"فصل · عاجي",ar:"كارت فصل برقم كبير",v:{"t3":"خطوة","t1":"الفصل الأول","t2":"جرّبها بنفسك"}},
+{l:"e-chapter",p:"sand",ts:"compact",m:"rise",dur:5,asp:"16:9",name:"فصل · رملي",ar:"كارت فصل برقم كبير",v:{"t3":"خطوة","t1":"نصيحة مهمة","t2":"جرّبها بنفسك"}},
+{l:"e-chapter",p:"cream",ts:"poster",m:"rise",dur:5,asp:"16:9",name:"فصل · كريمي",ar:"كارت فصل برقم كبير",v:{"t3":"مهم","t1":"قبل وبعد","t2":"اقرا للآخر"}},
+{l:"e-chapter",p:"mint",ts:"poster",m:"fade",dur:3,asp:"16:9",name:"فصل · نعناعي",ar:"كارت فصل برقم كبير",v:{"t3":"خطوة","t1":"الفصل الأول","t2":"جرّبها بنفسك"}},
+{l:"e-chapter",p:"ocean",ts:"mega",m:"blur",dur:4,asp:"16:9",name:"فصل · محيطي",ar:"كارت فصل برقم كبير",v:{"t3":"الدرس","t1":"خطوات العمل","t2":"التفاصيل تحت"}},
+{l:"e-chapter",p:"sky",ts:"poster",m:"pop",dur:3,asp:"16:9",name:"فصل · سماوي",ar:"كارت فصل برقم كبير",v:{"t3":"مهم","t1":"قبل وبعد","t2":"اقرا للآخر"}},
+{l:"e-chapter",p:"forest",ts:"compact",m:"snap",dur:4,asp:"16:9",name:"فصل · غابة",ar:"كارت فصل برقم كبير",v:{"t3":"خطوة","t1":"الطريقة الصح","t2":"جرّبها بنفسك"}},
+{l:"e-chapter",p:"slate",ts:"mega",m:"blur",dur:6,asp:"16:9",name:"فصل · أردوازي",ar:"كارت فصل برقم كبير",v:{"t3":"مهم","t1":"قبل وبعد","t2":"اقرا للآخر"}},
+{l:"e-chapter",p:"cobalt",ts:"editorial",m:"fade",dur:5,asp:"16:9",name:"فصل · كوبالت",ar:"كارت فصل برقم كبير",v:{"t3":"خطوة","t1":"الطريقة الصح","t2":"جرّبها بنفسك"}},
+{l:"e-chapter",p:"mono",ts:"mega",m:"pop",dur:5,asp:"16:9",name:"فصل · أبيض وأسود",ar:"كارت فصل برقم كبير",v:{"t3":"مهم","t1":"أخطاء شائعة","t2":"اقرا للآخر"}},
+{l:"e-chapter",p:"electric",ts:"editorial",m:"pop",dur:5,asp:"16:9",name:"فصل · كهربي",ar:"كارت فصل برقم كبير",v:{"t3":"تريك","t1":"الطريقة الصح","t2":"الخطوة اللي بعدها"}},
+{l:"e-chapter",p:"charcoal",ts:"compact",m:"fade",dur:5,asp:"16:9",name:"فصل · فحمي",ar:"كارت فصل برقم كبير",v:{"t3":"الدرس","t1":"قبل وبعد","t2":"التفاصيل تحت"}},
+{l:"e-chapter",p:"plum",ts:"mega",m:"rise",dur:4,asp:"16:9",name:"فصل · برقوقي",ar:"كارت فصل برقم كبير",v:{"t3":"الدرس","t1":"قبل وبعد","t2":"التفاصيل تحت"}},
+{l:"e-chapter",p:"teal",ts:"editorial",m:"fade",dur:4,asp:"16:9",name:"فصل · فيروزي",ar:"كارت فصل برقم كبير",v:{"t3":"خطوة","t1":"الطريقة الصح","t2":"جرّبها بنفسك"}},
+{l:"e-chapter",p:"midnight",ts:"poster",m:"snap",dur:5,asp:"16:9",name:"فصل · ليلي",ar:"كارت فصل برقم كبير",v:{"t3":"الدرس","t1":"أخطاء شائعة","t2":"التفاصيل تحت"}},
+{l:"e-chapter",p:"aubergine",ts:"compact",m:"fade",dur:6,asp:"16:9",name:"فصل · باذنجاني",ar:"كارت فصل برقم كبير",v:{"t3":"تريك","t1":"الفصل الأول","t2":"الخطوة اللي بعدها"}},
+{l:"e-tip",p:"teal",ts:"compact",m:"slide",dur:5,asp:"16:9",name:"نصيحة · فيروزي",ar:"كارت نصيحة بشريط لون على الجنب",v:{"t1":"الفصل الأول","t2":"الخطوة اللي بعدها","t3":"الدرس"}},
+{l:"e-tip",p:"midnight",ts:"editorial",m:"slide",dur:3,asp:"16:9",name:"نصيحة · ليلي",ar:"كارت نصيحة بشريط لون على الجنب",v:{"t1":"أخطاء شائعة","t2":"اقرا للآخر","t3":"تريك"}},
+{l:"e-tip",p:"aubergine",ts:"compact",m:"snap",dur:6,asp:"16:9",name:"نصيحة · باذنجاني",ar:"كارت نصيحة بشريط لون على الجنب",v:{"t1":"نصيحة مهمة","t2":"جرّبها بنفسك","t3":"مهم"}},
+{l:"e-tip",p:"rose",ts:"poster",m:"pop",dur:4,asp:"16:9",name:"نصيحة · وردي غامق",ar:"كارت نصيحة بشريط لون على الجنب",v:{"t1":"الطريقة الصح","t2":"الخطوة اللي بعدها","t3":"الدرس"}},
+{l:"e-tip",p:"ink",ts:"poster",m:"slide",dur:3,asp:"16:9",name:"نصيحة · حبري",ar:"كارت نصيحة بشريط لون على الجنب",v:{"t1":"نصيحة مهمة","t2":"جرّبها بنفسك","t3":"مهم"}},
+{l:"e-tip",p:"paper",ts:"poster",m:"rise",dur:6,asp:"16:9",name:"نصيحة · ورقي",ar:"كارت نصيحة بشريط لون على الجنب",v:{"t1":"خطوات العمل","t2":"التفاصيل تحت","t3":"خطوة"}},
+{l:"e-tip",p:"clay",ts:"compact",m:"pop",dur:3,asp:"16:9",name:"نصيحة · طيني",ar:"كارت نصيحة بشريط لون على الجنب",v:{"t1":"قبل وبعد","t2":"التفاصيل تحت","t3":"خطوة"}},
+{l:"e-tip",p:"grape",ts:"mega",m:"rise",dur:3,asp:"16:9",name:"نصيحة · عنبري",ar:"كارت نصيحة بشريط لون على الجنب",v:{"t1":"نصيحة مهمة","t2":"جرّبها بنفسك","t3":"مهم"}},
+{l:"e-tip",p:"navy",ts:"poster",m:"rise",dur:4,asp:"16:9",name:"نصيحة · كحلي",ar:"كارت نصيحة بشريط لون على الجنب",v:{"t1":"نصيحة مهمة","t2":"الخطوة اللي بعدها","t3":"الدرس"}},
+{l:"e-tip",p:"blush",ts:"compact",m:"snap",dur:4,asp:"16:9",name:"نصيحة · وردي",ar:"كارت نصيحة بشريط لون على الجنب",v:{"t1":"نصيحة مهمة","t2":"الخطوة اللي بعدها","t3":"الدرس"}},
+{l:"e-tip",p:"snow",ts:"compact",m:"blur",dur:6,asp:"16:9",name:"نصيحة · ثلجي",ar:"كارت نصيحة بشريط لون على الجنب",v:{"t1":"الفصل الأول","t2":"جرّبها بنفسك","t3":"مهم"}},
+{l:"e-tip",p:"ivory",ts:"compact",m:"blur",dur:5,asp:"16:9",name:"نصيحة · عاجي",ar:"كارت نصيحة بشريط لون على الجنب",v:{"t1":"نصيحة مهمة","t2":"جرّبها بنفسك","t3":"مهم"}},
+{l:"e-tip",p:"cream",ts:"poster",m:"pop",dur:5,asp:"16:9",name:"نصيحة · كريمي",ar:"كارت نصيحة بشريط لون على الجنب",v:{"t1":"خطوات العمل","t2":"التفاصيل تحت","t3":"خطوة"}},
+{l:"e-tip",p:"sky",ts:"mega",m:"pop",dur:5,asp:"16:9",name:"نصيحة · سماوي",ar:"كارت نصيحة بشريط لون على الجنب",v:{"t1":"أخطاء شائعة","t2":"اقرا للآخر","t3":"تريك"}},
+{l:"e-tip",p:"forest",ts:"mega",m:"blur",dur:4,asp:"16:9",name:"نصيحة · غابة",ar:"كارت نصيحة بشريط لون على الجنب",v:{"t1":"الفصل الأول","t2":"جرّبها بنفسك","t3":"مهم"}},
+{l:"n-breaking",p:"ocean",ts:"compact",m:"fade",dur:4,asp:"16:9",name:"عاجل · محيطي",ar:"شريط عاجل أحمر وعنوان",v:{"t1":"الأدوات بقت أسرع","t2":"التفاصيل في الفيديو"}},
+{l:"n-breaking",p:"sky",ts:"poster",m:"snap",dur:4,asp:"16:9",name:"عاجل · سماوي",ar:"شريط عاجل أحمر وعنوان",v:{"t1":"١٠٠٠ قالب في المكتبة","t2":"المصدر: ورشة"}},
+{l:"n-breaking",p:"forest",ts:"editorial",m:"blur",dur:5,asp:"16:9",name:"عاجل · غابة",ar:"شريط عاجل أحمر وعنوان",v:{"t1":"ورشة بقت مجانية بالكامل","t2":"المصدر: ورشة"}},
+{l:"n-breaking",p:"slate",ts:"compact",m:"snap",dur:5,asp:"16:9",name:"عاجل · أردوازي",ar:"شريط عاجل أحمر وعنوان",v:{"t1":"الأدوات بقت أسرع","t2":"تحديث اليوم"}},
+{l:"n-breaking",p:"cobalt",ts:"compact",m:"slide",dur:6,asp:"16:9",name:"عاجل · كوبالت",ar:"شريط عاجل أحمر وعنوان",v:{"t1":"ورشة بقت مجانية بالكامل","t2":"المصدر: ورشة"}},
+{l:"n-breaking",p:"mono",ts:"mega",m:"rise",dur:3,asp:"16:9",name:"عاجل · أبيض وأسود",ar:"شريط عاجل أحمر وعنوان",v:{"t1":"١٠٠٠ قالب في المكتبة","t2":"المصدر: ورشة"}},
+{l:"n-breaking",p:"electric",ts:"poster",m:"slide",dur:6,asp:"16:9",name:"عاجل · كهربي",ar:"شريط عاجل أحمر وعنوان",v:{"t1":"تحديث جديد للتطبيق","t2":"تحديث اليوم"}},
+{l:"n-breaking",p:"charcoal",ts:"editorial",m:"wipe",dur:3,asp:"16:9",name:"عاجل · فحمي",ar:"شريط عاجل أحمر وعنوان",v:{"t1":"الأدوات بقت أسرع","t2":"المصدر: ورشة"}},
+{l:"n-breaking",p:"plum",ts:"poster",m:"pop",dur:4,asp:"16:9",name:"عاجل · برقوقي",ar:"شريط عاجل أحمر وعنوان",v:{"t1":"١٠٠٠ قالب في المكتبة","t2":"المصدر: ورشة"}},
+{l:"n-breaking",p:"teal",ts:"editorial",m:"pop",dur:6,asp:"16:9",name:"عاجل · فيروزي",ar:"شريط عاجل أحمر وعنوان",v:{"t1":"تحديث جديد للتطبيق","t2":"المصدر: ورشة"}},
+{l:"n-breaking",p:"midnight",ts:"editorial",m:"slide",dur:6,asp:"16:9",name:"عاجل · ليلي",ar:"شريط عاجل أحمر وعنوان",v:{"t1":"١٠٠٠ قالب في المكتبة","t2":"المصدر: ورشة"}},
+{l:"n-breaking",p:"aubergine",ts:"compact",m:"rise",dur:5,asp:"16:9",name:"عاجل · باذنجاني",ar:"شريط عاجل أحمر وعنوان",v:{"t1":"ورشة بقت مجانية بالكامل","t2":"التفاصيل في الفيديو"}},
+{l:"n-breaking",p:"rose",ts:"poster",m:"rise",dur:4,asp:"16:9",name:"عاجل · وردي غامق",ar:"شريط عاجل أحمر وعنوان",v:{"t1":"ورشة بقت مجانية بالكامل","t2":"التفاصيل في الفيديو"}},
+{l:"n-breaking",p:"ink",ts:"mega",m:"rise",dur:3,asp:"16:9",name:"عاجل · حبري",ar:"شريط عاجل أحمر وعنوان",v:{"t1":"ورشة بقت مجانية بالكامل","t2":"تحديث اليوم"}},
+{l:"n-breaking",p:"paper",ts:"mega",m:"rise",dur:3,asp:"16:9",name:"عاجل · ورقي",ar:"شريط عاجل أحمر وعنوان",v:{"t1":"الأدوات بقت أسرع","t2":"تحديث اليوم"}},
+{l:"n-breaking",p:"graphite",ts:"mega",m:"pop",dur:5,asp:"16:9",name:"عاجل · جرافيت",ar:"شريط عاجل أحمر وعنوان",v:{"t1":"ورشة بقت مجانية بالكامل","t2":"تحديث اليوم"}},
+{l:"n-breaking",p:"rust",ts:"poster",m:"zoom",dur:5,asp:"16:9",name:"عاجل · صدئي",ar:"شريط عاجل أحمر وعنوان",v:{"t1":"الأدوات بقت أسرع","t2":"المصدر: ورشة"}},
+{l:"n-breaking",p:"clay",ts:"mega",m:"wipe",dur:6,asp:"16:9",name:"عاجل · طيني",ar:"شريط عاجل أحمر وعنوان",v:{"t1":"الأدوات بقت أسرع","t2":"التفاصيل في الفيديو"}},
+{l:"n-breaking",p:"grape",ts:"editorial",m:"slide",dur:6,asp:"16:9",name:"عاجل · عنبري",ar:"شريط عاجل أحمر وعنوان",v:{"t1":"ورشة بقت مجانية بالكامل","t2":"المصدر: ورشة"}},
+{l:"n-breaking",p:"navy",ts:"compact",m:"blur",dur:3,asp:"16:9",name:"عاجل · كحلي",ar:"شريط عاجل أحمر وعنوان",v:{"t1":"تحديث جديد للتطبيق","t2":"تحديث اليوم"}},
+{l:"n-breaking",p:"wine",ts:"compact",m:"slide",dur:3,asp:"16:9",name:"عاجل · نبيتي",ar:"شريط عاجل أحمر وعنوان",v:{"t1":"تحديث جديد للتطبيق","t2":"التفاصيل في الفيديو"}},
+{l:"n-breaking",p:"blush",ts:"editorial",m:"wipe",dur:6,asp:"16:9",name:"عاجل · وردي",ar:"شريط عاجل أحمر وعنوان",v:{"t1":"تحديث جديد للتطبيق","t2":"التفاصيل في الفيديو"}},
+{l:"e-cert",p:"wine",ts:"mega",m:"wipe",dur:5,asp:"16:9",name:"شهادة · نبيتي",ar:"إطار شهادة وخاتم",v:{"t1":"شهادة إتمام","t8":"محمود شريف","t2":"أدوات الصور والفيديو","t3":"شهادة"}},
+{l:"e-cert",p:"snow",ts:"editorial",m:"pop",dur:4,asp:"16:9",name:"شهادة · ثلجي",ar:"إطار شهادة وخاتم",v:{"t1":"اللوجو","t8":"محمود شريف","t2":"أدوات الصور والفيديو","t3":"شهادة"}},
+{l:"e-cert",p:"cream",ts:"compact",m:"snap",dur:5,asp:"16:9",name:"شهادة · كريمي",ar:"إطار شهادة وخاتم",v:{"t1":"ورشة","t8":"محمود شريف","t2":"إتمام الدورة","t3":"اللوجو"}},
+{l:"e-cert",p:"mint",ts:"poster",m:"slide",dur:4,asp:"16:9",name:"شهادة · نعناعي",ar:"إطار شهادة وخاتم",v:{"t1":"شهادة إتمام","t8":"محمود شريف","t2":"أدوات الصور والفيديو","t3":"شهادة"}},
+{l:"e-cert",p:"slate",ts:"mega",m:"snap",dur:6,asp:"16:9",name:"شهادة · أردوازي",ar:"إطار شهادة وخاتم",v:{"t1":"أدوات مجانية","t8":"محمود شريف","t2":"إتمام الدورة","t3":"اللوجو"}},
+{l:"e-cert",p:"mono",ts:"mega",m:"rise",dur:3,asp:"16:9",name:"شهادة · أبيض وأسود",ar:"إطار شهادة وخاتم",v:{"t1":"ورشة","t8":"محمود شريف","t2":"القاهرة · جدة · دبي","t3":"ورشة"}},
+{l:"e-cert",p:"rose",ts:"editorial",m:"fade",dur:4,asp:"16:9",name:"شهادة · وردي غامق",ar:"إطار شهادة وخاتم",v:{"t1":"شهادة إتمام","t8":"محمود شريف","t2":"علامة ورشة","t3":"الفروع"}},
+{l:"b-banner",p:"midnight",ts:"compact",m:"rise",dur:5,asp:"16:9",name:"بانر عريض · ليلي",ar:"بانر بعرض الشاشة بلوجو وعرض",v:{"t1":"فروعنا","t2":"أدوات الصور والفيديو","t5":"كملّمنا"}},
+{l:"b-banner",p:"aubergine",ts:"mega",m:"rise",dur:5,asp:"16:9",name:"بانر عريض · باذنجاني",ar:"بانر بعرض الشاشة بلوجو وعرض",v:{"t1":"استوديو ورشة","t2":"القاهرة · جدة · دبي","t5":"تواصل معانا"}},
+{l:"b-banner",p:"rose",ts:"editorial",m:"blur",dur:5,asp:"16:9",name:"بانر عريض · وردي غامق",ar:"بانر بعرض الشاشة بلوجو وعرض",v:{"t1":"شهادة إتمام","t2":"القاهرة · جدة · دبي","t5":"تواصل معانا"}},
+{l:"b-banner",p:"ink",ts:"compact",m:"fade",dur:3,asp:"16:9",name:"بانر عريض · حبري",ar:"بانر بعرض الشاشة بلوجو وعرض",v:{"t1":"استوديو ورشة","t2":"القاهرة · جدة · دبي","t5":"تواصل معانا"}},
+{l:"b-banner",p:"paper",ts:"poster",m:"pop",dur:4,asp:"16:9",name:"بانر عريض · ورقي",ar:"بانر بعرض الشاشة بلوجو وعرض",v:{"t1":"فروعنا","t2":"علامة ورشة","t5":"كملّمنا"}},
+{l:"b-banner",p:"graphite",ts:"poster",m:"fade",dur:6,asp:"16:9",name:"بانر عريض · جرافيت",ar:"بانر بعرض الشاشة بلوجو وعرض",v:{"t1":"شهادة إتمام","t2":"إتمام الدورة","t5":"تواصل معانا"}},
+{l:"b-banner",p:"rust",ts:"compact",m:"rise",dur:5,asp:"16:9",name:"بانر عريض · صدئي",ar:"بانر بعرض الشاشة بلوجو وعرض",v:{"t1":"ورشة","t2":"أدوات الصور والفيديو","t5":"كملّمنا"}},
+{l:"b-banner",p:"clay",ts:"compact",m:"pop",dur:3,asp:"16:9",name:"بانر عريض · طيني",ar:"بانر بعرض الشاشة بلوجو وعرض",v:{"t1":"فروعنا","t2":"أدوات الصور والفيديو","t5":"كملّمنا"}},
+{l:"b-banner",p:"grape",ts:"mega",m:"zoom",dur:5,asp:"16:9",name:"بانر عريض · عنبري",ar:"بانر بعرض الشاشة بلوجو وعرض",v:{"t1":"اللوجو","t2":"القاهرة · جدة · دبي","t5":"تواصل معانا"}},
+{l:"b-banner",p:"navy",ts:"mega",m:"snap",dur:3,asp:"16:9",name:"بانر عريض · كحلي",ar:"بانر بعرض الشاشة بلوجو وعرض",v:{"t1":"اللوجو","t2":"إتمام الدورة","t5":"تواصل معانا"}},
+{l:"b-banner",p:"wine",ts:"poster",m:"snap",dur:4,asp:"16:9",name:"بانر عريض · نبيتي",ar:"بانر بعرض الشاشة بلوجو وعرض",v:{"t1":"شهادة إتمام","t2":"القاهرة · جدة · دبي","t5":"تواصل معانا"}},
+{l:"b-banner",p:"blush",ts:"poster",m:"rise",dur:6,asp:"16:9",name:"بانر عريض · وردي",ar:"بانر بعرض الشاشة بلوجو وعرض",v:{"t1":"استوديو ورشة","t2":"إتمام الدورة","t5":"تواصل معانا"}},
+{l:"b-banner",p:"snow",ts:"compact",m:"wipe",dur:4,asp:"16:9",name:"بانر عريض · ثلجي",ar:"بانر بعرض الشاشة بلوجو وعرض",v:{"t1":"اللوجو","t2":"القاهرة · جدة · دبي","t5":"تواصل معانا"}},
+{l:"b-banner",p:"olive",ts:"editorial",m:"pop",dur:6,asp:"16:9",name:"بانر عريض · زيتوني",ar:"بانر بعرض الشاشة بلوجو وعرض",v:{"t1":"أدوات مجانية","t2":"علامة ورشة","t5":"كملّمنا"}},
+{l:"b-banner",p:"ivory",ts:"mega",m:"fade",dur:4,asp:"16:9",name:"بانر عريض · عاجي",ar:"بانر بعرض الشاشة بلوجو وعرض",v:{"t1":"استوديو ورشة","t2":"إتمام الدورة","t5":"تواصل معانا"}},
+{l:"b-banner",p:"sand",ts:"editorial",m:"blur",dur:5,asp:"16:9",name:"بانر عريض · رملي",ar:"بانر بعرض الشاشة بلوجو وعرض",v:{"t1":"شهادة إتمام","t2":"إتمام الدورة","t5":"تواصل معانا"}},
+{l:"b-banner",p:"cream",ts:"mega",m:"pop",dur:3,asp:"16:9",name:"بانر عريض · كريمي",ar:"بانر بعرض الشاشة بلوجو وعرض",v:{"t1":"ورشة","t2":"علامة ورشة","t5":"كملّمنا"}},
+{l:"b-banner",p:"mint",ts:"poster",m:"zoom",dur:5,asp:"16:9",name:"بانر عريض · نعناعي",ar:"بانر بعرض الشاشة بلوجو وعرض",v:{"t1":"استوديو ورشة","t2":"إتمام الدورة","t5":"تواصل معانا"}},
+{l:"b-banner",p:"ocean",ts:"editorial",m:"pop",dur:6,asp:"16:9",name:"بانر عريض · محيطي",ar:"بانر بعرض الشاشة بلوجو وعرض",v:{"t1":"أدوات مجانية","t2":"أدوات الصور والفيديو","t5":"كملّمنا"}},
+{l:"b-banner",p:"sky",ts:"mega",m:"rise",dur:4,asp:"16:9",name:"بانر عريض · سماوي",ar:"بانر بعرض الشاشة بلوجو وعرض",v:{"t1":"ورشة","t2":"أدوات الصور والفيديو","t5":"كملّمنا"}},
+{l:"b-banner",p:"forest",ts:"editorial",m:"slide",dur:3,asp:"16:9",name:"بانر عريض · غابة",ar:"بانر بعرض الشاشة بلوجو وعرض",v:{"t1":"اللوجو","t2":"القاهرة · جدة · دبي","t5":"تواصل معانا"}},
+{l:"b-banner",p:"slate",ts:"compact",m:"zoom",dur:4,asp:"16:9",name:"بانر عريض · أردوازي",ar:"بانر بعرض الشاشة بلوجو وعرض",v:{"t1":"فروعنا","t2":"علامة ورشة","t5":"كملّمنا"}},
+{l:"l-mark",p:"wine",ts:"compact",m:"blur",dur:3,asp:"1:1",name:"علامة هندسية · نبيتي",ar:"شكل هندسي واسم جنبه",v:{"t1":"فروعنا","t2":"علامة ورشة"}},
+{l:"l-mark",p:"blush",ts:"poster",m:"wipe",dur:3,asp:"1:1",name:"علامة هندسية · وردي",ar:"شكل هندسي واسم جنبه",v:{"t1":"فروعنا","t2":"علامة ورشة"}},
+{l:"l-mark",p:"snow",ts:"poster",m:"zoom",dur:3,asp:"1:1",name:"علامة هندسية · ثلجي",ar:"شكل هندسي واسم جنبه",v:{"t1":"أدوات مجانية","t2":"علامة ورشة"}},
+{l:"l-mark",p:"olive",ts:"poster",m:"fade",dur:3,asp:"1:1",name:"علامة هندسية · زيتوني",ar:"شكل هندسي واسم جنبه",v:{"t1":"استوديو ورشة","t2":"إتمام الدورة"}},
+{l:"l-mark",p:"ivory",ts:"poster",m:"pop",dur:6,asp:"1:1",name:"علامة هندسية · عاجي",ar:"شكل هندسي واسم جنبه",v:{"t1":"ورشة","t2":"أدوات الصور والفيديو"}},
+{l:"l-mark",p:"sand",ts:"compact",m:"blur",dur:4,asp:"1:1",name:"علامة هندسية · رملي",ar:"شكل هندسي واسم جنبه",v:{"t1":"ورشة","t2":"أدوات الصور والفيديو"}},
+{l:"l-mark",p:"cream",ts:"mega",m:"rise",dur:6,asp:"1:1",name:"علامة هندسية · كريمي",ar:"شكل هندسي واسم جنبه",v:{"t1":"شهادة إتمام","t2":"القاهرة · جدة · دبي"}},
+{l:"l-mark",p:"mint",ts:"mega",m:"wipe",dur:5,asp:"1:1",name:"علامة هندسية · نعناعي",ar:"شكل هندسي واسم جنبه",v:{"t1":"أدوات مجانية","t2":"أدوات الصور والفيديو"}},
+{l:"l-mark",p:"ocean",ts:"compact",m:"slide",dur:6,asp:"1:1",name:"علامة هندسية · محيطي",ar:"شكل هندسي واسم جنبه",v:{"t1":"اللوجو","t2":"القاهرة · جدة · دبي"}},
+{l:"l-mark",p:"sky",ts:"compact",m:"blur",dur:3,asp:"1:1",name:"علامة هندسية · سماوي",ar:"شكل هندسي واسم جنبه",v:{"t1":"شهادة إتمام","t2":"إتمام الدورة"}},
+{l:"l-mark",p:"forest",ts:"compact",m:"pop",dur:3,asp:"1:1",name:"علامة هندسية · غابة",ar:"شكل هندسي واسم جنبه",v:{"t1":"فروعنا","t2":"أدوات الصور والفيديو"}},
+{l:"l-mark",p:"slate",ts:"editorial",m:"zoom",dur:6,asp:"1:1",name:"علامة هندسية · أردوازي",ar:"شكل هندسي واسم جنبه",v:{"t1":"اللوجو","t2":"القاهرة · جدة · دبي"}},
+{l:"l-mark",p:"mono",ts:"poster",m:"blur",dur:4,asp:"1:1",name:"علامة هندسية · أبيض وأسود",ar:"شكل هندسي واسم جنبه",v:{"t1":"شهادة إتمام","t2":"إتمام الدورة"}},
+{l:"l-mark",p:"electric",ts:"compact",m:"slide",dur:3,asp:"1:1",name:"علامة هندسية · كهربي",ar:"شكل هندسي واسم جنبه",v:{"t1":"ورشة","t2":"علامة ورشة"}},
+{l:"l-mark",p:"charcoal",ts:"poster",m:"slide",dur:3,asp:"1:1",name:"علامة هندسية · فحمي",ar:"شكل هندسي واسم جنبه",v:{"t1":"استوديو ورشة","t2":"القاهرة · جدة · دبي"}},
+{l:"l-mark",p:"plum",ts:"poster",m:"wipe",dur:4,asp:"1:1",name:"علامة هندسية · برقوقي",ar:"شكل هندسي واسم جنبه",v:{"t1":"شهادة إتمام","t2":"إتمام الدورة"}},
+{l:"l-mark",p:"teal",ts:"compact",m:"wipe",dur:3,asp:"1:1",name:"علامة هندسية · فيروزي",ar:"شكل هندسي واسم جنبه",v:{"t1":"أدوات مجانية","t2":"أدوات الصور والفيديو"}},
+{l:"l-mark",p:"midnight",ts:"mega",m:"rise",dur:5,asp:"1:1",name:"علامة هندسية · ليلي",ar:"شكل هندسي واسم جنبه",v:{"t1":"اللوجو","t2":"إتمام الدورة"}},
+{l:"l-mark",p:"aubergine",ts:"compact",m:"slide",dur:3,asp:"1:1",name:"علامة هندسية · باذنجاني",ar:"شكل هندسي واسم جنبه",v:{"t1":"أدوات مجانية","t2":"علامة ورشة"}},
+{l:"l-mark",p:"rose",ts:"mega",m:"fade",dur:6,asp:"1:1",name:"علامة هندسية · وردي غامق",ar:"شكل هندسي واسم جنبه",v:{"t1":"ورشة","t2":"أدوات الصور والفيديو"}},
+{l:"l-mark",p:"ink",ts:"editorial",m:"rise",dur:6,asp:"1:1",name:"علامة هندسية · حبري",ar:"شكل هندسي واسم جنبه",v:{"t1":"أدوات مجانية","t2":"أدوات الصور والفيديو"}},
+{l:"e-compare",p:"rose",ts:"mega",m:"snap",dur:5,asp:"16:9",name:"مقارنة · وردي غامق",ar:"عمودين صح وغلط",v:{"t1":"نصيحة مهمة","t4":"قص · لون · صوت · تصدير"}},
+{l:"e-compare",p:"ink",ts:"compact",m:"blur",dur:5,asp:"16:9",name:"مقارنة · حبري",ar:"عمودين صح وغلط",v:{"t1":"الطريقة الصح","t4":"جهّز · راجع · نزّل · شارك"}},
+{l:"e-compare",p:"paper",ts:"mega",m:"fade",dur:3,asp:"16:9",name:"مقارنة · ورقي",ar:"عمودين صح وغلط",v:{"t1":"أخطاء شائعة","t4":"قص · لون · صوت · تصدير"}},
+{l:"e-compare",p:"grape",ts:"mega",m:"blur",dur:3,asp:"16:9",name:"مقارنة · عنبري",ar:"عمودين صح وغلط",v:{"t1":"الفصل الأول","t4":"افتح الأداة · ارفع الملف · عدّل · صدّر"}},
+{l:"e-compare",p:"navy",ts:"poster",m:"pop",dur:3,asp:"16:9",name:"مقارنة · كحلي",ar:"عمودين صح وغلط",v:{"t1":"الطريقة الصح","t4":"جهّز · راجع · نزّل · شارك"}},
+{l:"e-compare",p:"ivory",ts:"mega",m:"rise",dur:6,asp:"16:9",name:"مقارنة · عاجي",ar:"عمودين صح وغلط",v:{"t1":"الطريقة الصح","t4":"جهّز · راجع · نزّل · شارك"}},
+{l:"e-compare",p:"mint",ts:"compact",m:"pop",dur:5,asp:"16:9",name:"مقارنة · نعناعي",ar:"عمودين صح وغلط",v:{"t1":"نصيحة مهمة","t4":"قص · لون · صوت · تصدير"}},
+{l:"e-compare",p:"ocean",ts:"compact",m:"snap",dur:3,asp:"16:9",name:"مقارنة · محيطي",ar:"عمودين صح وغلط",v:{"t1":"أخطاء شائعة","t4":"قص · لون · صوت · تصدير"}},
+{l:"e-compare",p:"slate",ts:"editorial",m:"blur",dur:4,asp:"16:9",name:"مقارنة · أردوازي",ar:"عمودين صح وغلط",v:{"t1":"خطوات العمل","t4":"جهّز · راجع · نزّل · شارك"}},
+{l:"e-compare",p:"cobalt",ts:"compact",m:"rise",dur:4,asp:"16:9",name:"مقارنة · كوبالت",ar:"عمودين صح وغلط",v:{"t1":"الفصل الأول","t4":"افتح الأداة · ارفع الملف · عدّل · صدّر"}},
+{l:"q-testimonial",p:"blush",ts:"mega",m:"zoom",dur:3,asp:"1:1",name:"رأي عميل · وردي",ar:"رأي بنجوم واسم",v:{"t7":"الشغل الحلو بياخد وقته، بس بيبان","t8":"كريم فؤاد","t9":"مخرج"}},
+{l:"q-testimonial",p:"snow",ts:"compact",m:"wipe",dur:4,asp:"1:1",name:"رأي عميل · ثلجي",ar:"رأي بنجوم واسم",v:{"t7":"الشغل الحلو بياخد وقته، بس بيبان","t8":"كريم فؤاد","t9":"مخرج"}},
+{l:"q-testimonial",p:"olive",ts:"poster",m:"pop",dur:3,asp:"1:1",name:"رأي عميل · زيتوني",ar:"رأي بنجوم واسم",v:{"t7":"اللي بيتعلم لوحده بيكمّل أسرع","t8":"سارة أحمد","t9":"مصممة"}},
+{l:"q-testimonial",p:"ivory",ts:"poster",m:"fade",dur:4,asp:"1:1",name:"رأي عميل · عاجي",ar:"رأي بنجوم واسم",v:{"t7":"الشغل الحلو بياخد وقته، بس بيبان","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"q-testimonial",p:"sand",ts:"poster",m:"fade",dur:5,asp:"1:1",name:"رأي عميل · رملي",ar:"رأي بنجوم واسم",v:{"t7":"الشغل الحلو بياخد وقته، بس بيبان","t8":"كريم فؤاد","t9":"مخرج"}},
+{l:"q-testimonial",p:"cream",ts:"poster",m:"wipe",dur:5,asp:"1:1",name:"رأي عميل · كريمي",ar:"رأي بنجوم واسم",v:{"t7":"اللي بيتعلم لوحده بيكمّل أسرع","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"q-testimonial",p:"mint",ts:"compact",m:"rise",dur:6,asp:"1:1",name:"رأي عميل · نعناعي",ar:"رأي بنجوم واسم",v:{"t7":"الشغل الحلو بياخد وقته، بس بيبان","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"q-testimonial",p:"ocean",ts:"compact",m:"slide",dur:4,asp:"1:1",name:"رأي عميل · محيطي",ar:"رأي بنجوم واسم",v:{"t7":"البساطة أصعب من الزحمة","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"q-testimonial",p:"sky",ts:"mega",m:"blur",dur:6,asp:"1:1",name:"رأي عميل · سماوي",ar:"رأي بنجوم واسم",v:{"t7":"البساطة أصعب من الزحمة","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"q-testimonial",p:"forest",ts:"mega",m:"snap",dur:6,asp:"1:1",name:"رأي عميل · غابة",ar:"رأي بنجوم واسم",v:{"t7":"مفيش أداة بتغنيك عن الفكرة","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"q-testimonial",p:"slate",ts:"mega",m:"rise",dur:4,asp:"1:1",name:"رأي عميل · أردوازي",ar:"رأي بنجوم واسم",v:{"t7":"البساطة أصعب من الزحمة","t8":"سارة أحمد","t9":"مصممة"}},
+{l:"q-testimonial",p:"mono",ts:"compact",m:"rise",dur:3,asp:"1:1",name:"رأي عميل · أبيض وأسود",ar:"رأي بنجوم واسم",v:{"t7":"اللي بيتعلم لوحده بيكمّل أسرع","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"q-testimonial",p:"charcoal",ts:"editorial",m:"blur",dur:6,asp:"1:1",name:"رأي عميل · فحمي",ar:"رأي بنجوم واسم",v:{"t7":"البساطة أصعب من الزحمة","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"q-testimonial",p:"plum",ts:"poster",m:"snap",dur:5,asp:"1:1",name:"رأي عميل · برقوقي",ar:"رأي بنجوم واسم",v:{"t7":"البساطة أصعب من الزحمة","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"q-testimonial",p:"teal",ts:"poster",m:"blur",dur:6,asp:"1:1",name:"رأي عميل · فيروزي",ar:"رأي بنجوم واسم",v:{"t7":"الشغل الحلو بياخد وقته، بس بيبان","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"q-testimonial",p:"midnight",ts:"mega",m:"rise",dur:4,asp:"1:1",name:"رأي عميل · ليلي",ar:"رأي بنجوم واسم",v:{"t7":"البساطة أصعب من الزحمة","t8":"كريم فؤاد","t9":"مخرج"}},
+{l:"q-testimonial",p:"aubergine",ts:"editorial",m:"wipe",dur:4,asp:"1:1",name:"رأي عميل · باذنجاني",ar:"رأي بنجوم واسم",v:{"t7":"مفيش أداة بتغنيك عن الفكرة","t8":"محمود شريف","t9":"صانع محتوى"}},
+{l:"q-testimonial",p:"rose",ts:"compact",m:"blur",dur:3,asp:"1:1",name:"رأي عميل · وردي غامق",ar:"رأي بنجوم واسم",v:{"t7":"الشغل الحلو بياخد وقته، بس بيبان","t8":"كريم فؤاد","t9":"مخرج"}},
+{l:"q-testimonial",p:"ink",ts:"mega",m:"slide",dur:3,asp:"1:1",name:"رأي عميل · حبري",ar:"رأي بنجوم واسم",v:{"t7":"مفيش أداة بتغنيك عن الفكرة","t8":"سارة أحمد","t9":"مصممة"}},
+{l:"q-testimonial",p:"paper",ts:"poster",m:"blur",dur:3,asp:"1:1",name:"رأي عميل · ورقي",ar:"رأي بنجوم واسم",v:{"t7":"اللي بيتعلم لوحده بيكمّل أسرع","t8":"سارة أحمد","t9":"مصممة"}},
+{l:"c-bigword",p:"rose",ts:"compact",m:"snap",dur:5,asp:"1:1",name:"كلمة واحدة · وردي غامق",ar:"كلمة واحدة ضخمة في النص",v:{"t1":"المونتاج","t2":"بسرعة وبساطة"}},
+{l:"c-bigword",p:"ink",ts:"mega",m:"pop",dur:5,asp:"1:1",name:"كلمة واحدة · حبري",ar:"كلمة واحدة ضخمة في النص",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-bigword",p:"paper",ts:"mega",m:"blur",dur:5,asp:"1:1",name:"كلمة واحدة · ورقي",ar:"كلمة واحدة ضخمة في النص",v:{"t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"c-bigword",p:"graphite",ts:"compact",m:"wipe",dur:5,asp:"1:1",name:"كلمة واحدة · جرافيت",ar:"كلمة واحدة ضخمة في النص",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"c-bigword",p:"rust",ts:"poster",m:"pop",dur:5,asp:"1:1",name:"كلمة واحدة · صدئي",ar:"كلمة واحدة ضخمة في النص",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة"}},
+{l:"c-bigword",p:"clay",ts:"poster",m:"zoom",dur:3,asp:"1:1",name:"كلمة واحدة · طيني",ar:"كلمة واحدة ضخمة في النص",v:{"t1":"كروما كي","t2":"في المتصفح على طول"}},
+{l:"c-bigword",p:"grape",ts:"mega",m:"wipe",dur:5,asp:"1:1",name:"كلمة واحدة · عنبري",ar:"كلمة واحدة ضخمة في النص",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-bigword",p:"navy",ts:"compact",m:"snap",dur:6,asp:"1:1",name:"كلمة واحدة · كحلي",ar:"كلمة واحدة ضخمة في النص",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"c-bigword",p:"wine",ts:"mega",m:"zoom",dur:3,asp:"1:1",name:"كلمة واحدة · نبيتي",ar:"كلمة واحدة ضخمة في النص",v:{"t1":"المونتاج","t2":"بسرعة وبساطة"}},
+{l:"c-bigword",p:"blush",ts:"poster",m:"blur",dur:6,asp:"1:1",name:"كلمة واحدة · وردي",ar:"كلمة واحدة ضخمة في النص",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-bigword",p:"snow",ts:"mega",m:"fade",dur:4,asp:"1:1",name:"كلمة واحدة · ثلجي",ar:"كلمة واحدة ضخمة في النص",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-bigword",p:"olive",ts:"compact",m:"zoom",dur:4,asp:"1:1",name:"كلمة واحدة · زيتوني",ar:"كلمة واحدة ضخمة في النص",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة"}},
+{l:"c-bigword",p:"ivory",ts:"poster",m:"wipe",dur:4,asp:"1:1",name:"كلمة واحدة · عاجي",ar:"كلمة واحدة ضخمة في النص",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"c-bigword",p:"sand",ts:"compact",m:"slide",dur:3,asp:"1:1",name:"كلمة واحدة · رملي",ar:"كلمة واحدة ضخمة في النص",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب"}},
+{l:"c-bigword",p:"cream",ts:"poster",m:"pop",dur:3,asp:"1:1",name:"كلمة واحدة · كريمي",ar:"كلمة واحدة ضخمة في النص",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة"}},
+{l:"c-bigword",p:"mint",ts:"editorial",m:"slide",dur:4,asp:"1:1",name:"كلمة واحدة · نعناعي",ar:"كلمة واحدة ضخمة في النص",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"c-bigword",p:"ocean",ts:"mega",m:"slide",dur:3,asp:"1:1",name:"كلمة واحدة · محيطي",ar:"كلمة واحدة ضخمة في النص",v:{"t1":"كروما كي","t2":"في المتصفح على طول"}},
+{l:"c-bigword",p:"sky",ts:"editorial",m:"snap",dur:3,asp:"1:1",name:"كلمة واحدة · سماوي",ar:"كلمة واحدة ضخمة في النص",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب"}},
+{l:"c-bigword",p:"forest",ts:"editorial",m:"rise",dur:6,asp:"1:1",name:"كلمة واحدة · غابة",ar:"كلمة واحدة ضخمة في النص",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"c-bigword",p:"slate",ts:"poster",m:"rise",dur:3,asp:"1:1",name:"كلمة واحدة · أردوازي",ar:"كلمة واحدة ضخمة في النص",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب"}},
+{l:"c-bigword",p:"cobalt",ts:"mega",m:"slide",dur:6,asp:"1:1",name:"كلمة واحدة · كوبالت",ar:"كلمة واحدة ضخمة في النص",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"c-bigword",p:"mono",ts:"mega",m:"pop",dur:5,asp:"1:1",name:"كلمة واحدة · أبيض وأسود",ar:"كلمة واحدة ضخمة في النص",v:{"t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"c-mesh",p:"slate",ts:"editorial",m:"snap",dur:6,asp:"16:9",name:"تدرّج ناعم · أردوازي",ar:"تدرّج لوني ناعم وعنوان فوقه",v:{"t1":"كروما كي","t2":"في المتصفح على طول"}},
+{l:"c-mesh",p:"cobalt",ts:"mega",m:"rise",dur:5,asp:"16:9",name:"تدرّج ناعم · كوبالت",ar:"تدرّج لوني ناعم وعنوان فوقه",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-mesh",p:"mono",ts:"editorial",m:"fade",dur:3,asp:"16:9",name:"تدرّج ناعم · أبيض وأسود",ar:"تدرّج لوني ناعم وعنوان فوقه",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة"}},
+{l:"c-mesh",p:"electric",ts:"editorial",m:"slide",dur:6,asp:"16:9",name:"تدرّج ناعم · كهربي",ar:"تدرّج لوني ناعم وعنوان فوقه",v:{"t1":"المونتاج","t2":"بسرعة وبساطة"}},
+{l:"c-mesh",p:"charcoal",ts:"compact",m:"zoom",dur:4,asp:"16:9",name:"تدرّج ناعم · فحمي",ar:"تدرّج لوني ناعم وعنوان فوقه",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة"}},
+{l:"c-mesh",p:"plum",ts:"poster",m:"slide",dur:4,asp:"16:9",name:"تدرّج ناعم · برقوقي",ar:"تدرّج لوني ناعم وعنوان فوقه",v:{"t1":"كروما كي","t2":"في المتصفح على طول"}},
+{l:"c-mesh",p:"teal",ts:"editorial",m:"slide",dur:4,asp:"16:9",name:"تدرّج ناعم · فيروزي",ar:"تدرّج لوني ناعم وعنوان فوقه",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-mesh",p:"midnight",ts:"compact",m:"pop",dur:6,asp:"16:9",name:"تدرّج ناعم · ليلي",ar:"تدرّج لوني ناعم وعنوان فوقه",v:{"t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"c-mesh",p:"aubergine",ts:"editorial",m:"pop",dur:6,asp:"16:9",name:"تدرّج ناعم · باذنجاني",ar:"تدرّج لوني ناعم وعنوان فوقه",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-mesh",p:"rose",ts:"poster",m:"blur",dur:5,asp:"16:9",name:"تدرّج ناعم · وردي غامق",ar:"تدرّج لوني ناعم وعنوان فوقه",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب"}},
+{l:"c-mesh",p:"ink",ts:"mega",m:"snap",dur:5,asp:"16:9",name:"تدرّج ناعم · حبري",ar:"تدرّج لوني ناعم وعنوان فوقه",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-mesh",p:"paper",ts:"compact",m:"pop",dur:5,asp:"16:9",name:"تدرّج ناعم · ورقي",ar:"تدرّج لوني ناعم وعنوان فوقه",v:{"t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"c-mesh",p:"graphite",ts:"compact",m:"zoom",dur:3,asp:"16:9",name:"تدرّج ناعم · جرافيت",ar:"تدرّج لوني ناعم وعنوان فوقه",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب"}},
+{l:"c-mesh",p:"rust",ts:"mega",m:"blur",dur:5,asp:"16:9",name:"تدرّج ناعم · صدئي",ar:"تدرّج لوني ناعم وعنوان فوقه",v:{"t1":"توليد الفيديو","t2":"مجانًا بالكامل"}},
+{l:"c-mesh",p:"clay",ts:"mega",m:"rise",dur:5,asp:"16:9",name:"تدرّج ناعم · طيني",ar:"تدرّج لوني ناعم وعنوان فوقه",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب"}},
+{l:"c-mesh",p:"grape",ts:"mega",m:"rise",dur:6,asp:"16:9",name:"تدرّج ناعم · عنبري",ar:"تدرّج لوني ناعم وعنوان فوقه",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-mesh",p:"navy",ts:"mega",m:"slide",dur:3,asp:"16:9",name:"تدرّج ناعم · كحلي",ar:"تدرّج لوني ناعم وعنوان فوقه",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب"}},
+{l:"c-mesh",p:"wine",ts:"compact",m:"zoom",dur:4,asp:"16:9",name:"تدرّج ناعم · نبيتي",ar:"تدرّج لوني ناعم وعنوان فوقه",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-mesh",p:"blush",ts:"poster",m:"zoom",dur:5,asp:"16:9",name:"تدرّج ناعم · وردي",ar:"تدرّج لوني ناعم وعنوان فوقه",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-mesh",p:"snow",ts:"mega",m:"zoom",dur:5,asp:"16:9",name:"تدرّج ناعم · ثلجي",ar:"تدرّج لوني ناعم وعنوان فوقه",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب"}},
+{l:"c-mesh",p:"olive",ts:"compact",m:"fade",dur:6,asp:"16:9",name:"تدرّج ناعم · زيتوني",ar:"تدرّج لوني ناعم وعنوان فوقه",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة"}},
+{l:"c-mesh",p:"ivory",ts:"mega",m:"pop",dur:5,asp:"16:9",name:"تدرّج ناعم · عاجي",ar:"تدرّج لوني ناعم وعنوان فوقه",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"c-vertical",p:"snow",ts:"editorial",m:"wipe",dur:6,asp:"16:9",name:"عنوان رأسي · ثلجي",ar:"عنوان متعامد على الجنب",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"c-vertical",p:"ivory",ts:"compact",m:"fade",dur:6,asp:"16:9",name:"عنوان رأسي · عاجي",ar:"عنوان متعامد على الجنب",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-vertical",p:"forest",ts:"mega",m:"pop",dur:5,asp:"16:9",name:"عنوان رأسي · غابة",ar:"عنوان متعامد على الجنب",v:{"t1":"المونتاج","t2":"بسرعة وبساطة"}},
+{l:"c-vertical",p:"mono",ts:"mega",m:"wipe",dur:3,asp:"16:9",name:"عنوان رأسي · أبيض وأسود",ar:"عنوان متعامد على الجنب",v:{"t1":"كروما كي","t2":"في المتصفح على طول"}},
+{l:"c-vertical",p:"rose",ts:"poster",m:"zoom",dur:4,asp:"16:9",name:"عنوان رأسي · وردي غامق",ar:"عنوان متعامد على الجنب",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب"}},
+{l:"c-vertical",p:"ink",ts:"mega",m:"snap",dur:6,asp:"16:9",name:"عنوان رأسي · حبري",ar:"عنوان متعامد على الجنب",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-vertical",p:"paper",ts:"editorial",m:"pop",dur:5,asp:"16:9",name:"عنوان رأسي · ورقي",ar:"عنوان متعامد على الجنب",v:{"t1":"توليد الفيديو","t2":"مجانًا بالكامل"}},
+{l:"c-vertical",p:"graphite",ts:"mega",m:"zoom",dur:6,asp:"16:9",name:"عنوان رأسي · جرافيت",ar:"عنوان متعامد على الجنب",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب"}},
+{l:"c-ribbon",p:"cobalt",ts:"poster",m:"zoom",dur:5,asp:"16:9",name:"شريط مايل · كوبالت",ar:"شريط مايل بيتفتح والعنوان جواه",v:{"t1":"المونتاج","t2":"بسرعة وبساطة"}},
+{l:"c-ribbon",p:"mono",ts:"mega",m:"wipe",dur:5,asp:"16:9",name:"شريط مايل · أبيض وأسود",ar:"شريط مايل بيتفتح والعنوان جواه",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب"}},
+{l:"c-ribbon",p:"electric",ts:"mega",m:"pop",dur:3,asp:"16:9",name:"شريط مايل · كهربي",ar:"شريط مايل بيتفتح والعنوان جواه",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-ribbon",p:"charcoal",ts:"poster",m:"rise",dur:6,asp:"16:9",name:"شريط مايل · فحمي",ar:"شريط مايل بيتفتح والعنوان جواه",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب"}},
+{l:"c-ribbon",p:"plum",ts:"editorial",m:"zoom",dur:6,asp:"16:9",name:"شريط مايل · برقوقي",ar:"شريط مايل بيتفتح والعنوان جواه",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة"}},
+{l:"c-ribbon",p:"teal",ts:"mega",m:"wipe",dur:5,asp:"16:9",name:"شريط مايل · فيروزي",ar:"شريط مايل بيتفتح والعنوان جواه",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"c-ribbon",p:"midnight",ts:"poster",m:"blur",dur:4,asp:"16:9",name:"شريط مايل · ليلي",ar:"شريط مايل بيتفتح والعنوان جواه",v:{"t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"c-ribbon",p:"aubergine",ts:"editorial",m:"wipe",dur:3,asp:"16:9",name:"شريط مايل · باذنجاني",ar:"شريط مايل بيتفتح والعنوان جواه",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-ribbon",p:"rose",ts:"editorial",m:"slide",dur:6,asp:"16:9",name:"شريط مايل · وردي غامق",ar:"شريط مايل بيتفتح والعنوان جواه",v:{"t1":"المونتاج","t2":"بسرعة وبساطة"}},
+{l:"c-ribbon",p:"ink",ts:"poster",m:"zoom",dur:5,asp:"16:9",name:"شريط مايل · حبري",ar:"شريط مايل بيتفتح والعنوان جواه",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-ribbon",p:"paper",ts:"compact",m:"blur",dur:6,asp:"16:9",name:"شريط مايل · ورقي",ar:"شريط مايل بيتفتح والعنوان جواه",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب"}},
+{l:"c-ribbon",p:"graphite",ts:"mega",m:"fade",dur:3,asp:"16:9",name:"شريط مايل · جرافيت",ar:"شريط مايل بيتفتح والعنوان جواه",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-ribbon",p:"rust",ts:"poster",m:"pop",dur:4,asp:"16:9",name:"شريط مايل · صدئي",ar:"شريط مايل بيتفتح والعنوان جواه",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة"}},
+{l:"c-ribbon",p:"clay",ts:"mega",m:"snap",dur:5,asp:"16:9",name:"شريط مايل · طيني",ar:"شريط مايل بيتفتح والعنوان جواه",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب"}},
+{l:"c-ribbon",p:"grape",ts:"mega",m:"blur",dur:4,asp:"16:9",name:"شريط مايل · عنبري",ar:"شريط مايل بيتفتح والعنوان جواه",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-ribbon",p:"navy",ts:"compact",m:"slide",dur:6,asp:"16:9",name:"شريط مايل · كحلي",ar:"شريط مايل بيتفتح والعنوان جواه",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-ribbon",p:"wine",ts:"poster",m:"snap",dur:5,asp:"16:9",name:"شريط مايل · نبيتي",ar:"شريط مايل بيتفتح والعنوان جواه",v:{"t1":"المونتاج","t2":"بسرعة وبساطة"}},
+{l:"c-ribbon",p:"blush",ts:"mega",m:"blur",dur:6,asp:"16:9",name:"شريط مايل · وردي",ar:"شريط مايل بيتفتح والعنوان جواه",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-ribbon",p:"snow",ts:"editorial",m:"snap",dur:4,asp:"16:9",name:"شريط مايل · ثلجي",ar:"شريط مايل بيتفتح والعنوان جواه",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-ribbon",p:"olive",ts:"poster",m:"fade",dur:5,asp:"16:9",name:"شريط مايل · زيتوني",ar:"شريط مايل بيتفتح والعنوان جواه",v:{"t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"c-ribbon",p:"ivory",ts:"poster",m:"blur",dur:6,asp:"16:9",name:"شريط مايل · عاجي",ar:"شريط مايل بيتفتح والعنوان جواه",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل"}},
+{l:"c-ribbon",p:"sand",ts:"compact",m:"snap",dur:4,asp:"16:9",name:"شريط مايل · رملي",ar:"شريط مايل بيتفتح والعنوان جواه",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-semicircle",p:"olive",ts:"mega",m:"blur",dur:5,asp:"1:1",name:"نص دايرة · زيتوني",ar:"نص دايرة لون والعنوان فوقها",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب","t3":"ملاحظة"}},
+{l:"c-semicircle",p:"ivory",ts:"poster",m:"rise",dur:3,asp:"1:1",name:"نص دايرة · عاجي",ar:"نص دايرة لون والعنوان فوقها",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة","t3":"خطوة ١"}},
+{l:"c-semicircle",p:"sand",ts:"editorial",m:"snap",dur:5,asp:"1:1",name:"نص دايرة · رملي",ar:"نص دايرة لون والعنوان فوقها",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب","t3":"ملاحظة"}},
+{l:"c-semicircle",p:"cream",ts:"mega",m:"wipe",dur:3,asp:"1:1",name:"نص دايرة · كريمي",ar:"نص دايرة لون والعنوان فوقها",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية","t3":"الدرس الأول"}},
+{l:"c-semicircle",p:"mint",ts:"editorial",m:"zoom",dur:4,asp:"1:1",name:"نص دايرة · نعناعي",ar:"نص دايرة لون والعنوان فوقها",v:{"t1":"توليد الفيديو","t2":"مجانًا بالكامل","t3":"مهم"}},
+{l:"c-semicircle",p:"ocean",ts:"editorial",m:"fade",dur:6,asp:"1:1",name:"نص دايرة · محيطي",ar:"نص دايرة لون والعنوان فوقها",v:{"t1":"المونتاج","t2":"بسرعة وبساطة","t3":"خطوة ١"}},
+{l:"c-semicircle",p:"sky",ts:"compact",m:"blur",dur:6,asp:"1:1",name:"نص دايرة · سماوي",ar:"نص دايرة لون والعنوان فوقها",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية","t3":"الدرس الأول"}},
+{l:"c-semicircle",p:"forest",ts:"compact",m:"snap",dur:6,asp:"1:1",name:"نص دايرة · غابة",ar:"نص دايرة لون والعنوان فوقها",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب","t3":"ملاحظة"}},
+{l:"c-semicircle",p:"slate",ts:"compact",m:"wipe",dur:3,asp:"1:1",name:"نص دايرة · أردوازي",ar:"نص دايرة لون والعنوان فوقها",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل","t3":"مهم"}},
+{l:"c-semicircle",p:"cobalt",ts:"poster",m:"rise",dur:5,asp:"1:1",name:"نص دايرة · كوبالت",ar:"نص دايرة لون والعنوان فوقها",v:{"t1":"كروما كي","t2":"في المتصفح على طول","t3":"الفكرة"}},
+{l:"c-semicircle",p:"mono",ts:"compact",m:"pop",dur:5,asp:"1:1",name:"نص دايرة · أبيض وأسود",ar:"نص دايرة لون والعنوان فوقها",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية","t3":"الدرس الأول"}},
+{l:"c-semicircle",p:"electric",ts:"poster",m:"blur",dur:3,asp:"1:1",name:"نص دايرة · كهربي",ar:"نص دايرة لون والعنوان فوقها",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة","t3":"خطوة ١"}},
+{l:"c-semicircle",p:"charcoal",ts:"poster",m:"rise",dur:3,asp:"1:1",name:"نص دايرة · فحمي",ar:"نص دايرة لون والعنوان فوقها",v:{"t1":"المونتاج","t2":"بسرعة وبساطة","t3":"خطوة ١"}},
+{l:"c-semicircle",p:"plum",ts:"poster",m:"pop",dur:5,asp:"1:1",name:"نص دايرة · برقوقي",ar:"نص دايرة لون والعنوان فوقها",v:{"t1":"المونتاج","t2":"بسرعة وبساطة","t3":"خطوة ١"}},
+{l:"c-semicircle",p:"teal",ts:"poster",m:"slide",dur:5,asp:"1:1",name:"نص دايرة · فيروزي",ar:"نص دايرة لون والعنوان فوقها",v:{"t1":"كروما كي","t2":"في المتصفح على طول","t3":"الفكرة"}},
+{l:"c-semicircle",p:"midnight",ts:"compact",m:"fade",dur:3,asp:"1:1",name:"نص دايرة · ليلي",ar:"نص دايرة لون والعنوان فوقها",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية","t3":"الدرس الأول"}},
+{l:"c-semicircle",p:"aubergine",ts:"mega",m:"fade",dur:3,asp:"1:1",name:"نص دايرة · باذنجاني",ar:"نص دايرة لون والعنوان فوقها",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة","t3":"خطوة ١"}},
+{l:"c-semicircle",p:"rose",ts:"editorial",m:"snap",dur:4,asp:"1:1",name:"نص دايرة · وردي غامق",ar:"نص دايرة لون والعنوان فوقها",v:{"t1":"توليد الفيديو","t2":"مجانًا بالكامل","t3":"مهم"}},
+{l:"c-semicircle",p:"ink",ts:"poster",m:"rise",dur:4,asp:"1:1",name:"نص دايرة · حبري",ar:"نص دايرة لون والعنوان فوقها",v:{"t1":"كروما كي","t2":"في المتصفح على طول","t3":"الفكرة"}},
+{l:"c-semicircle",p:"paper",ts:"compact",m:"zoom",dur:3,asp:"1:1",name:"نص دايرة · ورقي",ar:"نص دايرة لون والعنوان فوقها",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب","t3":"ملاحظة"}},
+{l:"c-semicircle",p:"graphite",ts:"poster",m:"wipe",dur:3,asp:"1:1",name:"نص دايرة · جرافيت",ar:"نص دايرة لون والعنوان فوقها",v:{"t1":"الفلاتر","t2":"بجودة عالية","t3":"الدرس الأول"}},
+{l:"c-semicircle",p:"rust",ts:"mega",m:"blur",dur:4,asp:"1:1",name:"نص دايرة · صدئي",ar:"نص دايرة لون والعنوان فوقها",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول","t3":"الفكرة"}},
+{l:"c-framethin",p:"paper",ts:"mega",m:"slide",dur:6,asp:"16:9",name:"إطار رفيع · ورقي",ar:"إطار رفيع والعنوان في نصه",v:{"t1":"توليد الفيديو","t2":"مجانًا بالكامل","t3":"مهم"}},
+{l:"c-framethin",p:"graphite",ts:"poster",m:"fade",dur:5,asp:"16:9",name:"إطار رفيع · جرافيت",ar:"إطار رفيع والعنوان في نصه",v:{"t1":"المونتاج","t2":"بسرعة وبساطة","t3":"خطوة ١"}},
+{l:"c-framethin",p:"wine",ts:"mega",m:"blur",dur:3,asp:"16:9",name:"إطار رفيع · نبيتي",ar:"إطار رفيع والعنوان في نصه",v:{"t1":"مسح الخلفية","t2":"مجانًا بالكامل","t3":"مهم"}},
+{l:"c-framethin",p:"blush",ts:"compact",m:"fade",dur:5,asp:"16:9",name:"إطار رفيع · وردي",ar:"إطار رفيع والعنوان في نصه",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول","t3":"الفكرة"}},
+{l:"c-framethin",p:"sky",ts:"poster",m:"rise",dur:3,asp:"16:9",name:"إطار رفيع · سماوي",ar:"إطار رفيع والعنوان في نصه",v:{"t1":"الفلاتر","t2":"بجودة عالية","t3":"الدرس الأول"}},
+{l:"c-framethin",p:"mono",ts:"editorial",m:"rise",dur:3,asp:"16:9",name:"إطار رفيع · أبيض وأسود",ar:"إطار رفيع والعنوان في نصه",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب","t3":"ملاحظة"}},
+{l:"c-splitdiag",p:"mono",ts:"mega",m:"snap",dur:5,asp:"16:9",name:"مقسوم بميل · أبيض وأسود",ar:"نصين فوق وتحت بفاصل مايل",v:{"t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"c-splitdiag",p:"electric",ts:"compact",m:"pop",dur:4,asp:"16:9",name:"مقسوم بميل · كهربي",ar:"نصين فوق وتحت بفاصل مايل",v:{"t1":"المونتاج","t2":"بسرعة وبساطة"}},
+{l:"c-splitdiag",p:"charcoal",ts:"poster",m:"zoom",dur:3,asp:"16:9",name:"مقسوم بميل · فحمي",ar:"نصين فوق وتحت بفاصل مايل",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة"}},
+{l:"c-splitdiag",p:"plum",ts:"editorial",m:"zoom",dur:3,asp:"16:9",name:"مقسوم بميل · برقوقي",ar:"نصين فوق وتحت بفاصل مايل",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة"}},
+{l:"c-splitdiag",p:"teal",ts:"mega",m:"rise",dur:4,asp:"16:9",name:"مقسوم بميل · فيروزي",ar:"نصين فوق وتحت بفاصل مايل",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-splitdiag",p:"midnight",ts:"compact",m:"slide",dur:5,asp:"16:9",name:"مقسوم بميل · ليلي",ar:"نصين فوق وتحت بفاصل مايل",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب"}},
+{l:"c-splitdiag",p:"aubergine",ts:"compact",m:"fade",dur:6,asp:"16:9",name:"مقسوم بميل · باذنجاني",ar:"نصين فوق وتحت بفاصل مايل",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب"}},
+{l:"c-splitdiag",p:"rose",ts:"mega",m:"blur",dur:5,asp:"16:9",name:"مقسوم بميل · وردي غامق",ar:"نصين فوق وتحت بفاصل مايل",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب"}},
+{l:"c-splitdiag",p:"ink",ts:"mega",m:"zoom",dur:4,asp:"16:9",name:"مقسوم بميل · حبري",ar:"نصين فوق وتحت بفاصل مايل",v:{"t1":"المونتاج","t2":"بسرعة وبساطة"}},
+{l:"c-splitdiag",p:"paper",ts:"poster",m:"snap",dur:4,asp:"16:9",name:"مقسوم بميل · ورقي",ar:"نصين فوق وتحت بفاصل مايل",v:{"t1":"الفلاتر","t2":"بجودة عالية"}},
+{l:"c-splitdiag",p:"graphite",ts:"compact",m:"zoom",dur:6,asp:"16:9",name:"مقسوم بميل · جرافيت",ar:"نصين فوق وتحت بفاصل مايل",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب"}},
+{l:"c-splitdiag",p:"rust",ts:"compact",m:"slide",dur:4,asp:"16:9",name:"مقسوم بميل · صدئي",ar:"نصين فوق وتحت بفاصل مايل",v:{"t1":"كروما كي","t2":"في المتصفح على طول"}},
+{l:"c-splitdiag",p:"clay",ts:"mega",m:"zoom",dur:4,asp:"16:9",name:"مقسوم بميل · طيني",ar:"نصين فوق وتحت بفاصل مايل",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة"}},
+{l:"c-splitdiag",p:"grape",ts:"poster",m:"wipe",dur:5,asp:"16:9",name:"مقسوم بميل · عنبري",ar:"نصين فوق وتحت بفاصل مايل",v:{"t1":"قص ودمج","t2":"من غير برامج ولا حساب"}},
+{l:"c-splitdiag",p:"navy",ts:"poster",m:"snap",dur:3,asp:"16:9",name:"مقسوم بميل · كحلي",ar:"نصين فوق وتحت بفاصل مايل",v:{"t1":"المونتاج","t2":"بسرعة وبساطة"}},
+{l:"c-splitdiag",p:"wine",ts:"editorial",m:"pop",dur:6,asp:"16:9",name:"مقسوم بميل · نبيتي",ar:"نصين فوق وتحت بفاصل مايل",v:{"t1":"تظبيط الصوت","t2":"بجودة عالية"}},
+{l:"c-splitdiag",p:"blush",ts:"poster",m:"fade",dur:5,asp:"16:9",name:"مقسوم بميل · وردي",ar:"نصين فوق وتحت بفاصل مايل",v:{"t1":"المونتاج","t2":"بسرعة وبساطة"}},
+{l:"c-splitdiag",p:"snow",ts:"mega",m:"snap",dur:5,asp:"16:9",name:"مقسوم بميل · ثلجي",ar:"نصين فوق وتحت بفاصل مايل",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-splitdiag",p:"olive",ts:"editorial",m:"snap",dur:5,asp:"16:9",name:"مقسوم بميل · زيتوني",ar:"نصين فوق وتحت بفاصل مايل",v:{"t1":"تصدير سريع","t2":"من غير برامج ولا حساب"}},
+{l:"c-splitdiag",p:"ivory",ts:"mega",m:"snap",dur:3,asp:"16:9",name:"مقسوم بميل · عاجي",ar:"نصين فوق وتحت بفاصل مايل",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-splitdiag",p:"sand",ts:"mega",m:"pop",dur:4,asp:"16:9",name:"مقسوم بميل · رملي",ar:"نصين فوق وتحت بفاصل مايل",v:{"t1":"قوالب جاهزة","t2":"في المتصفح على طول"}},
+{l:"c-splitdiag",p:"cream",ts:"editorial",m:"snap",dur:5,asp:"16:9",name:"مقسوم بميل · كريمي",ar:"نصين فوق وتحت بفاصل مايل",v:{"t1":"رفع الجودة","t2":"بسرعة وبساطة"}},
+{l:"e-flow",p:"plum",ts:"mega",m:"slide",dur:4,asp:"16:9",name:"سلسلة أسهم · برقوقي",ar:"خطوات بأسهم بينها",v:{"t1":"خطوات العمل","t4":"جهّز · راجع · نزّل · شارك"}},
+{l:"c-bignum-bg",p:"graphite",ts:"editorial",m:"snap",dur:5,asp:"16:9",name:"رقم خلفي · جرافيت",ar:"رقم ضخم كخلفية والعنوان فوقه",v:{"t6":"72","t1":"أرقام الشهر","t2":"بعد التجربة"}},
+{l:"c-bignum-bg",p:"rust",ts:"poster",m:"blur",dur:5,asp:"16:9",name:"رقم خلفي · صدئي",ar:"رقم ضخم كخلفية والعنوان فوقه",v:{"t6":"64","t1":"نسبة الإنجاز","t2":"مقارنة بالشهر اللي فات"}},
+{l:"c-bignum-bg",p:"clay",ts:"mega",m:"wipe",dur:5,asp:"16:9",name:"رقم خلفي · طيني",ar:"رقم ضخم كخلفية والعنوان فوقه",v:{"t6":"90","t1":"أرقام الشهر","t2":"متوسط الاستخدام"}},
+{l:"c-bignum-bg",p:"grape",ts:"compact",m:"wipe",dur:5,asp:"16:9",name:"رقم خلفي · عنبري",ar:"رقم ضخم كخلفية والعنوان فوقه",v:{"t6":"72","t1":"النتيجة النهائية","t2":"بعد التجربة"}},
+{l:"c-bignum-bg",p:"navy",ts:"editorial",m:"snap",dur:6,asp:"16:9",name:"رقم خلفي · كحلي",ar:"رقم ضخم كخلفية والعنوان فوقه",v:{"t6":"120","t1":"المقارنة","t2":"من ١٠٠ مستخدم"}},
+{l:"c-bignum-bg",p:"wine",ts:"poster",m:"wipe",dur:5,asp:"16:9",name:"رقم خلفي · نبيتي",ar:"رقم ضخم كخلفية والعنوان فوقه",v:{"t6":"120","t1":"أرقام الشهر","t2":"من ١٠٠ مستخدم"}},
+{l:"c-bignum-bg",p:"blush",ts:"mega",m:"blur",dur:4,asp:"16:9",name:"رقم خلفي · وردي",ar:"رقم ضخم كخلفية والعنوان فوقه",v:{"t6":"120","t1":"النتيجة النهائية","t2":"من ١٠٠ مستخدم"}},
+{l:"c-bignum-bg",p:"snow",ts:"compact",m:"fade",dur:6,asp:"16:9",name:"رقم خلفي · ثلجي",ar:"رقم ضخم كخلفية والعنوان فوقه",v:{"t6":"120","t1":"المقارنة","t2":"من ١٠٠ مستخدم"}},
+{l:"c-bignum-bg",p:"olive",ts:"mega",m:"wipe",dur:6,asp:"16:9",name:"رقم خلفي · زيتوني",ar:"رقم ضخم كخلفية والعنوان فوقه",v:{"t6":"64","t1":"الوقت اللي وفّرناه","t2":"مقارنة بالشهر اللي فات"}},
+{l:"c-bignum-bg",p:"ivory",ts:"compact",m:"pop",dur:4,asp:"16:9",name:"رقم خلفي · عاجي",ar:"رقم ضخم كخلفية والعنوان فوقه",v:{"t6":"72","t1":"أرقام الشهر","t2":"بعد التجربة"}},
+{l:"c-bignum-bg",p:"sand",ts:"mega",m:"slide",dur:3,asp:"16:9",name:"رقم خلفي · رملي",ar:"رقم ضخم كخلفية والعنوان فوقه",v:{"t6":"72","t1":"نسبة الإنجاز","t2":"بعد التجربة"}},
+{l:"c-bignum-bg",p:"cream",ts:"mega",m:"fade",dur:4,asp:"16:9",name:"رقم خلفي · كريمي",ar:"رقم ضخم كخلفية والعنوان فوقه",v:{"t6":"90","t1":"الوقت اللي وفّرناه","t2":"متوسط الاستخدام"}},
+{l:"c-bignum-bg",p:"mint",ts:"poster",m:"snap",dur:4,asp:"16:9",name:"رقم خلفي · نعناعي",ar:"رقم ضخم كخلفية والعنوان فوقه",v:{"t6":"120","t1":"أرقام الشهر","t2":"من ١٠٠ مستخدم"}},
+{l:"c-bignum-bg",p:"ocean",ts:"compact",m:"snap",dur:6,asp:"16:9",name:"رقم خلفي · محيطي",ar:"رقم ضخم كخلفية والعنوان فوقه",v:{"t6":"64","t1":"المقارنة","t2":"مقارنة بالشهر اللي فات"}},
+{l:"c-bignum-bg",p:"sky",ts:"poster",m:"zoom",dur:6,asp:"16:9",name:"رقم خلفي · سماوي",ar:"رقم ضخم كخلفية والعنوان فوقه",v:{"t6":"64","t1":"النتيجة النهائية","t2":"مقارنة بالشهر اللي فات"}},
+{l:"c-bignum-bg",p:"forest",ts:"poster",m:"pop",dur:5,asp:"16:9",name:"رقم خلفي · غابة",ar:"رقم ضخم كخلفية والعنوان فوقه",v:{"t6":"72","t1":"الوقت اللي وفّرناه","t2":"بعد التجربة"}},
+{l:"c-bignum-bg",p:"slate",ts:"mega",m:"pop",dur:6,asp:"16:9",name:"رقم خلفي · أردوازي",ar:"رقم ضخم كخلفية والعنوان فوقه",v:{"t6":"90","t1":"الوقت اللي وفّرناه","t2":"متوسط الاستخدام"}},
+{l:"c-bignum-bg",p:"cobalt",ts:"compact",m:"snap",dur:4,asp:"16:9",name:"رقم خلفي · كوبالت",ar:"رقم ضخم كخلفية والعنوان فوقه",v:{"t6":"72","t1":"الوقت اللي وفّرناه","t2":"بعد التجربة"}},
+{l:"c-bignum-bg",p:"mono",ts:"mega",m:"slide",dur:3,asp:"16:9",name:"رقم خلفي · أبيض وأسود",ar:"رقم ضخم كخلفية والعنوان فوقه",v:{"t6":"64","t1":"أرقام الشهر","t2":"مقارنة بالشهر اللي فات"}},
+{l:"c-bignum-bg",p:"electric",ts:"compact",m:"slide",dur:6,asp:"16:9",name:"رقم خلفي · كهربي",ar:"رقم ضخم كخلفية والعنوان فوقه",v:{"t6":"120","t1":"نسبة الإنجاز","t2":"من ١٠٠ مستخدم"}},
+{l:"c-bignum-bg",p:"charcoal",ts:"compact",m:"slide",dur:3,asp:"16:9",name:"رقم خلفي · فحمي",ar:"رقم ضخم كخلفية والعنوان فوقه",v:{"t6":"90","t1":"نسبة الإنجاز","t2":"متوسط الاستخدام"}},
+{l:"c-bignum-bg",p:"plum",ts:"poster",m:"snap",dur:4,asp:"16:9",name:"رقم خلفي · برقوقي",ar:"رقم ضخم كخلفية والعنوان فوقه",v:{"t6":"90","t1":"النتيجة النهائية","t2":"متوسط الاستخدام"}},
+{l:"c-chipstack",p:"electric",ts:"poster",m:"blur",dur:4,asp:"1:1",name:"لافتات متراكبة · كهربي",ar:"لافتتين متراكبتين بميل",v:{"t3":"عرض","t1":"عرض الأسبوع","t2":"٣ ثواني وخلاص"}},
+{l:"c-chipstack",p:"charcoal",ts:"compact",m:"blur",dur:4,asp:"1:1",name:"لافتات متراكبة · فحمي",ar:"لافتتين متراكبتين بميل",v:{"t3":"معلومة","t1":"قوالب جاهزة","t2":"على الموبايل"}},
+{l:"c-chipstack",p:"plum",ts:"mega",m:"rise",dur:4,asp:"1:1",name:"لافتات متراكبة · برقوقي",ar:"لافتتين متراكبتين بميل",v:{"t3":"عرض","t1":"عرض الأسبوع","t2":"بدون تصميم من الأول"}},
+{l:"c-chipstack",p:"teal",ts:"compact",m:"pop",dur:5,asp:"1:1",name:"لافتات متراكبة · فيروزي",ar:"لافتتين متراكبتين بميل",v:{"t3":"معلومة","t1":"معلومة سريعة","t2":"٣ ثواني وخلاص"}},
+{l:"c-chipstack",p:"midnight",ts:"mega",m:"pop",dur:4,asp:"1:1",name:"لافتات متراكبة · ليلي",ar:"لافتتين متراكبتين بميل",v:{"t3":"معلومة","t1":"قوالب جاهزة","t2":"على الموبايل"}},
+{l:"c-chipstack",p:"aubergine",ts:"poster",m:"rise",dur:4,asp:"1:1",name:"لافتات متراكبة · باذنجاني",ar:"لافتتين متراكبتين بميل",v:{"t3":"عرض","t1":"معلومة سريعة","t2":"٣ ثواني وخلاص"}},
+{l:"c-chipstack",p:"rose",ts:"poster",m:"zoom",dur:5,asp:"1:1",name:"لافتات متراكبة · وردي غامق",ar:"لافتتين متراكبتين بميل",v:{"t3":"معلومة","t1":"بوست النهاردة","t2":"اختار وعدّل وصدّر"}},
+{l:"c-chipstack",p:"ink",ts:"compact",m:"wipe",dur:4,asp:"1:1",name:"لافتات متراكبة · حبري",ar:"لافتتين متراكبتين بميل",v:{"t3":"جديد","t1":"عرض الأسبوع","t2":"اختار وعدّل وصدّر"}},
+{l:"c-chipstack",p:"paper",ts:"mega",m:"slide",dur:4,asp:"1:1",name:"لافتات متراكبة · ورقي",ar:"لافتتين متراكبتين بميل",v:{"t3":"جديد","t1":"معلومة سريعة","t2":"بدون تصميم من الأول"}},
+{l:"c-chipstack",p:"graphite",ts:"poster",m:"pop",dur:5,asp:"1:1",name:"لافتات متراكبة · جرافيت",ar:"لافتتين متراكبتين بميل",v:{"t3":"معلومة","t1":"معلومة سريعة","t2":"٣ ثواني وخلاص"}},
+{l:"c-chipstack",p:"rust",ts:"compact",m:"pop",dur:3,asp:"1:1",name:"لافتات متراكبة · صدئي",ar:"لافتتين متراكبتين بميل",v:{"t3":"عرض","t1":"عرض الأسبوع","t2":"على الموبايل"}},
+{l:"c-chipstack",p:"clay",ts:"compact",m:"blur",dur:3,asp:"1:1",name:"لافتات متراكبة · طيني",ar:"لافتتين متراكبتين بميل",v:{"t3":"جديد","t1":"بوست النهاردة","t2":"على الموبايل"}},
+{l:"c-chipstack",p:"grape",ts:"editorial",m:"wipe",dur:6,asp:"1:1",name:"لافتات متراكبة · عنبري",ar:"لافتتين متراكبتين بميل",v:{"t3":"معلومة","t1":"عرض الأسبوع","t2":"اختار وعدّل وصدّر"}},
+{l:"c-chipstack",p:"navy",ts:"compact",m:"pop",dur:6,asp:"1:1",name:"لافتات متراكبة · كحلي",ar:"لافتتين متراكبتين بميل",v:{"t3":"معلومة","t1":"ستوري جديد","t2":"٣ ثواني وخلاص"}},
+{l:"c-chipstack",p:"wine",ts:"compact",m:"rise",dur:5,asp:"1:1",name:"لافتات متراكبة · نبيتي",ar:"لافتتين متراكبتين بميل",v:{"t3":"جديد","t1":"بوست النهاردة","t2":"٣ ثواني وخلاص"}},
+{l:"c-chipstack",p:"blush",ts:"mega",m:"fade",dur:3,asp:"1:1",name:"لافتات متراكبة · وردي",ar:"لافتتين متراكبتين بميل",v:{"t3":"جديد","t1":"قوالب جاهزة","t2":"اختار وعدّل وصدّر"}},
+{l:"c-chipstack",p:"snow",ts:"editorial",m:"rise",dur:4,asp:"1:1",name:"لافتات متراكبة · ثلجي",ar:"لافتتين متراكبتين بميل",v:{"t3":"جديد","t1":"بوست النهاردة","t2":"٣ ثواني وخلاص"}},
+{l:"c-chipstack",p:"olive",ts:"poster",m:"rise",dur:4,asp:"1:1",name:"لافتات متراكبة · زيتوني",ar:"لافتتين متراكبتين بميل",v:{"t3":"جديد","t1":"ستوري جديد","t2":"بدون تصميم من الأول"}},
+{l:"c-chipstack",p:"ivory",ts:"editorial",m:"zoom",dur:4,asp:"1:1",name:"لافتات متراكبة · عاجي",ar:"لافتتين متراكبتين بميل",v:{"t3":"جديد","t1":"معلومة سريعة","t2":"اختار وعدّل وصدّر"}},
+{l:"c-chipstack",p:"sand",ts:"editorial",m:"zoom",dur:5,asp:"1:1",name:"لافتات متراكبة · رملي",ar:"لافتتين متراكبتين بميل",v:{"t3":"جديد","t1":"ستوري جديد","t2":"اختار وعدّل وصدّر"}},
+{l:"c-chipstack",p:"cream",ts:"compact",m:"blur",dur:5,asp:"1:1",name:"لافتات متراكبة · كريمي",ar:"لافتتين متراكبتين بميل",v:{"t3":"جديد","t1":"بوست النهاردة","t2":"بدون تصميم من الأول"}},
+{l:"c-chipstack",p:"mint",ts:"mega",m:"zoom",dur:6,asp:"1:1",name:"لافتات متراكبة · نعناعي",ar:"لافتتين متراكبتين بميل",v:{"t3":"معلومة","t1":"معلومة سريعة","t2":"٣ ثواني وخلاص"}}
+];
+buildFromSpecs(SPECS);
+/* القوالب اللي مش من النظام بتتعامل كنمط قديم (حركة داخلية) */
+TPL.forEach(function(t){ if(!t.pal) t.legacy=1; });
+const DROP=["lowerthird","karaoke","logosting","o-rings","o-spot","o-shards","o-type","o-orbit","o-frame","t-bar","t-stack","t-corner","t-badge","t-vertical","t-quote","t-quote2","c-bar","c-karaoke2","c-fill","c-type","c-list","c-hl","c-side","c-pop","c-clean","c-hash","c-progress","s-steps","s-end","s-logo2","s-feat","s-testi","s-thanks","s-credits","v-stat-row","v-typing2","v-lower3","v-outro","r-hook2","r-link-story","r-story-progress","sq-promo","sq-quote","sq-grid","sq-arrow","r-emoji-row","sq-logo","sq-count","sq-testimonial","r-countdown-story","y-endcard","y-subscribe","y-next","y-progress","y-quote-bar","y-chapters","th-arrow","th-circle","i-glitch","i-lines","i-shape","o-thanks","o-links","o-credits","o-bell","lg-mask","lg-build","lg-orbit","lg-type","pr-single","pr-discount","pr-compare","pr-plan","mt-words","mt-typewriter","mt-highlight","cn-big","cn-three","cn-bar","mp-pin","mp-route","sp-swipe","r-steps","r-spotlight","y-top5","y-timeline","y-table","th-sticker","mt-slideup","mt-swap","mt-outline","bn-line","mp-multi"];
+for (var _i=TPL.length-1;_i>=0;_i--){ if(DROP.indexOf(TPL[_i].id)>-1) TPL.splice(_i,1); }
