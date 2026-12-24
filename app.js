@@ -206,11 +206,12 @@ function pickSection(s, btn) {
   } else { openSection(s); }
 }
 
-function openSection(s, list) {
+function openSection(s, list, inapp) {
   $('#secTitle').textContent = s.ar;
   const items = list || CAT.filter(t => t.sec === s.id);
-  $('#secCount').textContent = items.length + ' أداة';
-  renderSec(s, items);
+  const extra = inapp || [];
+  $('#secCount').textContent = (items.length + extra.length) + ' أداة';
+  renderSec(s, items, extra);
   $('#secPanel').classList.add('on');
   $('#secPanel').setAttribute('aria-hidden', 'false');
 }
@@ -350,14 +351,24 @@ function modeBadge(t) {
   return main + acct;
 }
 
-function renderSec(s, list) {
+function renderSec(s, list, inapp) {
   const wall = $('#wall');
   const items = list || CAT.filter(t => t.sec === s.id);
+  const extra = inapp || [];
   wall.innerHTML = '';
-  if (!items.length) {
+  if (!items.length && !extra.length) {
     wall.innerHTML = '<p class="hint">مفيش نتايج.</p>';
     return;
   }
+  extra.forEach((t, i) => {
+    const el = document.createElement('button');
+    el.className = 'tool inapp';
+    el.type = 'button';
+    el.style.animationDelay = Math.min(i * 18, 500) + 'ms';
+    el.innerHTML = `<span class="goext in">⚡ جوّه ورشة</span><b>${esc(t.ar || t.name)}</b><span>${esc(t.d || '')}</span>`;
+    el.onclick = () => { try { window.WarshaInTools.openTool(t.id); } catch (e) {} };
+    wall.appendChild(el);
+  });
   items.slice(0, 220).forEach((t, i) => {
     /* الكارت بقى لينك حقيقي: دوسة واحدة بتفتح الأداة في تاب جديد (تاتش أو ماوس) */
     const el = document.createElement('a');
@@ -428,6 +439,33 @@ function searchCat(q) {
   out.sort((a, b) => b[0] - a[0]);
   return out.map(x => x[1]);
 }
+/* بحث الأدوات اللي جوّه ورشة: عربي وإنجليزي والـid نفسه (uuid · OCR · JSON · Base64 · GIF · MP4) */
+function searchInapp(q) {
+  const T = (window.WarshaInTools && window.WarshaInTools.TOOLS) || [];
+  const phrase = normAr(q);
+  if (!phrase || !T.length) return [];
+  const terms = phrase.split(' ').filter(Boolean);
+  const out = [];
+  for (const t of T) {
+    const ar = normAr(t.ar), d = normAr(t.d), id = normAr(t.id),
+          hint = normAr(t.hint), cat = normAr(t.cat), ico = normAr(t.ico);
+    const all = ar + ' ' + d + ' ' + id + ' ' + hint + ' ' + cat + ' ' + ico;
+    if (!terms.every(w => all.includes(w))) continue;
+    let sc = 0;
+    if (id === phrase) sc += 900;
+    else if (id.includes(phrase)) sc += 320;
+    if (ar === phrase) sc += 700;
+    else if (ar.includes(phrase)) sc += 260;
+    if (d.includes(phrase)) sc += 90;
+    if (hint.includes(phrase)) sc += 40;
+    if (cat.includes(phrase)) sc += 15;
+    if (t.pin) sc += 25;
+    out.push([sc, t]);
+  }
+  out.sort((a, b) => b[0] - a[0]);
+  return out.map(x => x[1]);
+}
+
 let sTimer;
 $('#search').addEventListener('input', e => {
   clearTimeout(sTimer);
@@ -435,8 +473,9 @@ $('#search').addEventListener('input', e => {
     const q = e.target.value.trim();
     if (!q) { curSec = null; setActive($$('#rail button')[0]); renderHome(); return; }
     const hits = searchCat(q);
+    const inapp = searchInapp(q);
     const sec = { id: 'search', ar: 'نتايج البحث' };
-    openSection(sec, hits);
+    openSection(sec, hits, inapp);
   }, 180);
 });
 
