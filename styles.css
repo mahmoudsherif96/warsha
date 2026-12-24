@@ -663,3 +663,9 @@ html[data-theme="light"] .boot-sub,html[data-theme="light"] .boot-tag,html[data-
 html[data-theme="light"] .boot-foot{color:#6B7280}
 html[data-theme="light"] .enter-btn{background:#14171A;color:#fff;border-color:#14171A;box-shadow:0 18px 40px -26px rgba(20,23,26,.8)}
 html[data-theme="light"] .enter-btn:hover{background:#0F6B5C;border-color:#0F6B5C}
+/* بحث الفلاتر */
+.lut-q{width:100%;margin:0 0 8px;padding:9px 12px;border-radius:10px;font-family:inherit;font-size:12.5px;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--ink);outline:none}
+.lut-q:focus{border-color:var(--brass)}
+html[data-theme="light"] .lut-q{background:#fff;border-color:rgba(20,23,26,.16);color:#14171A}
+.luts{contain:layout style}
