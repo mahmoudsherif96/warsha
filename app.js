@@ -91,20 +91,9 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeDrawer(); closePanel(); closeFeats(); }
 });
 
-/* أول مرة في الجلسة: الدخول سينمائي تلقائي (نجوم بسرعة الضوء ← وميض ← الشبكة بتتكوّن)
-   بيبدأ لحظة ما المشهد يبقى جاهز — مفيش انتظار ثابت */
-if (!INTRO_SEEN) {
-  const b = $('#boot');
-  b.classList.add('boot-auto');
-  const go = () => { if (!b.classList.contains('gone')) enter(false); };
-  if (window.WarshaRoom && window.WarshaRoom.ok) go();
-  else window.addEventListener('warsha:ready', go, { once: true });
-  setTimeout(() => {
-    if (b.classList.contains('gone')) return;
-    if (window.WarshaRoom && window.WarshaRoom.ok) return;
-    renderFallback(); enter(true);
-  }, 4000);
-}
+/* دخول فوري: الشبكة المسطحة هي أول حاجة بتترسم. مفيش مشهد ولا انتظار ولا حركة. */
+try { renderFallback(); } catch (e) {}
+try { enter(true); } catch (e) {}
 
 document.addEventListener('mousemove', e => {
   document.documentElement.style.setProperty('--mx', e.clientX + 'px');
