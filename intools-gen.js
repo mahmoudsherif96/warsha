@@ -65,10 +65,29 @@
     return t;
   }
 
+  /* قص شريط لوجو الخدمة اللي بيتطبع في الركن تحت يمين */
+  async function stripLogo(blob) {
+    const bm = await createImageBitmap(blob);
+    const band = Math.min(Math.round(bm.height * 0.12), Math.max(34, Math.round(bm.height * 0.055)));
+    const h2 = bm.height - band;
+    const c = document.createElement('canvas');
+    c.width = bm.width; c.height = h2;
+    c.getContext('2d').drawImage(bm, 0, 0, bm.width, h2, 0, 0, bm.width, h2);
+    const out = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.95));
+    return { blob: out, w: c.width, h: h2, band: band };
+  }
+  async function upscaleBlob(blob, scale, onp) {
+    const fd = new FormData();
+    fd.append('file', blob, 'gen.jpg');
+    fd.append('scale', String(scale));
+    const data = await cuRun('upscale-image', fd, onp, 'التكبير');
+    return await cuBlob(data);
+  }
+
   add({
     id: 'gen-image', cat: 'gen', ar: 'نص → صورة', ico: '✨',
     d: 'اكتب وصف بأي لغة، والتطبيق يولّد صورة وينزّلها JPG — كله جوّه ورشة.',
-    hint: 'التوليد على خدمة Pollinations المجانية: من غير مفتاح ومن غير حساب. حدودها: صورة واحدة كل ~٤٥ ثانية، وأكبر مقاس ~٧٦٨ بكسل في الاتجاهين، وفيها لوجو صغير من الخدمة في الركن. أول صورة بتاخد ٤–١٥ ثانية.',
+    hint: 'التوليد على خدمة Pollinations المجانية: من غير مفتاح ومن غير حساب. حدودها: صورة واحدة كل ~٤٥ ثانية، وأكبر مقاس ~٧٦٨ بكسل في الاتجاهين (ده سقف الخدمة المجانية — مفيش خدمة مجانية بدون مفتاح بتطلع أكبر). التطبيق بيقص شريط لوجو الخدمة أوتوماتيك، ولو عايز دقة أعلى اختار «×٢» أو «×٤» — بيتكبّر بموديل Real-ESRGAN مجاني بعد التوليد.',
     why: 'موديل توليد صور — مفيش نسخة «عادية» في المتصفح بتولّد صورة من نص. الخدمة مجانية ومفتوحة للمتصفح.',
     modes: ['ai'],
     inputs: [
@@ -76,7 +95,8 @@
       { k: 'size', t: 'select', label: 'المقاس', val: '768x1024', opts: [['768x768', 'مربع ١:١'], ['768x1024', 'طولي ٣:٤'], ['576x1024', 'ستوري ٩:١٦'], ['1024x576', 'عرضي ١٦:٩'], ['1024x768', 'أفقي ٤:٣']] },
       { k: 'style', t: 'select', label: 'الستايل', val: '', opts: [['', 'زي ما هو'], ['cinematic photo, shallow depth of field, warm lighting, high detail', 'سينمائي'], ['clean studio product photo, soft shadows, seamless background', 'استوديو'], ['3d render, soft clay materials, pastel colors', 'ثري دي'], ['flat vector illustration, bold shapes, limited palette', 'فيكتور'], ['oil painting, visible brush strokes, rich texture', 'لوحة زيتية']] },
       { k: 'enhance', t: 'select', label: 'تحسين الوصف بالذكاء قبل التوليد', val: '0', opts: [['0', 'لأ — استخدم كلامي زي ما هو'], ['1', 'أيوه — الموديل يكتب وصف إنجليزي أدق']] },
-      { k: 'seed', t: 'number', label: 'Seed (٠ = عشوائي كل مرة)', val: 0, min: 0, max: 999999 }
+      { k: 'seed', t: 'number', label: 'Seed (٠ = عشوائي كل مرة)', val: 0, min: 0, max: 999999 },
+      { k: 'quality', t: 'select', label: 'الدقة النهائية', val: '1', opts: [['1', 'عادي — أسرع'], ['2', 'أعلى ×٢ (تكبير بالذكاء)'], ['4', 'أعلى ×٤ (تكبير بالذكاء)']] }
     ],
     async run(ctx) {
       const idea = String(ctx.opts.prompt || '').trim();
@@ -89,12 +109,23 @@
       if (ctx.opts.enhance === '1') used = await enhancePrompt(idea, ctx.progress);
       if (ctx.opts.style) used = used + ', ' + ctx.opts.style;
       ctx.progress(0.25, 'بنولّد الصورة… (٤–١٥ ث)');
-      const blob = await polImage(used, w, h, seed, ctx.progress);
-      let dims = '—';
-      try { const bm = await createImageBitmap(blob); dims = bm.width + '×' + bm.height; } catch (e) {}
+      const raw = await polImage(used, w, h, seed, ctx.progress);
+      ctx.progress(0.7, 'بنشيل لوجو الخدمة…');
+      let cut;
+      try { cut = await stripLogo(raw); } catch (e) { cut = { blob: raw, w: 0, h: 0, band: 0 }; }
+      let out = cut.blob, dims = cut.w + '×' + cut.h, up = 'بدون';
+      const q = +(ctx.opts.quality || 1);
+      if (q > 1) {
+        try {
+          ctx.progress(0.78, 'بنكبّر بدقة ×' + q + '… (٥–٢٥ ث)');
+          const big = await upscaleBlob(out, q, ctx.progress);
+          const bm2 = await createImageBitmap(big);
+          out = big; dims = bm2.width + '×' + bm2.height; up = '×' + q;
+        } catch (e) { up = 'فشل التكبير — سايب الصورة زي ما هي'; }
+      }
       return {
-        blob, name: 'warsha-ai-' + seed + '.jpg',
-        info: { 'المقاس': dims, 'الحجم': kb(blob.size), 'seed': seed, 'الوصف المستخدم': used.slice(0, 160) }
+        blob: out, name: 'warsha-ai-' + seed + '.jpg',
+        info: { 'المقاس': dims, 'الحجم': kb(out.size), 'seed': seed, 'التكبير': up, 'الوصف المستخدم': used.slice(0, 140) }
       };
     }
   });
@@ -210,12 +241,18 @@
 
   /* ---------------- CleverUtils: أدوات AI مجانية ---------------- */
   async function cuRun(slug, form, onp, label) {
+    const ac = new AbortController();
+    const killer = setTimeout(() => { try { ac.abort(); } catch (e) {} }, 95000);
     const go = async () => {
-      try { return await fetch(CU + '/tools/' + slug, { method: 'POST', body: form }); }
+      try { return await fetch(CU + '/tools/' + slug, { method: 'POST', body: form, signal: ac.signal }); }
       catch (e) {
+        if (e && e.name === 'AbortError') throw new Error('الخدمة اتأخرت أكتر من ٩٥ ثانية — جرّب تاني أو جرّب مقاس أصغر.');
         await sleep(1500);
-        try { return await fetch(CU + '/tools/' + slug, { method: 'POST', body: form }); }
-        catch (e2) { throw new Error('مفيش اتصال بالخدمة — اتأكد من النت وجرّب تاني.'); }
+        try { return await fetch(CU + '/tools/' + slug, { method: 'POST', body: form, signal: ac.signal }); }
+        catch (e2) {
+          if (e2 && e2.name === 'AbortError') throw new Error('الخدمة اتأخرت أكتر من ٩٥ ثانية — جرّب تاني.');
+          throw new Error('مفيش اتصال بالخدمة — اتأكد من النت وجرّب تاني.');
+        }
       }
     };
     let r = await go();
@@ -228,6 +265,7 @@
     }
     let j = null;
     try { j = await r.json(); } catch (e) {}
+    clearTimeout(killer);
     if (!r.ok || !j || !j.data) {
       const msg = (j && j.error && j.error.message) || ('HTTP ' + r.status);
       throw new Error(label + ' فشلت: ' + msg);
@@ -237,9 +275,16 @@
   async function cuBlob(data) {
     const url = (data.output && data.output.url) || data.url;
     if (!url) throw new Error('مفيش ملف ناتج في رد الخدمة.');
-    const r = await fetch(url);
-    if (!r.ok) throw new Error('مش قادر أنزّل الناتج (HTTP ' + r.status + ').');
-    return await r.blob();
+    const ac = new AbortController();
+    const killer = setTimeout(() => { try { ac.abort(); } catch (e) {} }, 80000);
+    try {
+      const r = await fetch(url, { signal: ac.signal });
+      if (!r.ok) throw new Error('مش قادر أنزّل الناتج (HTTP ' + r.status + ').');
+      return await r.blob();
+    } catch (e) {
+      if (e && e.name === 'AbortError') throw new Error('تنزيل الناتج اتأخر أكتر من 80 ثانية — جرّب تاني.');
+      throw e;
+    } finally { clearTimeout(killer); }
   }
 
   add({
@@ -295,9 +340,9 @@
   });
 
   add({
-    id: 'gen-inpaint', cat: 'gen', ar: 'شيل حاجة من الصورة بالذكاء', ico: '⌫',
-    d: 'اسحب مربع على الحاجة اللي عايز تشيلها (علامة، شخص، حاجة غريبة)، والموديل يرمّم مكانها.',
-    hint: 'موديل ترميم LaMa على خدمة مجانية مفتوحة: ' + net + ' اسحب المربع على العلامة بالظبط — المربع الأكبر شوية بيدي نتيجة أنضف من الأصغر أوي.',
+    id: 'gen-inpaint', cat: 'gen', ar: 'شيل علامة مائية — AI (صورة)', ico: '⌫',
+    d: 'اسحب مربع على العلامة المائية أو أي حاجة عايز تشيلها، وموديل LaMa يمسحها ويرمّم مكانها.',
+    hint: 'دي النسخة الـAI: موديل ترميم LaMa على خدمة مجانية مفتوحة (' + net + ') — اسحب المربع على العلامة بالظبط، والمربع الأكبر شوية بيدي نتيجة أنضف. للشغل بدون موديل فيه أداة «شيل علامة من صورة» المحلية في قسم الصور.',
     why: 'موديل ترميم حقيقي (LaMa) — نسخة المتصفح ٢٠٧ ميجا ومش عملية على الموبايل، فالبديل هنا سيرفر مجاني.',
     modes: ['ai'],
     inputs: [
