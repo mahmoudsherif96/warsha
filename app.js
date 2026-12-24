@@ -120,6 +120,7 @@ document.addEventListener('mousemove', e => {
   function paint(t) {
     root.setAttribute('data-theme', t);
     if (meta) meta.setAttribute('content', t === 'dark' ? '#0a0e22' : '#FBFBF9');
+    try { window.dispatchEvent(new CustomEvent('warsha:theme', { detail: t })); } catch (e) {}
     if (btn) {
       btn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
       btn.innerHTML = t === 'dark' ? '<i>☾</i><span>أسود</span>' : '<i>☀</i><span>أبيض</span>';
