@@ -64,9 +64,9 @@
     hint: 'الفلاتر biquad حقيقية بتتنفّذ على العينات — التغيير مسموع فورًا في الناتج، ومفيش أي سيرفر.',
     inputs: [
       { k: 'file', t: 'audio', label: 'الملف' },
-      { k: 'low', t: 'range', label: 'التخين dB', min: -18, max: 18, val: 0, step: 1 },
+      { k: 'low', t: 'range', label: 'التخين dB', min: -18, max: 18, val: 3, step: 1 },
       { k: 'mid', t: 'range', label: 'الوسط dB', min: -18, max: 18, val: 0, step: 1 },
-      { k: 'high', t: 'range', label: 'الحدة dB', min: -18, max: 18, val: 0, step: 1 },
+      { k: 'high', t: 'range', label: 'الحدة dB', min: -18, max: 18, val: 2, step: 1 },
     ],
     async run(ctx) {
       const a = await decodeAudio(ctx.files.file);
