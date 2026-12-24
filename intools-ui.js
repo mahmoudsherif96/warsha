@@ -71,7 +71,8 @@
   .itw-note{font-size:.72rem;opacity:.7;margin:6px 0 0}
   .itw-field{margin:10px 0}
   .itw-field label{display:block;font-size:.76rem;opacity:.75;margin-bottom:5px}
-  .itw-field input[type=text],.itw-field input[type=number],.itw-field select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line,#2a3358);background:rgba(255,255,255,.04);color:inherit;font:inherit}
+  .itw-field input[type=text],.itw-field input[type=number],.itw-field select,.itw-field textarea{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line,#2a3358);background:rgba(255,255,255,.04);color:inherit;font:inherit}
+  .itw-field textarea{min-height:84px;resize:vertical;line-height:1.6}
   .itw-field input[type=range]{width:100%}
   .itw-field input[type=color]{width:52px;height:34px;border:1px solid var(--line,#2a3358);border-radius:8px;background:none}
   .itw-drop{display:block;border:1px dashed #4b5a8c;border-radius:12px;padding:14px;text-align:center;font-size:.8rem;opacity:.85;cursor:pointer}
@@ -302,6 +303,10 @@
       } else if (inp.t === 'number') {
         f.innerHTML = lab + `<input type="number" min="${inp.min != null ? inp.min : ''}" max="${inp.max != null ? inp.max : ''}" step="${inp.step || 1}" value="${state.opts[inp.k] != null ? state.opts[inp.k] : (inp.val != null ? inp.val : 0)}">`;
         const el = f.querySelector('input');
+        el.oninput = () => { state.opts[inp.k] = el.value; };
+      } else if (inp.t === 'textarea') {
+        f.innerHTML = lab + `<textarea rows="${inp.rows || 4}" placeholder="${esc(inp.ph || '')}">${esc(state.opts[inp.k] || '')}</textarea>`;
+        const el = f.querySelector('textarea');
         el.oninput = () => { state.opts[inp.k] = el.value; };
       } else if (inp.t === 'text') {
         f.innerHTML = lab + `<input type="text" value="${esc(state.opts[inp.k] || '')}" placeholder="${esc(inp.ph || '')}">`;
