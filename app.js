@@ -111,6 +111,38 @@ document.addEventListener('mousemove', e => {
   document.documentElement.style.setProperty('--my', e.clientY + 'px');
 });
 
+/* ---------- الثيم: أبيض / أسود ---------- */
+(function theme() {
+  const KEY = 'warsha.theme.v1';
+  const root = document.documentElement;
+  const btn = document.getElementById('themeBtn');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  function paint(t) {
+    root.setAttribute('data-theme', t);
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#0a0e22' : '#FBFBF9');
+    if (btn) {
+      btn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
+      btn.innerHTML = t === 'dark' ? '<i>☾</i><span>أسود</span>' : '<i>☀</i><span>أبيض</span>';
+      btn.title = t === 'dark' ? 'بدّل للفاتح' : 'بدّل للغامق';
+    }
+  }
+  paint(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+  if (btn) btn.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    paint(next);
+    try { localStorage.setItem(KEY, next); } catch (e) {}
+  });
+  if (window.matchMedia) {
+    try {
+      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+        let saved = null;
+        try { saved = localStorage.getItem(KEY); } catch (err) {}
+        if (!saved) paint(e.matches ? 'dark' : 'light');
+      });
+    } catch (e) {}
+  }
+})();
+
 /* ---------- load ---------- */
 async function loadData() {
   try {
