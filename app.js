@@ -713,9 +713,14 @@ $('#eGo').onclick = async () => {
       if (eVideo.readyState < 1) {
         await new Promise(r => { eVideo.onloadedmetadata = r; setTimeout(r, 3000); });
       }
-      const dur = (c.dur && isFinite(c.dur)) ? c.dur : (eVideo.duration || 0);
-      const st = Math.min(dur, (+$('#tStart').value / 100) * dur || 0);
-      const en = Math.min(dur, (+$('#tEnd').value / 100) * dur || dur);
+      /* المدة ممكن تطلع Infinity (بلوب من MediaRecorder) — لازم رقم محدود وإلا التصدير يعلّق */
+      let dur = (c.dur && isFinite(c.dur) && c.dur > 0) ? c.dur : 0;
+      if (!dur) dur = (isFinite(eVideo.duration) && eVideo.duration > 0) ? eVideo.duration : 0;
+      if (!dur) dur = 5;
+      let st = Math.min(dur, (+$('#tStart').value / 100) * dur || 0);
+      let en = Math.min(dur, (+$('#tEnd').value / 100) * dur || dur);
+      if (!isFinite(en) || en <= st) en = Math.min(dur, st + 5);
+      if (!isFinite(en) || en <= st) { st = 0; en = 5; }
       /* تشغيل حقيقي مُوقَّت: الصوت بيوصل للـrecorder، والمدة بتطابق المقطع المقصوص.
          لو المتصفح رفض التشغيل (autoplay) بنرجع لسحب الفريمات بالـseek (فيديو بدون صوت). */
       eVideo.muted = false; eVideo.volume = 1;
@@ -725,12 +730,14 @@ $('#eGo').onclick = async () => {
             await eVideo.play(); played = true; } catch (e) { played = false; }
       const fps = 24;
       if (played) {
-        const targetDur = Math.max(0.2, (en - st) / (ed.speed || 1));
+        let targetDur = Math.max(0.2, (en - st) / (ed.speed || 1));
+        if (!isFinite(targetDur)) targetDur = 5;
         const t0 = performance.now();
         let f = 0;
         while (true) {
           const el = (performance.now() - t0) / 1000;
           if (el >= targetDur || eVideo.ended) break;
+          if (el > targetDur + 6) break;                  /* حرس: مستحيل نعلّق أكتر من كده */
           applyBlend(eVideo.currentTime, st);
           drawEditorFrame();
           f++;
@@ -749,7 +756,7 @@ $('#eGo').onclick = async () => {
           }
         }
       } else {
-        const frames = Math.max(2, Math.round(((en - st) / (ed.speed || 1)) * fps));
+        const frames = Math.min(30 * 120, Math.max(2, Math.round(((en - st) / (ed.speed || 1)) * fps)));
         for (let f = 0; f < frames; f++) {
           const tt = st + (en - st) * (f / frames);
           eVideo.currentTime = tt;
