@@ -63,7 +63,7 @@ function palette() {
     bg: '#FAFAFA', fog: '#F0F0F0', fogD: 0.0018, exp: 1.0,
     amb: '#ffffff', ambI: 2.1, key: '#ffffff', keyI: 180, rimA: '#e8e8e8', rimAI: 70, rimB: '#f0f0f0', rimBI: 60,
     star: '#B4B4B4', starO: 0.35, blend: B,
-    nebO: 0.05, sun: '#111111', glowO: 0.05, coronaO: 0.04, halo: '#111111', haloO: 0.16,
+    nebO: 0.0, sun: '#111111', glowO: 0.05, coronaO: 0.04, halo: '#111111', haloO: 0.16,
     emi: 0.12, pglowO: 0.05, ringO: 0.22,
     rock: '#C4C4C4', rockEmi: '#8E8E8E',
     dust: '#9E9E9E', dustO: 0.22,
@@ -72,7 +72,7 @@ function palette() {
     bg: '#050505', fog: '#0A0A0A', fogD: 0.0032, exp: 1.35,
     amb: '#ffffff', ambI: 1.25, key: '#ffffff', keyI: 300, rimA: '#bdbdbd', rimAI: 120, rimB: '#e6e6e6', rimBI: 110,
     star: '#EDEDED', starO: 0.85, blend: A,
-    nebO: 0.07, sun: '#FFFFFF', glowO: 0.20, coronaO: 0.12, halo: '#FFFFFF', haloO: 0.30,
+    nebO: 0.035, sun: '#FFFFFF', glowO: 0.20, coronaO: 0.12, halo: '#FFFFFF', haloO: 0.30,
     emi: 0.22, pglowO: 0.10, ringO: 0.40,
     rock: '#6E6E6E', rockEmi: '#3A3A3A',
     dust: '#DADADA', dustO: 0.45,
@@ -135,6 +135,8 @@ function build() {
   (LITE ? nebs.slice(0, 2) : nebs).forEach(([a, b, s, x, z]) => {
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex(a, b), transparent: true, opacity: P.nebO, blending: P.blend, depthWrite: false }));
     sp.scale.set(s, s, 1); sp.position.set(x, (Math.random() - 0.5) * 40, z);
+    sp.visible = !P.light;
+    if (!P.light) sp.material.color.set('#D8D8D8');
     scene.add(sp); nebulas.push(sp);
   });
 
@@ -558,7 +560,13 @@ function applyTheme() {
     else { l.color.set(P.rimB); l.intensity = P.rimBI; }
   });
   if (stars) { stars.material.color.set(P.star); stars.material.opacity = P.starO; stars.material.blending = P.blend; stars.material.needsUpdate = true; }
-  nebulas.forEach(sp => { sp.material.opacity = P.nebO; sp.material.blending = P.blend; sp.material.needsUpdate = true; });
+  nebulas.forEach(sp => {
+    sp.visible = !P.light;
+    sp.material.opacity = P.nebO;
+    sp.material.blending = P.blend;
+    if (!P.light) sp.material.color.set('#D8D8D8');
+    sp.material.needsUpdate = true;
+  });
   if (sun) sun.material.color.set(P.sun);
   if (sunGlow) { sunGlow.material.opacity = P.glowO; sunGlow.material.blending = P.blend; sunGlow.material.needsUpdate = true; }
   if (coronaSprite) { coronaSprite.material.opacity = P.coronaO; coronaSprite.material.blending = P.blend; coronaSprite.material.needsUpdate = true; }
