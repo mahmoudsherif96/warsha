@@ -738,16 +738,14 @@ $('#eGo').onclick = async () => {
       } catch (e) { played = false; }
       const fps = 24;
       if (played) {
-        /* الدقة: بنقف على وقت الفيديو نفسه (en) مش على الساعة، وبنقفل التسجيل فورًا —
-           الـ«لحاق» القديم كان بيزوّد فريمات زيادة فالمدة تطلع أطول من المطلوب */
-        const stopAt = Math.max(st + 0.05, en - 0.11);   /* تعويض ~٠.١ث بين بداية التسجيل وبداية الحركة */
-        const guardMs = Math.max(4000, (en - st) * 1000 * 2 + 6000);
+        /* الدقة: التسجيل بيوقّت بالساعة الحقيقية، فبنقف بساعة الحائط عند المدة المطلوبة
+           (ناقص ~٠.١ث هي الفرق بين بداية التسجيل وبداية الحركة) */
+        const targetDur = Math.max(0.15, (en - st) / (ed.speed || 1) - 0.1);
         const t0 = performance.now();
-        while (eVideo.currentTime < stopAt && !eVideo.ended) {
+        while (performance.now() - t0 < targetDur * 1000 && !eVideo.ended) {
           applyBlend(eVideo.currentTime, st);
           drawEditorFrame();
           await new Promise(r => setTimeout(r, 1000 / fps));
-          if (performance.now() - t0 > guardMs) break;
         }
         eVideo.pause();
       } else {
