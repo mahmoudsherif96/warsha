@@ -942,7 +942,7 @@ $('#eGo').onclick = async () => {
       if (played) {
         /* الدقة: التسجيل بيوقّت بالساعة الحقيقية، فبنقف بساعة الحائط عند المدة المطلوبة
            (ناقص ~٠.١ث هي الفرق بين بداية التسجيل وبداية الحركة) */
-        const targetDur = Math.max(0.15, (en - st) / (ed.speed || 1) - 0.06);   /* تعويض امتداد الفريم الأخير */
+        const targetDur = Math.max(0.15, (en - st) / (ed.speed || 1) - 0.015);   /* تعويض امتداد الفريم الأخير */
         const t0 = performance.now();
         while (performance.now() - t0 < targetDur * 1000 && !eVideo.ended) {
           applyBlend(eVideo.currentTime, st);
