@@ -824,3 +824,9 @@ html[data-theme="dark"] #search::placeholder{color:rgba(255,255,255,.74);opacity
 html[data-theme="light"] #room3d{background:linear-gradient(180deg,#FFFFFF 0%,#F3F3F3 55%,#EDEDED 100%)!important;box-shadow:none!important}
 /* ضمانة أخيرة: أي لون فاضل جوه كانفس الأوضة في الفاتح يتصفّر — رمادي 100% */
 html[data-theme="light"] #room3d{filter:grayscale(1) contrast(1.02) brightness(1.01)}
+/* ============ أداء: مفيش حركة ولا تأثيرات غالية على الموبايل ============ */
+#boot{display:none!important}
+*,*::before,*::after{animation:none!important;transition:none!important;will-change:auto!important}
+.topbar,.studios,.panel,.panel-head,.drawer-card,.sec-panel,.card,.fb-card,.tool,.holo{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.fb-card,.tool,.card,.holo,.st-btn,.rail button{transform:none!important}
+.grain,.lamp,.beam,.vignette,#sparks,#flash,#holoLayer{display:none!important}
