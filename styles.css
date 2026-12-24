@@ -830,3 +830,8 @@ html[data-theme="light"] #room3d{filter:grayscale(1) contrast(1.02) brightness(1
 .topbar,.studios,.panel,.panel-head,.drawer-card,.sec-panel,.card,.fb-card,.tool,.holo{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .fb-card,.tool,.card,.holo,.st-btn,.rail button{transform:none!important}
 .grain,.lamp,.beam,.vignette,#sparks,#flash,#holoLayer{display:none!important}
+/* الموبايل: زرار التصدير يفضل ظاهر تحت — مش محتاج تمرير طويل عشان توصله */
+@media (max-width:640px){
+  #eGo{position:sticky;bottom:10px;z-index:6}
+  #eGo.cta.wide{box-shadow:0 8px 22px -12px rgba(0,0,0,.45)}
+}
