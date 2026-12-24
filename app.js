@@ -80,7 +80,7 @@ const enter = (fast) => {
   $('#boot').classList.add('gone');
   $('#app').classList.add('on');
   $('#app').setAttribute('aria-hidden', 'false');
-  if (window.WarshaRoom) window.WarshaRoom.enter(fast === true);
+  if (window.WarshaRoom && window.WarshaRoom.ok) window.WarshaRoom.enter(fast === true);
   try { sessionStorage.setItem('warsha.intro.v1', '1'); } catch (e) {}
   setTimeout(() => { $('#boot').style.display = 'none'; }, 1200);
 };
