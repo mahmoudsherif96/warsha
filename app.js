@@ -148,7 +148,7 @@ document.addEventListener('mousemove', e => {
 async function loadData() {
   try {
     /* no-store: من غير كاش المتصفح، عشان الكتالوج الجديد يوصل فورًا */
-    CAT = await (await fetch('catalog.json?v=18', { cache: 'no-store' })).json();
+    CAT = await (await fetch('catalog.json?v=19', { cache: 'no-store' })).json();
   } catch (e) { CAT = []; }
   pushCounts();
   try {
