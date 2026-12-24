@@ -722,12 +722,16 @@ $('#eGo').onclick = async () => {
       if (played) {
         const targetDur = Math.max(0.2, (en - st) / (ed.speed || 1));
         const t0 = performance.now();
+        let f = 0;
         while (true) {
           const el = (performance.now() - t0) / 1000;
           if (el >= targetDur || eVideo.ended) break;
           applyBlend(eVideo.currentTime, st);
           drawEditorFrame();
-          await new Promise(r => setTimeout(r, 1000 / fps));
+          f++;
+          /* إيقاع بالفريم مش بنوم ثابت: ٢٤ فريم/ث بالظبط */
+          const wait = t0 + (f * 1000 / fps) - performance.now();
+          await new Promise(r => setTimeout(r, Math.max(0, wait)));
         }
         eVideo.pause();
         if (eVideo.currentTime < en - 0.05) {          // كمل بالـseek لو وقف بدري
