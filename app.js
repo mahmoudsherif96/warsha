@@ -218,6 +218,7 @@ function openSection(s, list, inapp) {
 
 window.Warsha = {
   onSection(id) { const s = SECS.find(x => x.id === id); if (s) openSection(s); },
+  onGroup(id) { const g = GROUPS.find(x => x.id === id); if (g) openGroup(g); },
   onBack() { closeSection(); }
 };
 
@@ -434,11 +435,20 @@ function searchCat(q) {
     if (terms.every(term => all.includes(term))) s += 160;   // كل كلمات البحث موجودة
     s += hit * 9;
     s -= Math.min(26, name.length / 5);
-    out.push([s, t]);
+    out.push([s, t, all]);
   }
   out.sort((a, b) => b[0] - a[0]);
-  return out.map(x => x[1]);
+  const strict = out.filter(x => strictMatch(x[2], terms));
+  const list = strict.length ? strict : out;
+  return list.map(x => x[1]);
 }
+/* مطابقة على حدود الكلمة: «ocr» ما تطابقش جوه «audiocraft» */
+function tokensOf(x) { return String(x || '').split(' ').filter(Boolean); }
+function strictMatch(all, terms) {
+  const tk = tokensOf(all);
+  return terms.every(term => tk.some(tok => tok === term || tok.startsWith(term)));
+}
+
 /* بحث الأدوات اللي جوّه ورشة: عربي وإنجليزي والـid نفسه (uuid · OCR · JSON · Base64 · GIF · MP4) */
 function searchInapp(q) {
   const T = (window.WarshaInTools && window.WarshaInTools.TOOLS) || [];
@@ -460,10 +470,11 @@ function searchInapp(q) {
     if (hint.includes(phrase)) sc += 40;
     if (cat.includes(phrase)) sc += 15;
     if (t.pin) sc += 25;
-    out.push([sc, t]);
+    out.push([sc, t, all]);
   }
   out.sort((a, b) => b[0] - a[0]);
-  return out.map(x => x[1]);
+  const strict2 = out.filter(x => strictMatch(x[2], terms));
+  return (strict2.length ? strict2 : out).map(x => x[1]);
 }
 
 let sTimer;
