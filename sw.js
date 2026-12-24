@@ -3,7 +3,7 @@ const V = 'warsha-v4';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './room.js', './studios.js',
   './catalog.json', './features.json', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png',
-  './apple-touch-icon.png',
+  './apple-touch-icon.png', './favicon.ico',
   /* الصفحات التانية: عشان التطبيق يفتح أوفلاين كامل مش الرئيسية بس */
   './atlas.html', './tools.html', './atlas-v4.html',
   './templates.html', './templates-v2.html', './templates.js', './templates-app2.js', './templates-packs.js'];
