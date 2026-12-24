@@ -223,6 +223,20 @@
     x.textAlign = 'start'; x.direction = 'ltr';
   }
 
+  /* قص حوالين الموضوع بنسبة عرض/ارتفاع مطلوبة (بالبكسل) */
+  function cropAround(box, W, H, aspectPx) {
+    const aN = Math.max(0.05, aspectPx * H / W);
+    let cw = Math.min(1, Math.max(box.w, box.h * aN) * 1.1);
+    let ch = cw / aN;
+    if (ch > 1) { ch = 1; cw = Math.min(1, ch * aN); }
+    const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+    return {
+      x: Math.min(1 - cw, Math.max(0, cx - cw / 2)),
+      y: Math.min(1 - ch, Math.max(0, cy - ch / 2)),
+      w: cw, h: ch
+    };
+  }
+
   /* ---------------- الأدوات ---------------- */
   const TOOLS = [];
   const add = t => { TOOLS.push(t); return t; };
@@ -282,7 +296,9 @@
   add({
     id: 'img-resize', cat: 'image', ar: 'قص وتدوير وتغيير مقاس', ico: '⤢',
     d: 'تدوير ٩٠/١٨٠/٢٧٠، قص نسبة من الصورة، وتحديد عرض/ارتفاع جديد.',
-    hint: 'القص بيتحدد بنسب من الصورة (٠ لـ١) — تقدّر تكتبها أو تجرّب قيم لحد ما تظبط.',
+    hint: 'القص بيتحدد بنسب من الصورة (٠ لـ١). الوضع الذكي بيلاقي الوش/العنصر بموديل MODNet ويقصّ حواليه هوتوماتيك بدل ما تحزر النسب. الذكي بيشتغل من غير تدوير (القص على الصورة الأصلية).',
+    modes: ['normal', 'ai'],
+    ai: { model: 'bg' },
     inputs: [
       { k: 'file', t: 'image', label: 'الصورة' },
       { k: 'rotate', t: 'select', label: 'تدوير', opts: [['0', 'بدون'], ['90', '٩٠° يمين'], ['180', '١٨٠°'], ['270', '٢٧٠°']], val: '0' },
@@ -293,20 +309,35 @@
     ],
     async run(ctx) {
       const bm = await bitmap(ctx.files.file);
+      let crop = ctx.opts.crop || { x: 0, y: 0, w: 1, h: 1 };
+      let rot = +ctx.opts.rotate || 0;
+      let extra = {};
+      if (ctx.mode === 'ai') {
+        const sb = await T.AI.subjectBox(bm, ctx.progress);
+        if (!sb.empty) {
+          const ow = +ctx.opts.outW || 0, oh = +ctx.opts.outH || 0;
+          const aspect = (ow && oh) ? ow / oh : 1;
+          crop = cropAround(sb.box, bm.width, bm.height, aspect);
+          rot = 0;
+          extra = { subject: [sb.box.x, sb.box.y, sb.box.w, sb.box.h].map(v => +v.toFixed(3)), coverage: +(sb.coverage * 100).toFixed(1) };
+        }
+      }
       const r = await call('img.transform', {
-        bitmap: bm, rotate: +ctx.opts.rotate || 0, crop: ctx.opts.crop || { x: 0, y: 0, w: 1, h: 1 },
+        bitmap: bm, rotate: rot, crop,
         outW: +ctx.opts.outW || 0, outH: +ctx.opts.outH || 0, mime: ctx.opts.mime, quality: 0.92
       }, [bm], ctx.progress);
       const blob = new Blob([r.buf], { type: r.mime });
       const ext = r.mime === 'image/png' ? 'png' : r.mime === 'image/webp' ? 'webp' : 'jpg';
-      return { blob, name: 'warsha-resized.' + ext, info: r.info };
+      return { blob, name: 'warsha-resized.' + ext, info: { ...r.info, mode: ctx.mode, ...extra } };
     }
   });
 
   add({
     id: 'img-watermark', cat: 'image', ar: 'علامة مائية', ico: '©',
     d: 'نص أو لوجو فوق الصورة، في أي ركن، بشفافية وحجم تختارهم.',
-    hint: 'بيتحرق في الصورة نفسها (مش طبقة منفصلة) — نزّل نسخة من الأصل الأول.',
+    hint: 'بيتحرق في الصورة نفسها (مش طبقة منفصلة). الوضع الذكي بيستخدم MODNet يعرف فين الوش/العنصر ويحط العلامة في أهدى ركن بعيد عنه بدل مكان ثابت.',
+    modes: ['normal', 'ai'],
+    ai: { model: 'bg' },
     inputs: [
       { k: 'file', t: 'image', label: 'الصورة' },
       { k: 'text', t: 'text', label: 'النص', val: '' },
@@ -319,11 +350,25 @@
     async run(ctx) {
       const bm = await bitmap(ctx.files.file);
       const logo = ctx.files.logo ? await bitmap(ctx.files.logo) : null;
+      let pos = ctx.opts.pos;
+      let extra = {};
+      if (ctx.mode === 'ai') {
+        const sb = await T.AI.subjectBox(bm, ctx.progress);
+        const sz = 0.34;
+        const cands = [
+          { k: 'br', x: 1 - sz, y: 1 - sz }, { k: 'bl', x: 0, y: 1 - sz },
+          { k: 'tr', x: 1 - sz, y: 0 }, { k: 'tl', x: 0, y: 0 },
+          { k: 'c', x: 0.5 - sz / 2, y: 0.5 - sz / 2 }
+        ].map(c => ({ k: c.k, cov: +T.AI.coverageIn(sb.mask, c.x, c.y, sz, sz).toFixed(3) }));
+        const sorted = cands.slice().sort((a, b) => a.cov - b.cov);
+        pos = sorted[0].k;
+        extra = { placedAt: pos, emptyArea: +(100 * (1 - sorted[0].cov)).toFixed(1), choices: sorted.map(c => c.k + ':' + Math.round(c.cov * 100) + '%').join(' ') };
+      }
       const r = await call('img.watermark', {
-        bitmap: bm, logo, text: ctx.opts.text || '', pos: ctx.opts.pos, scale: (+ctx.opts.scale || 6) / 100,
+        bitmap: bm, logo, text: ctx.opts.text || '', pos, scale: (+ctx.opts.scale || 6) / 100,
         color: ctx.opts.color || '#ffffff', opacity: (+ctx.opts.opacity || 75) / 100, mime: 'image/png'
       }, logo ? [bm, logo] : [bm], ctx.progress);
-      return { blob: new Blob([r.buf], { type: r.mime }), name: 'warsha-watermark.png', info: r.info };
+      return { blob: new Blob([r.buf], { type: r.mime }), name: 'warsha-watermark.png', info: { ...r.info, mode: ctx.mode, ...extra } };
     }
   });
 
@@ -468,11 +513,14 @@
   add({
     id: 'vid-rotate', cat: 'video', ar: 'تدوير وقص فيديو', ico: '⟳',
     d: 'لف الفيديو ٩٠/١٨٠/٢٧٠ أو اقلبه عمودي، مع قص نسبة من الأطراف.',
-    hint: 'إعادة ترميز كاملة — الفيديو الناتج WebM. القص بيتحدد بنسب (٠ لـ١) لكل جهة.',
+    hint: 'إعادة ترميز كاملة — الفيديو الناتج WebM. القص بيتحدد بنسب (٠ لـ١) لكل جهة. الوضع الذكي بيكشف الشخص/العنصر في فريم من نص المقطع ويوسّط القص عليه هوتوماتيك.',
+    modes: ['normal', 'ai'],
+    ai: { model: 'bg' },
     inputs: [
       { k: 'file', t: 'video', label: 'الفيديو' },
       { k: 'rotate', t: 'select', label: 'تدوير', opts: [['0', 'بدون'], ['90', '٩٠°'], ['180', '١٨٠°'], ['270', '٢٧٠°']], val: '90' },
-      { k: 'crop', t: 'crop', label: 'قص (نسب)' },
+      { k: 'asp', t: 'select', label: 'نسبة القص الذكي', opts: [['1:1', 'مربع ١:١'], ['9:16', 'ريلز ٩:١٦'], ['4:5', 'بورتريه ٤:٥'], ['16:9', 'عريض ١٦:٩'], ['src', 'زي الفيديو']], val: '1:1' },
+      { k: 'crop', t: 'crop', label: 'قص يدوي (نسب)' },
     ],
     async run(ctx) {
       const f = ctx.files.file;
@@ -480,7 +528,24 @@
       const vw = v.videoWidth, vh = v.videoHeight;
       URL.revokeObjectURL(v.src);
       const rot = ((+ctx.opts.rotate || 0) % 360 + 360) % 360;
-      const cr = ctx.opts.crop || { x: 0, y: 0, w: 1, h: 1 };
+      let cr = ctx.opts.crop || { x: 0, y: 0, w: 1, h: 1 };
+      let extra = {};
+      if (ctx.mode === 'ai') {
+        const vv = await videoEl(f);
+        await seek(vv, (vv.duration || 1) * 0.4);
+        const cc = document.createElement('canvas');
+        cc.width = vv.videoWidth; cc.height = vv.videoHeight;
+        cc.getContext('2d').drawImage(vv, 0, 0);
+        URL.revokeObjectURL(vv.src);
+        const bmF = await createImageBitmap(cc);
+        const sb = await T.AI.subjectBox(bmF, ctx.progress);
+        if (!sb.empty) {
+          const aspMap = { '1:1': 1, '9:16': 9 / 16, '4:5': 4 / 5, '16:9': 16 / 9, src: vw / vh };
+          const asp = aspMap[ctx.opts.asp || '1:1'] || 1;
+          cr = cropAround(sb.box, vw, vh, asp);
+          extra = { subject: [sb.box.x, sb.box.y, sb.box.w, sb.box.h].map(x => +x.toFixed(3)), coverage: +(sb.coverage * 100).toFixed(1), targetAspect: ctx.opts.asp || '1:1' };
+        }
+      }
       const cw = Math.max(0.05, Math.min(1 - cr.x, cr.w)) * vw;
       const chh = Math.max(0.05, Math.min(1 - cr.y, cr.h)) * vh;
       const swap = rot === 90 || rot === 270;
@@ -499,7 +564,7 @@
         x.restore();
       };
       const r = await reencode(ctx, { file: f, W, H, fps: 30, mime, vbps: 3000000, draw, label: 'تدوير' });
-      return { blob: r.blob, name: 'warsha-rotated.webm', info: { ...r.info, rotate: rot, crop: cr } };
+      return { blob: r.blob, name: 'warsha-rotated.webm', info: { ...r.info, rotate: rot, crop: cr, mode: ctx.mode, ...extra } };
     }
   });
 
@@ -564,18 +629,34 @@
   add({
     id: 'vid-subs', cat: 'video', ar: 'حرق ترجمة على فيديو', ico: '❝',
     d: 'بيلزّق ملف SRT على الفيديو — الترجمة بتبقى جزء من الصورة، بتظهر في أي مشغّل.',
-    hint: 'الترجمة العربية بتتكتب من اليمين للشمال وبخلفية سودا حوالين الحروف عشان تبان على أي خلفية.',
+    hint: 'الترجمة العربية بتتكتب من اليمين للشمال وبخلفية سودا حوالين الحروف عشان تبان على أي خلفية. الوضع الذكي بيفرّغ كلام الفيديو بنفسه (Whisper tiny — ٤١ ميجا أول مرة) وبيحرق الناتج من غير ما ترفع SRT.',
+    modes: ['normal', 'ai'],
+    ai: { model: 'stt' },
     inputs: [
       { k: 'file', t: 'video', label: 'الفيديو' },
-      { k: 'srt', t: 'textfile', label: 'ملف SRT' },
+      { k: 'srt', t: 'textfile', label: 'ملف SRT (للعادي — الذكي بيعمله لوحده)', optional: true },
+      { k: 'lang', t: 'select', label: 'لغة التفريغ (للذكي)', opts: [['ar', 'عربي'], ['en', 'إنجليزي'], ['', 'تلقائي']], val: 'ar' },
       { k: 'size', t: 'range', label: 'حجم الخط (% من الارتفاع)', min: 3, max: 10, val: 5, step: 1 },
     ],
     async run(ctx) {
       const f = ctx.files.file;
-      const srtFile = ctx.files.srt;
-      if (!srtFile) throw new Error('ارفع ملف SRT الأول.');
-      const cues = parseSrt(await srtFile.text());
-      if (!cues.length) throw new Error('ملف SRT مفيهوش ترجمة صالحة — اتأكد من صيغة التوقيت 00:00:01,000 --> 00:00:03,000');
+      let cues = null;
+      let src = 'srt';
+      if (ctx.mode === 'ai') {
+        const a = await decodeAudio(f);
+        const mono = mixdown(a.channels);
+        const out = await T.AI.transcribe(mono, a.sr, ctx.progress, ctx.opts.lang || undefined);
+        cues = (out.chunks || []).filter(c => c.timestamp && c.timestamp[0] != null)
+          .map(c => ({ start: c.timestamp[0], end: c.timestamp[1] == null ? c.timestamp[0] + 2 : c.timestamp[1], text: (c.text || '').trim() }))
+          .filter(c => c.text);
+        if (!cues.length && out.text) cues = [{ start: 0, end: 3, text: out.text.trim() }];
+        src = 'whisper';
+      } else {
+        const srtFile = ctx.files.srt;
+        if (!srtFile) throw new Error('ارفع ملف SRT الأول (أو اختار الوضع الذكي وهو بيعمله لوحده).');
+        cues = parseSrt(await srtFile.text());
+      }
+      if (!cues || !cues.length) throw new Error('مفيش ترجمة صالحة — اتأكد من صيغة التوقيت 00:00:01,000 --> 00:00:03,000');
       const v = await videoEl(f);
       const vw = v.videoWidth, vh = v.videoHeight, dur = v.duration;
       URL.revokeObjectURL(v.src);
@@ -587,7 +668,7 @@
         if (cue) drawCaption(x, cue.text, vw, vh, { size });
       };
       const r = await reencode(ctx, { file: f, W: vw, H: vh, fps: 30, mime, vbps: 3000000, draw, label: 'حرق الترجمة' });
-      return { blob: r.blob, name: 'warsha-subtitled.webm', info: { ...r.info, cues: cues.length, srcDur: dur } };
+      return { blob: r.blob, name: 'warsha-subtitled.webm', info: { ...r.info, cues: cues.length, srcDur: dur, mode: ctx.mode, cuesFrom: src } };
     }
   });
 
@@ -854,6 +935,34 @@
     const p = (v, n) => String(v).padStart(n, '0');
     return `${p(h, 2)}:${p(m, 2)}:${p(s, 2)},${p(ms, 3)}`;
   }
+
+  /* ليه أداة معيّنة بوضع واحد بس — سطر واحد بيظهر جوّه الأداة نفسها */
+  const WHY = {
+    'img-compress': 'ضغط = إعادة ترميز بإعدادات جودة؛ مفيش موديل بيختار أحسن منك — اللي بيحسّن التفاصيل هو «رفع الجودة» وله وضع ذكي.',
+    'img-convert': 'تحويل صيغة = نفس البكسلات بترميز تاني. موديل هنا مش هيضيف حاجة.',
+    'img-unmark': 'الترميم بموديل حقيقي (LaMa) ٢٠٧ ميجا تنزيل — مش معقول على الموبايل. البديل الشغال: تعبئة نسيجية PatchMatch من اللي حوالين العلامة، بدون موديل.',
+    'img-base64': 'تحويل نصي بحت (نفس البايتات بترميز base64) — مفيش موديل.',
+    'img-qr': 'توليد الكود رياضيات (Reed–Solomon) — الموديل مش هيزوّد حاجة.',
+    'img-pdf': 'تجميع صفحات PDF؛ تقويم الميل وإصلاح الإضاءة حسابات هندسية مش موديل، فمفيش زرار ذكي وهمي.',
+    'img-gif': 'ترميز GIF واختيار التوقيت قرارك انت، مش قرار موديل.',
+    'vid-compress': 'ضغط = إعدادات ترميز (بت ريت/مقاس)؛ مفيش موديل بيختارها أحسن منك.',
+    'vid-convert': 'تحويل حاوية وترميز — مفيش موديل بيعمل الحاجة دي.',
+    'vid-audio': 'استخراج المسار الصوتي زي ما هو. فصل الغنا عن الكلام (Demucs) مئات الميجا ومش عملي في المتصفح.',
+    'vid-gif': 'تحويل إطارات؛ اختيار اللحظة بيفضل بإيدك.',
+    'vid-unmark': 'نفس سبب الصورة: موديل الترميم الحقيقي ٢٠٧ ميجا. التعبئة النسيجية بتتطبّق على كل فريم بدون موديل.',
+    'aud-trim': 'قص ودمج بعينات — عملية حسابية بحتة، مفيش موديل.',
+    'aud-convert': 'تحويل ترميز صوت — مفيش موديل بيعملها.',
+    'aud-normalize': 'تطبيع المستوى بالقياس (Peak/RMS) — DSP دقيق، الموديل مش هيضيف دقة.',
+    'aud-denoise': 'بوابة طيفية FFT بتشيل الضوضاء المستمرة بدون موديل؛ موديلات عزل الكلام في المتصفح لسه مش عملية على الموبايل.',
+    'ocr': 'قراءة نص من صورة لازم موديل (Tesseract) — مفيش محرك بدون موديل بيقرا نص.',
+    'stt': 'التفريغ لازم موديل (Whisper tiny). تعرّف الكلام المدمج في المتصفح بيشتغل من المايك لايف مش من ملف مرفوع، فمش بديل حقيقي.'
+  };
+  TOOLS.forEach(t => {
+    if (!t.why) {
+      const m = t.modes || ['normal'];
+      if (m.length === 1) t.why = WHY[t.id] || 'مفيش موديل حقيقي في المتصفح بيعمل الحاجة دي.';
+    }
+  });
 
   T.TOOLS = TOOLS;
   T.CATS = CATS;
