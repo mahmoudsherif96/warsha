@@ -3,7 +3,7 @@
    لو الملف مش موجود أو فاضي أو شكله غلط: التطبيق بيكمّل زي ما هو بمحرك الفلاتر
    والانتقالات اللي جوّه app.js. مفيش أي اعتماد على وجودهم. */
 (function () {
-  const V = '2';
+  const V = '3';
   const arr = (x) => {
     if (Array.isArray(x)) return x;
     if (!x || typeof x !== 'object') return null;
@@ -83,7 +83,6 @@
     return added;
   }
   window.__presets = { filters: filters, transitions: transitions, counts: function () { return { filters: window.__LUTS ? window.__LUTS.length : 0, transitions: document.getElementById('eTrans') ? document.getElementById('eTrans').options.length : 0 }; }, reload: function () { return Promise.all([filters(), transitions()]); } };
-  const go = () => { filters().catch(() => 0); transitions().catch(() => 0); };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
-  else setTimeout(go, 0);
+  /* مفيش تحميل تلقائي: app.js بينادي reload() لما استوديو المونتاج يتفتح */
+  window.__presetsReady = true;
 })();
