@@ -913,6 +913,13 @@ $('#eGo').onclick = async () => {
         /* play() ساعات بيفضل معلّق (بلوب MP4 من غير moov كامل) — مهلة ١.٥ ثانية وبعدها نكمّل بالـseek */
         await Promise.race([eVideo.play().catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
         played = !eVideo.paused && eVideo.readyState >= 2;
+        if (!played) {
+          /* المتصفح قافل التشغيل التلقائي: نشغّل مكتوم (مسموح دايماً) وبعدها نرجّع الصوت */
+          eVideo.muted = true;
+          await Promise.race([eVideo.play().catch(() => {}), new Promise(r => setTimeout(r, 1200))]);
+          played = !eVideo.paused && eVideo.readyState >= 2;
+          if (played) setTimeout(() => { try { eVideo.muted = false; } catch (e) {} }, 150);
+        }
       } catch (e) { played = false; }
       const fps = 24;
       try { rec.resume(); } catch (e) {}
@@ -929,14 +936,17 @@ $('#eGo').onclick = async () => {
         eVideo.pause();
         try { rec.pause(); } catch (e) {}
       } else {
-        const frames = Math.min(30 * 120, Math.max(2, Math.round(((en - st) / (ed.speed || 1)) * fps)));
+        /* مسار احتياطي سريع: 12 فريم/ثانية، مهلة seek 250ms، وعدّاد ظاهر */
+        const ffps = 12;
+        const frames = Math.min(30 * 60, Math.max(2, Math.round(((en - st) / (ed.speed || 1)) * ffps)));
         for (let f = 0; f < frames; f++) {
           const tt = st + (en - st) * (f / frames);
+          if (f % 4 === 0) $('#eStatus').textContent = `بيصدّر المقطع ${i + 1} من ${ed.clips.length} — فريم ${f + 1} من ${frames}…`;
           eVideo.currentTime = tt;
-          await new Promise(r => { let fin = false; const d = () => { if (!fin) { fin = true; r(); } }; eVideo.onseeked = d; setTimeout(d, 400); });
+          await new Promise(r => { let fin = false; const d = () => { if (!fin) { fin = true; r(); } }; eVideo.onseeked = d; setTimeout(d, 250); });
           applyBlend(tt, st);
           drawEditorFrame();
-          await new Promise(r => setTimeout(r, 1000 / fps));
+          await new Promise(r => setTimeout(r, 1000 / ffps));
         }
         try { rec.pause(); } catch (e) {}
       }
