@@ -365,7 +365,9 @@ function animate() {
   sunGlow.scale.setScalar(GLOW + Math.sin(t * 1.4) * (PORT0 ? 0.7 : 1.2));
   belt.rotation.y += dt * 0.05;
 
-  if (!holoFrozen) worlds.forEach(w => {
+  /* الكروت بتثبت بعد الدخول: أي عنصر محتاج دوسة مينفعش يفضل بيتحرك */
+  const holosSettled = intro && !camTween && (t - introT0) > (revealAll ? 0.9 : 3.3);
+  if (!holosSettled) worlds.forEach(w => {
     w.angle += dt * w.speed * 0.30;
     const _ca = Math.cos(w.angle), _sa = Math.sin(w.angle);
     const x = w.bx * _ca - w.bz * _sa, z = w.bx * _sa + w.bz * _ca;
@@ -431,7 +433,7 @@ function animate() {
   });
 
   /* حركة طبقة الكروت (أبطأ من النجوم = parallax) */
-  if (layer && !holoFrozen) {
+  if (layer && !holosSettled) {
     const ly = Math.sin(t * 0.23) * 1.6, lx = Math.sin(t * 0.31) * 1.1;
     layer.style.transform =
       `perspective(1400px) rotateY(${ly.toFixed(2)}deg) rotateX(${lx.toFixed(2)}deg) ` +
