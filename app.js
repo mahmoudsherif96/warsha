@@ -695,6 +695,7 @@ $('#eGo').onclick = async () => {
     rec.onerror = e => { recErr = (e && e.error && e.error.name) || 'recorder error'; };
     const stopped = new Promise(r => rec.onstop = r);
     drawEditorFrame();
+    const recT0 = performance.now();
     rec.start(200);
 
     const transMode = ($('#eTrans') && $('#eTrans').value) || 'cut';
@@ -761,8 +762,10 @@ $('#eGo').onclick = async () => {
     }
     rec.stop();
     await stopped;
-    const blob = new Blob(chunks, { type: 'video/webm' });
+    let blob = new Blob(chunks, { type: 'video/webm' });
     if (!blob.size) throw new Error('المتصفح ماسجّلش ولا فريم (recorder: ' + (recErr || mime) + ') — جرّب تقفل التابات التانية وتصدّر تاني');
+    /* المدة في الهيدر — عشان الملف يبقى له duration ويتعمله seek */
+    try { blob = await webmWithDuration(blob, Math.max(1, Math.round(performance.now() - recT0))); } catch (e) { /* الملف زي ما هو */ }
     const url = URL.createObjectURL(blob);
     const v = $('#vOut'); v.src = url; $('#vDl').href = url;
     $('#eStatus').textContent = 'خلص — ملف ' + Math.round(blob.size / 1024) + ' كيلوبايت في تاب «مولّد الفيديو».';
@@ -796,6 +799,66 @@ function renderFeats(q) {
       <div class="apps">${esc(f.note || '')}</div>
       <div><span class="verdict ${f.verdict}">${f.verdict === 'ok' ? 'بديل مجاني' : f.verdict === 'partial' ? 'بديل أقل جودة' : 'مفيش بديل مجاني'}</span></div>
     </div>`).join('') + '</div>').join('');
+}
+
+/* ---------- WebM: كتابة المدة في الهيدر ---------- */
+/* MediaRecorder بيقفل الـWebM من غير Duration → المشغّلات بتقول 0:00 ومبتعرفش تعمل seek.
+   بنضيف عنصر Duration (0x4489) جوه Info ونظبط حجم Info والـSegment. أي فشل = الملف الأصلي زي ما هو. */
+function webmWithDuration(blob, ms) {
+  return blob.arrayBuffer().then(ab => {
+    const b = new Uint8Array(ab);
+    const SEG = [0x18, 0x53, 0x80, 0x67], INFO = [0x15, 0x49, 0xA9, 0x66], DUR = [0x44, 0x89];
+    const find4 = (sig, from) => {
+      for (let i = from; i <= b.length - 4; i++)
+        if (b[i] === sig[0] && b[i + 1] === sig[1] && b[i + 2] === sig[2] && b[i + 3] === sig[3]) return i;
+      return -1;
+    };
+    const rd = o => {
+      const f = b[o]; if (!f) return null;
+      let w = 1, m = 0x80;
+      while (w <= 8 && !(f & m)) { m >>= 1; w++; }
+      if (w > 8) return null;
+      let v = f & (m - 1);
+      for (let i = 1; i < w; i++) v = v * 256 + b[o + i];
+      return { w, v, end: o + w, unknown: v === Math.pow(2, 7 * w) - 1 };
+    };
+    const seg = find4(SEG, 0); if (seg < 0) return blob;
+    const segSz = rd(seg + 4); if (!segSz) return blob;
+    const info = find4(INFO, segSz.end); if (info < 0) return blob;
+    const infoSz = rd(info + 4); if (!infoSz) return blob;
+    const pStart = infoSz.end, pLen = infoSz.v;
+    const dAt = find4(DUR, pStart);
+    if (dAt >= 0 && dAt < pStart + pLen) {                       // موجود بالفعل: نكتب القيمة
+      const sz = rd(dAt + 2);
+      if (sz && (sz.w === 9 || sz.w === 5)) {
+        const out = new Uint8Array(b);
+        const dv = new DataView(out.buffer);
+        if (sz.w === 9) dv.setFloat64(sz.end, ms, false); else dv.setFloat32(sz.end, ms, false);
+        return new Blob([out], { type: 'video/webm' });
+      }
+    }
+    const el = new Uint8Array(11);
+    el[0] = 0x44; el[1] = 0x89; el[2] = 0x88;
+    new DataView(el.buffer).setFloat64(3, ms, false);
+    const newLen = pLen + 11;
+    let w = infoSz.w;
+    if (newLen > Math.pow(2, 7 * w) - 2) w = 8;
+    const szField = new Uint8Array(w);
+    let v = newLen;
+    for (let i = w - 1; i >= 0; i--) { szField[i] = v & 0xff; v = Math.floor(v / 256); }
+    szField[0] |= (0x80 >> (w - 1));
+    const between = b.subarray(segSz.end, info);
+    const tail = b.subarray(pStart + pLen);
+    const newSegLen = between.length + 4 + w + 11 + pLen + tail.length;
+    const sw = segSz.unknown ? 8 : segSz.w;
+    const segField = new Uint8Array(sw);
+    let sv = newSegLen;
+    for (let i = sw - 1; i >= 0; i--) { segField[i] = sv & 0xff; sv = Math.floor(sv / 256); }
+    segField[0] |= (0x80 >> (sw - 1));
+    return new Blob([b.subarray(0, seg), b.subarray(seg, seg + 4), segField, between,
+      b.subarray(info, info + 4), szField, el, b.subarray(pStart, pStart + pLen), tail],
+      { type: 'video/webm' });
+  }).catch(() => blob);
 }
 
 /* ---------- utils ---------- */
