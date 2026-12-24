@@ -1,5 +1,5 @@
 /* ورشة — service worker */
-const V = 'warsha-v20';
+const V = 'warsha-v21';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './studios.js',
   './catalog.json', './features.json', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png',
@@ -13,14 +13,24 @@ const SHELL = ['./', './index.html', './styles.css', './app.js', './studios.js',
   './intools-tools9.js', './intools-smart.js', './intools-ai.js', './intools-ui.js',
   './intools-worker.js', './intools-gen.js', './lib/qrcode.js', './lib/lame.min.js'];
 
+/* نستلم فورًا: التثبيت مبيستناش تحميل أي ملف — النسخة الجديدة تاخد السيطرة أول ما التطبيق يتفتح */
 self.addEventListener('install', e => {
-  /* نستلم فورًا: من غير ما نستنى تحميل الـSHELL كله، عشان النسخة الجديدة تاخد مكان القديمة أول ما التطبيق يتفتح */
   self.skipWaiting();
-  e.waitUntil((async () => {
-    const c = await caches.open(V);
-    for (const u of SHELL) { try { await c.add(new Request(u, { cache: 'reload' })); } catch (err) {} }
-  })());
 });
+
+/* تحميل الـSHELL للكاش بيحصل في الخلفية بعد ما نستلم، وكل ملف ليه مهلة — عشان ملف بطيء ميعطّلش التحديث */
+async function prefill() {
+  const c = await caches.open(V);
+  for (const u of SHELL) {
+    try {
+      const r = await Promise.race([
+        fetch(new Request(u, { cache: 'reload' })),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000))
+      ]);
+      if (r && r.ok) await c.put(u, r.clone());
+    } catch (err) {}
+  }
+}
 
 /* الصفحة بتسأل: إنت أنهي إصدار؟ (للتأكد بالتجربة إن النسخة الجديدة هي اللي شغالة) */
 self.addEventListener('message', e => {
@@ -34,6 +44,8 @@ self.addEventListener('activate', e => {
     await Promise.all(keys.filter(k => k !== V).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
+  /* الكاش في الخلفية — مش معطّل للاستلام */
+  prefill();
 });
 
 self.addEventListener('fetch', e => {
