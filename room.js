@@ -60,22 +60,22 @@ function palette() {
   const B = THREE.NormalBlending, A = THREE.AdditiveBlending;
   return L ? {
     light: true,
-    bg: '#F6F6F3', fog: '#EDEDE8', fogD: 0.0022, exp: 1.02,
-    amb: '#ffffff', ambI: 1.9, key: '#ffffff', keyI: 210, rimA: '#c9d6d2', rimAI: 90, rimB: '#d8e4ef', rimBI: 80,
-    star: '#8A8F96', starO: 0.45, blend: B,
-    nebO: 0.20, sun: '#0F6B5C', glowO: 0.16, coronaO: 0.12, halo: '#0F6B5C', haloO: 0.34,
-    emi: 0.30, pglowO: 0.14, ringO: 0.35,
-    rock: '#B9B4A6', rockEmi: '#8C8578',
-    dust: '#6B7280', dustO: 0.30,
+    bg: '#FAFAFA', fog: '#F0F0F0', fogD: 0.0018, exp: 1.0,
+    amb: '#ffffff', ambI: 2.1, key: '#ffffff', keyI: 180, rimA: '#e8e8e8', rimAI: 70, rimB: '#f0f0f0', rimBI: 60,
+    star: '#B4B4B4', starO: 0.35, blend: B,
+    nebO: 0.05, sun: '#111111', glowO: 0.05, coronaO: 0.04, halo: '#111111', haloO: 0.16,
+    emi: 0.12, pglowO: 0.05, ringO: 0.22,
+    rock: '#C4C4C4', rockEmi: '#8E8E8E',
+    dust: '#9E9E9E', dustO: 0.22,
   } : {
     light: false,
-    bg: '#02030a', fog: '#0a0a24', fogD: 0.0035, exp: 1.5,
-    amb: '#8fa8e8', ambI: 1.15, key: '#ffe1a8', keyI: 320, rimA: '#7a4dff', rimAI: 160, rimB: '#33d9ff', rimBI: 140,
-    star: '#cfe9ff', starO: 0.9, blend: A,
-    nebO: 0.95, sun: '#fff6d8', glowO: 0.95, coronaO: 0.6, halo: '#ffd98a', haloO: 0.5,
-    emi: 0.85, pglowO: 0.55, ringO: 0.55,
-    rock: '#b9a98c', rockEmi: '#3a2f1e',
-    dust: '#bfe6ff', dustO: 0.6,
+    bg: '#050505', fog: '#0A0A0A', fogD: 0.0032, exp: 1.35,
+    amb: '#ffffff', ambI: 1.25, key: '#ffffff', keyI: 300, rimA: '#bdbdbd', rimAI: 120, rimB: '#e6e6e6', rimBI: 110,
+    star: '#EDEDED', starO: 0.85, blend: A,
+    nebO: 0.07, sun: '#FFFFFF', glowO: 0.20, coronaO: 0.12, halo: '#FFFFFF', haloO: 0.30,
+    emi: 0.22, pglowO: 0.10, ringO: 0.40,
+    rock: '#6E6E6E', rockEmi: '#3A3A3A',
+    dust: '#DADADA', dustO: 0.45,
   };
 }
 let P = palette();
@@ -165,7 +165,7 @@ coronaSprite.scale.set(CORONA, CORONA, 1); scene.add(coronaSprite);
     const size = 1.15 + (i % 3) * 0.35;
     const planet = new THREE.Mesh(
       new THREE.SphereGeometry(size, 32, 32),
-      new THREE.MeshStandardMaterial({ color: s.col, emissive: new THREE.Color(s.col).multiplyScalar(P.emi), roughness: 0.45, metalness: 0.3 })
+      new THREE.MeshStandardMaterial({ color: P.light ? '#9A9A9A' : '#D2D2D2', emissive: new THREE.Color(P.light ? '#4A4A4A' : '#6A6A6A').multiplyScalar(P.emi), roughness: 0.5, metalness: 0.2 })
     );
     planet.userData = { id: s.id };
     g.add(planet);
@@ -173,7 +173,7 @@ coronaSprite.scale.set(CORONA, CORONA, 1); scene.add(coronaSprite);
     glow.scale.set(size * 7, size * 7, 1); planet.add(glow);
     // حلقة لكل تالت عالم
     if (i % 3 === 0) {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(size * 1.7, size * 0.06, 8, 64), new THREE.MeshBasicMaterial({ color: s.col, transparent: true, opacity: P.ringO, blending: P.blend }));
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(size * 1.7, size * 0.06, 8, 64), new THREE.MeshBasicMaterial({ color: P.light ? '#8A8A8A' : '#E0E0E0', transparent: true, opacity: P.ringO, blending: P.blend }));
       ring.rotation.x = Math.PI / 2.2; planet.add(ring);
     }
     const el = document.createElement('div');
@@ -565,7 +565,8 @@ function applyTheme() {
   if (haloMesh) { haloMesh.material.color.set(P.halo); haloMesh.material.opacity = P.haloO; haloMesh.material.blending = P.blend; haloMesh.material.needsUpdate = true; }
   worlds.forEach(w => {
     if (w.planet) {
-      w.planet.material.emissive.copy(new THREE.Color(SECTIONS.find(s => s.id === w.id)?.col || '#ffffff')).multiplyScalar(P.emi);
+      w.planet.material.color.set(P.light ? '#9A9A9A' : '#D2D2D2');
+      w.planet.material.emissive.copy(new THREE.Color(P.light ? '#4A4A4A' : '#6A6A6A')).multiplyScalar(P.emi);
       w.planet.material.needsUpdate = true;
       w.planet.children.forEach(ch => {
         if (ch.material && ch.isSprite) { ch.material.opacity = P.pglowO; ch.material.blending = P.blend; ch.material.needsUpdate = true; }
