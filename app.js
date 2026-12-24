@@ -740,7 +740,7 @@ $('#eGo').onclick = async () => {
       if (played) {
         /* الدقة: بنقف على وقت الفيديو نفسه (en) مش على الساعة، وبنقفل التسجيل فورًا —
            الـ«لحاق» القديم كان بيزوّد فريمات زيادة فالمدة تطلع أطول من المطلوب */
-        const stopAt = en - 0.02;
+        const stopAt = Math.max(st + 0.05, en - 0.11);   /* تعويض ~٠.١ث بين بداية التسجيل وبداية الحركة */
         const guardMs = Math.max(4000, (en - st) * 1000 * 2 + 6000);
         const t0 = performance.now();
         while (eVideo.currentTime < stopAt && !eVideo.ended) {
