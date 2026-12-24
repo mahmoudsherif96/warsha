@@ -556,5 +556,121 @@
     }
   });
 
+  /* نص من PDF رقمي — قراءة طبقة النص (مش OCR) */
+  /* نص من PDF رقمي — قراءة طبقة النص (مش OCR) */
+  add({
+    id: 'pdf-text', cat: 'editing', ar: 'نص من PDF رقمي', ico: 'Ⓣ',
+    d: 'بيقرا طبقة النص اللي جوّه PDF رقمي (مش صورة) ويطلّع النص كملف — من غير أي موديل.',
+    hint: 'ده مش OCR: بيشتغل على PDF اللي نصه طبقة نص حقيقية (من وورد أو جوجل دوكس أو كروم). PDF اللي جواه صور بس مش هيدّي نص، والأداة بتقول كده. محرّك القراءة pdf.js مستضاف جوّه التطبيق (lib/) وبيتحمّل أول مرة بس، وبعدها بيشتغل أوفلاين. ملاحظة صريحة: في بعض ملفات PDF النقطة أو الفاصلة في آخر السطر ممكن تطلع في نص السطر — النص نفسه مقروء، وده قيد في ترتيب الاتجاه مش في الحروف.',
+    inputs: [
+      { k: 'file', t: 'file', label: 'ملف PDF' },
+      { k: 'sep', t: 'select', label: 'فاصل الصفحات', opts: [['1', 'سطر --- صفحة ---'], ['0', 'من غير فاصل']], val: '1' },
+    ],
+    async run(ctx) {
+      const file = ctx.files.file;
+      if (!file) throw new Error('اختار ملف PDF الأول.');
+      const buf = new Uint8Array(await file.arrayBuffer());
+      if (String.fromCharCode(buf[0], buf[1], buf[2], buf[3], buf[4]) !== '%PDF-') throw new Error('الملف ده مش PDF.');
+      const loadEngine = () => new Promise((res, rej) => {
+        if (window.pdfjsLib) return res(window.pdfjsLib);
+        const sc = document.createElement('script');
+        sc.src = 'lib/pdf.min.js?v=1';
+        sc.onload = () => {
+          if (!window.pdfjsLib) return rej(new Error('محرّك قراءة PDF مفتحش.'));
+          try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js?v=1'; } catch (e) {}
+          res(window.pdfjsLib);
+        };
+        sc.onerror = () => rej(new Error('محرّك قراءة PDF مش موجود في التطبيق (lib/pdf.min.js).'));
+        document.head.appendChild(sc);
+      });
+      const pdfjs = await loadEngine();
+      ctx.progress(0.1, 'فتح الملف');
+      const doc = await pdfjs.getDocument({ data: buf, isEvalSupported: false }).promise;
+      const pages = [];
+      for (let i = 1; i <= doc.numPages; i++) {
+        const page = await doc.getPage(i);
+        const tc = await page.getTextContent();
+        // pdf.js بيرجّع القطع بترتيب بصري (من الشمال)، وكل قطعة جواها بترتيب منطقي.
+        // فالعلاج: نجمع القطع في سطور، ولو السطر عربي نرتب القطع من اليمين للشمال،
+        // وبعد كده نطبّع أشكال الحروف التقديمية (U+FE70–U+FEFF) لحروفها الأساسية.
+        const lines = new Map();
+        for (const it of tc.items) {
+          const y = Math.round((it.transform && it.transform[5]) || 0);
+          const x = (it.transform && it.transform[4]) || 0;
+          if (!lines.has(y)) lines.set(y, []);
+          lines.get(y).push({ x, str: it.str || '' });
+        }
+        const norm = (t) => (t.normalize ? t.normalize('NFKC') : t);
+        const pageLines = [];
+        for (const [y, items] of lines) {
+          items.sort((a, b) => a.x - b.x);
+          const joined = items.map(i => i.str).join('');
+          const isRtl = /[\u0600-\u06FF\uFE70-\uFEFF]/.test(joined);
+          let ordered;
+          if (!isRtl) ordered = items.map(i => i.str).join('');
+          else {
+            const AR = new RegExp('[' + String.fromCharCode(0x600) + '-' + String.fromCharCode(0x6FF) + String.fromCharCode(0xFE70) + '-' + String.fromCharCode(0xFEFF) + ']');
+            const AL = /[A-Za-z0-9]/;
+            const seq = items.map(i => ({ str: i.str, dir: i.dir || (AR.test(i.str) ? 'rtl' : (AL.test(i.str) ? 'ltr' : 'n')) }));
+            const neutral = t2 => !AR.test(t2) && !AL.test(t2);
+            const runs = [];
+            let i2 = 0;
+            while (i2 < seq.length) {
+              if (seq[i2].dir === 'rtl') {
+                let j = i2;
+                while (j < seq.length && (seq[j].dir === 'rtl' || neutral(seq[j].str))) j++;
+                runs.push(seq.slice(i2, j).reverse());
+                i2 = j;
+              } else if (seq[i2].dir === 'ltr') {
+                let j = i2;
+                while (j < seq.length && (seq[j].dir === 'ltr' || neutral(seq[j].str))) j++;
+                runs.push(seq.slice(i2, j));
+                i2 = j;
+              } else {
+                runs.push([seq[i2]]);
+                i2++;
+              }
+            }
+            ordered = runs.map(run => run.map(o => o.str).join('')).join('');
+            const arChar = '[' + String.fromCharCode(0x600) + '-' + String.fromCharCode(0x6FF) + ']';
+            ordered = ordered.replace(new RegExp('(' + arChar + ')([A-Za-z0-9])', 'g'), '$1 $2')
+                             .replace(new RegExp('([A-Za-z0-9])(' + arChar + ')', 'g'), '$1 $2');
+            const isP = ch => '.,:;!?'.indexOf(ch) >= 0 || ch === String.fromCharCode(0x60C) || ch === String.fromCharCode(0x61B);
+            const first = ordered.charAt(0);
+            const trimmed = ordered.trimEnd();
+            const lastCh = trimmed.charAt(trimmed.length - 1);
+            if (isP(first) && !isP(lastCh)) ordered = ordered.slice(1).trimStart() + first;
+          }
+          let t = norm(ordered).replace(/[\u200e\u200f\u202a-\u202e]/g, '');
+          t = t.replace(/\s+/g, ' ').trim();
+          if (!isRtl) t = t.replace(/^([.,:;!?]+)\s*/, '') + (t.match(/^([.,:;!?]+)/) ? t.match(/^([.,:;!?]+)/)[1] : '');
+          if (t) pageLines.push({ y, t });
+        }
+        pageLines.sort((a, b) => b.y - a.y);
+        const merged = [];
+        for (const l of pageLines) {
+          const onlyMarks = /^[\u064b-\u0652\u0670\u06d6-\u06ed\s]+$/.test(l.t);
+          if (onlyMarks && merged.length) merged[merged.length - 1].t += l.t;
+          else if (merged.length && Math.abs(merged[merged.length - 1].y - l.y) <= 3) merged[merged.length - 1].t += ' ' + l.t;
+          else merged.push({ y: l.y, t: l.t });
+        }
+        const clean = merged.map(l => l.t.replace(/[\u064b-\u0652\u0670]/g, '').replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
+        if (clean) pages.push(clean);
+        ctx.progress(0.1 + 0.85 * (i / doc.numPages), 'صفحة ' + i + '/' + doc.numPages);
+      }
+      if (!pages.length) throw new Error('الملف ده صور مش نص — مفيش فيه طبقة نص، فمحتاج OCR (أداة «استخراج نص بصورة» بموديل) مش قراءة نص.');
+      const body = ctx.opts.sep === '1'
+        ? pages.map((t, i) => '--- صفحة ' + (i + 1) + ' ---\n' + t).join('\n\n')
+        : pages.join('\n\n');
+      return {
+        blob: new Blob([body], { type: 'text/plain;charset=utf-8' }),
+        name: 'warsha-pdf-text.txt',
+        info: { pagesWithText: pages.length, totalPages: doc.numPages, chars: body.length }
+      };
+    }
+  });
+
+
   T.TOOLS.push(...OUT);
+
 })();
