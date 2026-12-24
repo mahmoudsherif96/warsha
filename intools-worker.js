@@ -1169,3 +1169,345 @@ OPS['img.upscale'] = async (id, a) => {
   const buf = await blobBuf(blob);
   return { buf, mime, info: { w: W, h: H, bytes: buf.byteLength, factor, from: [bitmap.width, bitmap.height] } };
 };
+
+/* ================= دفعة تانية من الأدوات ================= */
+
+/* ضبط: سطوع/تباين/تشبّع/حرارة/حدة/جاما + أوضاع لون */
+OPS['img.adjust'] = async (id, a) => {
+  const { bitmap, brightness = 0, contrast = 0, saturation = 0, warmth = 0, sharpness = 0, gamma = 1, mode = 'none', mime = 'image/png', quality = 0.92 } = a;
+  const W = bitmap.width, H = bitmap.height;
+  const { c, x } = canvasOf(W, H);
+  fillBg(x, W, H, mime);
+  x.drawImage(bitmap, 0, 0);
+  prog(id, 0.2, 'قراءة البكسلات');
+  const img = x.getImageData(0, 0, W, H);
+  const d = img.data;
+  const b = brightness / 100, ct = 1 + contrast / 100, sat = 1 + saturation / 100, wm = warmth / 100;
+  const gm = gamma || 1;
+  const lut = new Uint8ClampedArray(256);
+  for (let i = 0; i < 256; i++) {
+    let v = i / 255;
+    v = Math.pow(v, 1 / gm);
+    v = (v - 0.5) * ct + 0.5 + b;
+    lut[i] = Math.max(0, Math.min(255, v * 255));
+  }
+  for (let i = 0; i < d.length; i += 4) {
+    let r = lut[d[i]], g = lut[d[i + 1]], bl = lut[d[i + 2]];
+    r = r + wm * 30; bl = bl - wm * 30;
+    const L = 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+    r = L + (r - L) * sat; g = L + (g - L) * sat; bl = L + (bl - L) * sat;
+    if (mode === 'gray') { r = g = bl = L; }
+    else if (mode === 'sepia') {
+      const nr = 0.393 * r + 0.769 * g + 0.189 * bl, ng = 0.349 * r + 0.686 * g + 0.168 * bl, nb = 0.272 * r + 0.534 * g + 0.131 * bl;
+      r = nr; g = ng; bl = nb;
+    } else if (mode === 'invert') { r = 255 - r; g = 255 - g; bl = 255 - bl; }
+    d[i] = r; d[i + 1] = g; d[i + 2] = bl;
+  }
+  if (sharpness > 0) {
+    prog(id, 0.6, 'حدّة');
+    const src = d.slice();
+    const k = sharpness / 100;
+    for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) {
+      const p = (j * W + i) * 4;
+      for (let ch = 0; ch < 3; ch++) {
+        const av = (src[p + ch] * 4 + src[p - 4 + ch] + src[p + 4 + ch] + src[p - W * 4 + ch] + src[p + W * 4 + ch]) / 8;
+        d[p + ch] = src[p + ch] + k * (src[p + ch] - av);
+      }
+    }
+  }
+  x.putImageData(img, 0, 0);
+  const blob = await c.convertToBlob({ type: mime, quality: mime === 'image/png' ? undefined : quality });
+  const buf = await blobBuf(blob);
+  return { buf, mime, info: { w: W, h: H, bytes: buf.byteLength, mode, brightness, contrast, saturation } };
+};
+
+/* تمويه كامل أو تمويه حوالين المركز */
+OPS['img.blur'] = async (id, a) => {
+  const { bitmap, radius = 8, mode = 'full', mime = 'image/png', quality = 0.9 } = a;
+  const W = bitmap.width, H = bitmap.height;
+  const { c, x } = canvasOf(W, H);
+  fillBg(x, W, H, mime);
+  x.drawImage(bitmap, 0, 0);
+  prog(id, 0.2, 'تمويه');
+  const img = x.getImageData(0, 0, W, H);
+  const d = img.data;
+  const src = d.slice();
+  const rad = Math.max(1, Math.round(radius));
+  const cx = W / 2, cy = H / 2, maxR = Math.hypot(cx, cy);
+  for (let j = 0; j < H; j++) {
+    for (let i = 0; i < W; i++) {
+      let k = 1;
+      if (mode === 'radial') {
+        const dist = Math.hypot(i - cx, j - cy) / maxR;
+        k = Math.max(0, Math.min(1, (dist - 0.35) / 0.4));
+        if (k <= 0.01) continue;
+      }
+      let R = 0, G = 0, B = 0, n = 0;
+      for (let dj = -rad; dj <= rad; dj += 2) for (let di = -rad; di <= rad; di += 2) {
+        const ii = Math.min(W - 1, Math.max(0, i + di)), jj = Math.min(H - 1, Math.max(0, j + dj));
+        const o = (jj * W + ii) * 4;
+        R += src[o]; G += src[o + 1]; B += src[o + 2]; n++;
+      }
+      const o = (j * W + i) * 4;
+      d[o] = src[o] * (1 - k) + (R / n) * k;
+      d[o + 1] = src[o + 1] * (1 - k) + (G / n) * k;
+      d[o + 2] = src[o + 2] * (1 - k) + (B / n) * k;
+    }
+  }
+  x.putImageData(img, 0, 0);
+  const blob = await c.convertToBlob({ type: mime, quality: mime === 'image/png' ? undefined : quality });
+  const buf = await blobBuf(blob);
+  return { buf, mime, info: { w: W, h: H, bytes: buf.byteLength, mode, radius } };
+};
+
+/* دمج صورتين */
+OPS['img.merge'] = async (id, a) => {
+  const { a: A, b: B, mode = 'side', opacity = 1, gap = 0, bg = '#ffffff', mime = 'image/png', quality = 0.92 } = a;
+  const bmA = A, bmB = B;
+  let W, H, dx = 0, dy = 0;
+  if (mode === 'overlay') { W = bmA.width; H = bmA.height; }
+  else if (mode === 'stack') { W = Math.max(bmA.width, bmB.width); H = bmA.height + bmB.height + gap; dy = bmA.height + gap; }
+  else { W = bmA.width + bmB.width + gap; H = Math.max(bmA.height, bmB.height); dx = bmA.width + gap; }
+  const { c, x } = canvasOf(W, H);
+  fillBg(x, W, H, mime);
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  x.drawImage(bmA, 0, 0);
+  prog(id, 0.5, 'الدمج');
+  if (mode === 'overlay') { x.globalAlpha = Math.max(0, Math.min(1, opacity)); x.drawImage(bmB, 0, 0, W, H); x.globalAlpha = 1; }
+  else x.drawImage(bmB, dx, dy);
+  const blob = await c.convertToBlob({ type: mime, quality: mime === 'image/png' ? undefined : quality });
+  const buf = await blobBuf(blob);
+  return { buf, mime, info: { w: W, h: H, bytes: buf.byteLength, mode } };
+};
+
+/* زوايا مدورة + إطار */
+OPS['img.round'] = async (id, a) => {
+  const { bitmap, radiusPct = 12, border = 0, borderColor = '#ffffff', bg = 'transparent', mime = 'image/png', quality = 0.92 } = a;
+  const W = bitmap.width, H = bitmap.height;
+  const r = Math.min(W, H) * Math.max(0, Math.min(50, radiusPct)) / 100;
+  const pad = Math.max(0, border);
+  const { c, x } = canvasOf(W + pad * 2, H + pad * 2);
+  if (mime === 'image/jpeg') { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); }
+  else if (bg && bg !== 'transparent') { x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); }
+  if (pad) { x.fillStyle = borderColor; x.beginPath(); roundRect(x, 0, 0, c.width, c.height, r + pad); x.fill(); }
+  x.save();
+  x.beginPath();
+  roundRect(x, pad, pad, W, H, r);
+  x.clip();
+  x.drawImage(bitmap, pad, pad);
+  x.restore();
+  const blob = await c.convertToBlob({ type: mime, quality: mime === 'image/png' ? undefined : quality });
+  const buf = await blobBuf(blob);
+  return { buf, mime, info: { w: c.width, h: c.height, radius: Math.round(r), border: pad, bytes: buf.byteLength } };
+};
+function roundRect(x, X, Y, W, H, r) {
+  r = Math.min(r, W / 2, H / 2);
+  x.moveTo(X + r, Y);
+  x.lineTo(X + W - r, Y); x.quadraticCurveTo(X + W, Y, X + W, Y + r);
+  x.lineTo(X + W, Y + H - r); x.quadraticCurveTo(X + W, Y + H, X + W - r, Y + H);
+  x.lineTo(X + r, Y + H); x.quadraticCurveTo(X, Y + H, X, Y + H - r);
+  x.lineTo(X, Y + r); x.quadraticCurveTo(X, Y, X + r, Y);
+}
+
+/* تشويش/بكسلة منطقة (لإخفاء حاجة) */
+OPS['img.pixelate'] = async (id, a) => {
+  const { bitmap, rect, size = 14, mime = 'image/png' } = a;
+  const W = bitmap.width, H = bitmap.height;
+  const { c, x } = canvasOf(W, H);
+  fillBg(x, W, H, mime);
+  x.drawImage(bitmap, 0, 0);
+  const r = {
+    x: Math.round(Math.max(0, Math.min(1, rect.x)) * W), y: Math.round(Math.max(0, Math.min(1, rect.y)) * H),
+    w: Math.round(Math.max(0.005, rect.w) * W), h: Math.round(Math.max(0.005, rect.h) * H)
+  };
+  r.w = Math.min(r.w, W - r.x); r.h = Math.min(r.h, H - r.y);
+  prog(id, 0.4, 'بكسلة');
+  const bs = Math.max(2, Math.round(size));
+  for (let j = r.y; j < r.y + r.h; j += bs) {
+    for (let i = r.x; i < r.x + r.w; i += bs) {
+      const w = Math.min(bs, r.x + r.w - i), h = Math.min(bs, r.y + r.h - j);
+      const px = x.getImageData(i, j, 1, 1).data;
+      x.fillStyle = `rgb(${px[0]},${px[1]},${px[2]})`;
+      x.fillRect(i, j, w, h);
+    }
+  }
+  const blob = await c.convertToBlob({ type: mime });
+  const buf = await blobBuf(blob);
+  return { buf, mime, info: { w: W, h: H, bytes: buf.byteLength, block: bs, rect: [r.x, r.y, r.w, r.h] } };
+};
+
+/* كولاج من عدة صور */
+OPS['img.collage'] = async (id, a) => {
+  const { bitmaps = [], cols = 2, cell = 600, gap = 8, bg = '#0b0b12', mime = 'image/jpeg', quality = 0.9 } = a;
+  if (!bitmaps.length) throw new Error('محتاج صورة واحدة على الأقل.');
+  const rows = Math.ceil(bitmaps.length / cols);
+  const W = cols * cell + (cols + 1) * gap;
+  const H = rows * cell + (rows + 1) * gap;
+  const { c, x } = canvasOf(W, H);
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < bitmaps.length; i++) {
+    prog(id, 0.2 + 0.7 * (i / bitmaps.length), `صورة ${i + 1}/${bitmaps.length}`);
+    const bm = bitmaps[i];
+    const cx = gap + (i % cols) * (cell + gap);
+    const cy = gap + Math.floor(i / cols) * (cell + gap);
+    const s = Math.max(cell / bm.width, cell / bm.height);
+    x.save();
+    x.beginPath(); x.rect(cx, cy, cell, cell); x.clip();
+    x.drawImage(bm, cx + (cell - bm.width * s) / 2, cy + (cell - bm.height * s) / 2, bm.width * s, bm.height * s);
+    x.restore();
+  }
+  const blob = await c.convertToBlob({ type: mime, quality: mime === 'image/png' ? undefined : quality });
+  const buf = await blobBuf(blob);
+  return { buf, mime, info: { w: W, h: H, cells: bitmaps.length, cols, rows, bytes: buf.byteLength } };
+};
+
+/* شريط sprite */
+OPS['img.sprite'] = async (id, a) => {
+  const { bitmaps = [], vertical = false, mime = 'image/png' } = a;
+  if (!bitmaps.length) throw new Error('محتاج صورة واحدة على الأقل.');
+  const w = Math.max(...bitmaps.map(b => b.width)), h = Math.max(...bitmaps.map(b => b.height));
+  const W = vertical ? w : w * bitmaps.length;
+  const H = vertical ? h * bitmaps.length : h;
+  const { c, x } = canvasOf(W, H);
+  for (let i = 0; i < bitmaps.length; i++) {
+    prog(id, 0.2 + 0.7 * (i / bitmaps.length), '');
+    x.drawImage(bitmaps[i], vertical ? 0 : i * w, vertical ? i * h : 0);
+  }
+  const blob = await c.convertToBlob({ type: mime });
+  const buf = await blobBuf(blob);
+  return { buf, mime, info: { w: W, h: H, frames: bitmaps.length, cell: [w, h], bytes: buf.byteLength } };
+};
+
+/* أيقونة ICO */
+OPS['img.ico'] = async (id, a) => {
+  const { bitmap, size = 256, mime = 'image/x-icon' } = a;
+  const sizes = [16, 32, 48, 64, 128, 256].filter(s => s <= Math.max(size, 16));
+  const pngs = [];
+  for (const s of sizes) {
+    prog(id, 0.2 + 0.6 * (s / 256), 'حجم ' + s);
+    const { c, x } = canvasOf(s, s);
+    x.drawImage(bitmap, 0, 0, s, s);
+    pngs.push({ s, b: new Uint8Array(await blobBuf(await c.convertToBlob({ type: 'image/png' }))) });
+  }
+  const header = 6 + 16 * pngs.length;
+  let total = header + pngs.reduce((n, p) => n + p.b.length, 0);
+  const out = new Uint8Array(total);
+  const dv = new DataView(out.buffer);
+  dv.setUint16(0, 0, true); dv.setUint16(2, 1, true); dv.setUint16(4, pngs.length, true);
+  let off = header, dir = 6;
+  for (const p of pngs) {
+    out[dir] = p.s >= 256 ? 0 : p.s;
+    out[dir + 1] = p.s >= 256 ? 0 : p.s;
+    out[dir + 2] = 0; out[dir + 3] = 0;
+    dv.setUint16(dir + 4, 1, true);
+    dv.setUint16(dir + 6, 32, true);
+    dv.setUint32(dir + 8, p.b.length, true);
+    dv.setUint32(dir + 12, off, true);
+    out.set(p.b, off);
+    off += p.b.length; dir += 16;
+  }
+  return { buf: out.buffer, mime: 'image/x-icon', info: { sizes: pngs.map(p => p.s), bytes: total } };
+};
+
+/* ZIP بسيط (بدون ضغط) — لتقسيم الصور واستخراج الإطارات */
+function crc32(u8) {
+  let c, crc = 0xFFFFFFFF;
+  for (let i = 0; i < u8.length; i++) {
+    c = (crc ^ u8[i]) & 0xFF;
+    for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xEDB88320 : c >>> 1;
+    crc = (crc >>> 8) ^ c;
+  }
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+OPS['zip.make'] = async (id, a) => {
+  const items = a.items || [];
+  if (!items.length) throw new Error('مفيش ملفات تتحزم.');
+  const enc = new TextEncoder();
+  const chunks = [];
+  const central = [];
+  let offset = 0;
+  for (let i = 0; i < items.length; i++) {
+    prog(id, 0.1 + 0.8 * (i / items.length), `حزم ${i + 1}/${items.length}`);
+    const name = enc.encode(items[i].name);
+    const data = items[i].bytes instanceof Uint8Array ? items[i].bytes : new Uint8Array(items[i].bytes);
+    const crc = crc32(data);
+    const lh = new Uint8Array(30 + name.length);
+    const dv = new DataView(lh.buffer);
+    dv.setUint32(0, 0x04034b50, true);
+    dv.setUint16(4, 20, true); dv.setUint16(6, 0, true); dv.setUint16(8, 0, true);
+    dv.setUint16(10, 0, true); dv.setUint16(12, 0x2100, true);
+    dv.setUint32(14, crc, true); dv.setUint32(18, data.length, true); dv.setUint32(22, data.length, true);
+    dv.setUint16(26, name.length, true); dv.setUint16(28, 0, true);
+    lh.set(name, 30);
+    chunks.push(lh, data);
+    const ch = new Uint8Array(46 + name.length);
+    const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0, true); cv.setUint16(10, 0, true);
+    cv.setUint16(12, 0, true); cv.setUint16(14, 0x2100, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+    cv.setUint16(28, name.length, true);
+    cv.setUint32(42, offset, true);
+    ch.set(name, 46);
+    central.push(ch);
+    offset += lh.length + data.length;
+  }
+  const cdStart = offset;
+  let cdLen = 0;
+  for (const c2 of central) { chunks.push(c2); cdLen += c2.length; }
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, items.length, true); ev.setUint16(10, items.length, true);
+  ev.setUint32(12, cdLen, true); ev.setUint32(16, cdStart, true);
+  chunks.push(end);
+  let total = 0; for (const ch of chunks) total += ch.length;
+  const out = new Uint8Array(total);
+  let o = 0; for (const ch of chunks) { out.set(ch, o); o += ch.length; }
+  return { buf: out.buffer, mime: 'application/zip', info: { files: items.length, bytes: total, names: items.slice(0, 8).map(i2 => i2.name) } };
+};
+
+/* تقسيم صورة لشبكة */
+OPS['img.tiles'] = async (id, a) => {
+  const { bitmap, cols = 3, rows = 3, mime = 'image/png', quality = 0.92 } = a;
+  const W = bitmap.width, H = bitmap.height;
+  const tw = Math.floor(W / cols), th = Math.floor(H / rows);
+  const items = [];
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      prog(id, 0.2 + 0.7 * ((j * cols + i) / (cols * rows)), '');
+      const { c, x } = canvasOf(tw, th);
+      fillBg(x, tw, th, mime);
+      x.drawImage(bitmap, i * tw, j * th, tw, th, 0, 0, tw, th);
+      const blob = await c.convertToBlob({ type: mime, quality: mime === 'image/png' ? undefined : quality });
+      items.push({ name: `tile-${j + 1}-${i + 1}.${mime === 'image/png' ? 'png' : 'jpg'}`, bytes: new Uint8Array(await blobBuf(blob)) });
+    }
+  }
+  const r = await OPS['zip.make'](id, { items });
+  return { buf: r.buf, mime: 'application/zip', info: { tiles: items.length, cols, rows, tile: [tw, th], bytes: r.info.bytes } };
+};
+
+/* لوحة الألوان السايدة */
+OPS['img.palette'] = async (id, a) => {
+  const { bitmap, count = 6 } = a;
+  const W = bitmap.width, H = bitmap.height;
+  const { c, x } = canvasOf(W, H);
+  x.drawImage(bitmap, 0, 0);
+  prog(id, 0.3, 'قراءة');
+  const d = x.getImageData(0, 0, W, H).data;
+  const map = new Map();
+  for (let i = 0; i < d.length; i += 4 * 7) {
+    const key = ((d[i] >> 4) << 8) | ((d[i + 1] >> 4) << 4) | (d[i + 2] >> 4);
+    const e = map.get(key) || { n: 0, r: 0, g: 0, b: 0 };
+    e.n++; e.r += d[i]; e.g += d[i + 1]; e.b += d[i + 2];
+    map.set(key, e);
+  }
+  const list = [...map.values()].sort((p, q) => q.n - p.n).slice(0, count).map(e => {
+    const hex = '#' + [e.r, e.g, e.b].map(v => Math.round(v / e.n).toString(16).padStart(2, '0')).join('');
+    return { hex, pct: +(100 * e.n / (d.length / 28)).toFixed(1) };
+  });
+  const text = list.map((c2, i) => `${i + 1}. ${c2.hex}  —  ${c2.pct}%`).join('\n');
+  const out = new TextEncoder().encode(text).buffer;
+  return { buf: out, mime: 'text/plain', info: { colors: list.length, top: list[0] && list[0].hex, bytes: out.byteLength } };
+};
