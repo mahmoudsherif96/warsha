@@ -830,10 +830,10 @@ function webmWithDuration(blob, ms) {
     const dAt = find4(DUR, pStart);
     if (dAt >= 0 && dAt < pStart + pLen) {                       // موجود بالفعل: نكتب القيمة
       const sz = rd(dAt + 2);
-      if (sz && (sz.w === 9 || sz.w === 5)) {
+      if (sz && (sz.v === 8 || sz.v === 4)) {          // حجم العنصر ٨ بايت float64 أو ٤ float32
         const out = new Uint8Array(b);
         const dv = new DataView(out.buffer);
-        if (sz.w === 9) dv.setFloat64(sz.end, ms, false); else dv.setFloat32(sz.end, ms, false);
+        if (sz.v === 8) dv.setFloat64(sz.end, ms, false); else dv.setFloat32(sz.end, ms, false);
         return new Blob([out], { type: 'video/webm' });
       }
     }
