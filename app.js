@@ -694,6 +694,7 @@ $('#eGo').onclick = async () => {
     rec.ondataavailable = e => e.data.size && chunks.push(e.data);
     rec.onerror = e => { recErr = (e && e.error && e.error.name) || 'recorder error'; };
     const stopped = new Promise(r => rec.onstop = r);
+    drawEditorFrame();
     rec.start(200);
 
     const transMode = ($('#eTrans') && $('#eTrans').value) || 'cut';
@@ -710,43 +711,20 @@ $('#eGo').onclick = async () => {
       const dur = (c.dur && isFinite(c.dur)) ? c.dur : (eVideo.duration || 0);
       const st = Math.min(dur, (+$('#tStart').value / 100) * dur || 0);
       const en = Math.min(dur, (+$('#tEnd').value / 100) * dur || dur);
-      eVideo.currentTime = st;
-      await new Promise(r => { eVideo.onseeked = r; setTimeout(r, 800); });
-      eVideo.playbackRate = ed.speed;
-      await eVideo.play().catch(() => { });
-      // لو المتصفح رفض التشغيل التلقائي: نسحب الفريمات بالـseek بدل الانتظار
-      const advanced = await new Promise(res => {
-        const t0 = performance.now();
-        const chk = () => {
-          if (eVideo.currentTime > st + 0.005 || eVideo.ended) return res(true);
-          if (performance.now() - t0 > 1500) return res(false);
-          setTimeout(chk, 100);
-        };
-        chk();
-      });
-      if (advanced) {
-        await new Promise(resolve => {
-          const t0 = performance.now();
-          let lastT = eVideo.currentTime, lastMove = performance.now();
-          const step = () => {
-            applyBlend(eVideo.currentTime, st);
-            drawEditorFrame();
-            if (eVideo.currentTime >= en || eVideo.ended) { eVideo.pause(); return resolve(); }
-            if (Math.abs(eVideo.currentTime - lastT) > 0.001) { lastT = eVideo.currentTime; lastMove = performance.now(); }
-            if (performance.now() - lastMove > 2500 || performance.now() - t0 > 120000) { eVideo.pause(); return resolve(); }
-            requestAnimationFrame(step);
-          };
-          requestAnimationFrame(step);
-        });
-      } else {
-        const fps = 24, frames = Math.max(1, Math.round(((en - st) / ed.speed) * fps));
-        for (let f = 0; f < frames; f++) {
-          eVideo.currentTime = st + (en - st) * (f / frames);
-          await new Promise(r => { eVideo.onseeked = r; setTimeout(r, 120); });
-          applyBlend(eVideo.currentTime, st);
-          drawEditorFrame();
-          await new Promise(r => setTimeout(r, 1000 / fps));
-        }
+      /* سحب الفريمات بالـseek على طول — مش بنعتمد على تشغيل الفيديو في الوقت الحقيقي
+         (التشغيل كان بيتعلّق لما التاب يبقى في الخلفية أو لما المتصفح يمنع autoplay) */
+      eVideo.playbackRate = 1;
+      const fps = 24;
+      const durClip = (en - st) / (ed.speed || 1);
+      const frames = Math.max(2, Math.round(durClip * fps));
+      for (let f = 0; f < frames; f++) {
+        const tt = st + (en - st) * (f / frames);
+        eVideo.currentTime = tt;
+        await new Promise(r => { let fin = false; const done = () => { if (!fin) { fin = true; r(); } };
+          eVideo.onseeked = done; setTimeout(done, 400); });
+        applyBlend(tt, st);
+        drawEditorFrame();
+        await new Promise(r => setTimeout(r, 1000 / fps));
       }
       const snap = document.createElement('canvas');
       snap.width = W; snap.height = H;
