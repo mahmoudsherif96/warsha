@@ -54,7 +54,16 @@
   function init() {
     const bar = $('#studios');
     if (!bar) return;
-    $$('#studios .st-btn').forEach(b => b.onclick = () => openStudio(b.dataset.studio));
+    $$('#studios .st-btn').forEach(b => {
+      if (b.dataset.group) {
+        b.onclick = () => {
+          const bar = $('#studios'); if (bar) bar.classList.add('hide');
+          try { window.Warsha.onGroup(b.dataset.group); } catch (e) {}
+        };
+      } else {
+        b.onclick = () => openStudio(b.dataset.studio);
+      }
+    });
     const px = $('#panelX');
     if (px) px.addEventListener('click', () => { const bar2 = $('#studios'); if (bar2) bar2.classList.remove('hide'); });
 
