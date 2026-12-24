@@ -228,20 +228,82 @@ function closeSection() {
 }
 
 /* كروت HTML عادية لو الـ3D/الـCDN مش متاح — الورشة بتفضل شغالة بأي حال */
+
+/* ================= الأقسام الستة في الرئيسية =================
+   كارت واحد لكل قسم، وكل كارت بيفتح أدواته هو بس. القوالب ليها مدخلها لوحدها.
+   الأدوات الداخلية (جوّه ورشة) بتيجي الأول، وبعدها اللي بتفتح موقع برّه. */
+const GROUPS = [
+  { id: 'image', ar: 'صور', ico: '✦', secs: ['image-gen', 'image-edit', 'upscale', 'chroma', 'avatar', 'stock'],
+    inapp: ['image'], d: 'توليد · تعديل · تفريغ · رفع جودة · كروما · أفاتار' },
+  { id: 'video', ar: 'فيديو', ico: '▶', secs: ['video-gen'], inapp: ['video'],
+    d: 'توليد فيديو من نص أو صورة · ضغط وتحويل' },
+  { id: 'edit', ar: 'مونتاج', ico: '✂', secs: ['video-edit', 'transcribe', 'script'], inapp: ['text'],
+    d: 'قص ودمج · كابشن وتفريغ · سكربت' },
+  { id: 'motion', ar: 'موشن جرافيك', ico: '◈', secs: ['design', 'animation', 'social'],
+    inapp: [], d: 'تصميم · موشن · سوشيال' },
+  { id: 'anim', ar: 'أنيميشن', ico: '◉', secs: ['3d'], inapp: [],
+    d: 'ثري دي · رندر ومشاهد' },
+  { id: 'audio', ar: 'صوت', ico: '♪', secs: ['audio'], inapp: ['audio'],
+    d: 'نطق · تنقية · مؤثرات · موسيقى' }
+];
+function groupTools(g) {
+  const ext = CAT.filter(t => g.secs.indexOf(t.sec) >= 0);
+  const inapp = (window.WarshaInTools && window.WarshaInTools.TOOLS)
+    ? window.WarshaInTools.TOOLS.filter(t => g.inapp.indexOf(t.cat) >= 0) : [];
+  return { ext: ext, inapp: inapp, total: ext.length + inapp.length };
+}
+function openGroup(g) {
+  const { ext, inapp } = groupTools(g);
+  $('#secTitle').textContent = g.ar;
+  $('#secCount').textContent = (ext.length + inapp.length) + ' أداة';
+  const wall = $('#wall');
+  wall.innerHTML = '';
+  /* الأول: الأدوات اللي شغالة جوّه */
+  inapp.forEach(t => {
+    const el = document.createElement('button');
+    el.className = 'tool inapp';
+    el.type = 'button';
+    el.innerHTML = `<span class="goext in">⚡ جوّه ورشة</span><b>${esc(t.name)}</b><span>${esc(t.d || '')}</span>`;
+    el.onclick = () => { try { window.WarshaInTools.openTool(t.id); } catch (e) {} };
+    wall.appendChild(el);
+  });
+  /* بعدها: اللي بتفتح موقع برّه */
+  ext.forEach(t => {
+    const el = document.createElement('a');
+    el.className = 'tool';
+    el.href = t.url; el.target = '_blank'; el.rel = 'noopener';
+    el.innerHTML = `<span class="goext" aria-label="بيفتح موقع برّه">↗ بيفتح موقع برّه</span>
+      <b>${esc(t.name)}</b><span>${esc(t.ar || '')}</span>
+      ${(t.tags && t.tags.length) ? `<div class="tags">${t.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>` : ''}
+      <div class="badges">${modeBadge(t)}</div>
+      <button class="tinfo" type="button" aria-label="تفاصيل الحد المجاني">؟</button>`;
+    const info = el.querySelector('.tinfo');
+    if (info) info.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); openDrawer(t); };
+    wall.appendChild(el);
+  });
+  $('#secPanel').classList.add('on');
+  $('#secPanel').setAttribute('aria-hidden', 'false');
+}
+
 function renderFallback() {
   const box = $('#fallbackWall');
   if (!box) return;
   const n = x => x.toLocaleString('ar-EG');
   box.hidden = false;
-  box.innerHTML = `<div class="fb-note">اختار قسم — كل أداة بتفتح في تاب جديد، من غير حساب ولا تحميل.</div>` +
-    SECS.map(s => {
-      const c = CAT.filter(t => t.sec === s.id).length;
-      return `<button class="fb-card" data-sec="${s.id}"><i>${s.ico}</i><b>${s.ar}</b><span>${n(c)} أداة</span><em>${s.d}</em></button>`;
-    }).join('');
-  box.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => {
-    const s = SECS.find(x => x.id === b.dataset.sec);
-    if (s) openSection(s);
+  box.innerHTML = `<div class="fb-note">ستة أقسام — كل كارت بيفتح أدواته هو بس. القوالب ليها مدخلها لوحدها.</div>` +
+    GROUPS.map(g => {
+      const t = groupTools(g);
+      const inN = t.inapp.length;
+      return `<button class="fb-card" data-group="${g.id}"><i>${g.ico}</i><b>${g.ar}</b>` +
+        `<span>${n(t.total)} أداة${inN ? ' · ' + n(inN) + ' جوّه ورشة' : ''}</span><em>${g.d}</em></button>`;
+    }).join('') +
+    `<button class="fb-card tpl" data-tpl="1"><i>▤</i><b>القوالب</b><span>١٬٤٧٠ قالب جاهز</span><em>قسم مستقل — مش جوه أي قسم</em></button>`;
+  box.querySelectorAll('[data-group]').forEach(b => b.onclick = () => {
+    const g = GROUPS.find(x => x.id === b.dataset.group);
+    if (g) openGroup(g);
   });
+  const tpl = box.querySelector('[data-tpl]');
+  if (tpl) tpl.onclick = () => { location.href = 'templates.html'; };
 }
 function hideFallback() {
   const box = $('#fallbackWall');
