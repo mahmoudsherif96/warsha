@@ -260,7 +260,7 @@ function onMove(e) {
 }
 
 export function select(id) {
-  if (selected) return;
+  if (selected || !window.WarshaRoom || !window.WarshaRoom.ok) return;
   const w = worlds.find(x => x.id === id);
   if (!w) return;
   selected = w;
@@ -273,7 +273,7 @@ export function select(id) {
 }
 
 export function reset() {
-  if (!selected) return;
+  if (!selected || !window.WarshaRoom || !window.WarshaRoom.ok) return;
   selected = null;
   if (layer) layer.style.opacity = '1';
   worlds.forEach(w => w.el.classList.remove('on'));
@@ -291,6 +291,7 @@ export function setCounts(map) {
 }
 
 export function enter(fast) {
+  if (!window.WarshaRoom || !window.WarshaRoom.ok) return;   // المشهد مش مبني — الوضع البسيط شغال
   intro = true;
   introT0 = performance.now() / 1000;
   revealAll = !!fast;
