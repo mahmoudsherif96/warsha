@@ -307,7 +307,7 @@
       { k: 'crop', t: 'crop', label: 'قص (نسب)' },
       { k: 'outW', t: 'number', label: 'عرض الناتج (0 = زي المقصوص)', val: 0, min: 0, max: 8000 },
       { k: 'outH', t: 'number', label: 'ارتفاع الناتج (0 = تلقائي)', val: 0, min: 0, max: 8000 },
-      { k: 'mime', t: 'select', label: 'الصيغة', opts: [['image/png', 'PNG'], ['image/jpeg', 'JPG'], ['image/webp', 'WebP']], val: 'image/png' },
+      { k: 'mime', t: 'select', label: 'الصيغة', opts: [['same', 'زي الأصل'], ['image/png', 'PNG'], ['image/jpeg', 'JPG'], ['image/webp', 'WebP']], val: 'same' },
     ],
     async run(ctx) {
       const bm = await bitmap(ctx.files.file);
@@ -324,9 +324,13 @@
           extra = { subject: [sb.box.x, sb.box.y, sb.box.w, sb.box.h].map(v => +v.toFixed(3)), coverage: +(sb.coverage * 100).toFixed(1) };
         }
       }
+      const inType = (ctx.files.file && ctx.files.file.type) || 'image/png';
+      const outMime = (!ctx.opts.mime || ctx.opts.mime === 'same')
+        ? (inType === 'image/png' ? 'image/png' : inType === 'image/webp' ? 'image/webp' : 'image/jpeg')
+        : ctx.opts.mime;
       const r = await call('img.transform', {
         bitmap: bm, rotate: rot, crop,
-        outW: +ctx.opts.outW || 0, outH: +ctx.opts.outH || 0, mime: ctx.opts.mime, quality: 0.92
+        outW: +ctx.opts.outW || 0, outH: +ctx.opts.outH || 0, mime: outMime, quality: 0.92
       }, [bm], ctx.progress);
       const blob = new Blob([r.buf], { type: r.mime });
       const ext = r.mime === 'image/png' ? 'png' : r.mime === 'image/webp' ? 'webp' : 'jpg';
@@ -481,8 +485,13 @@
       const W = Math.min(targetW, vw), H = Math.round(W * vh / vw / 2) * 2;
       const mime = recMime('webm');
       if (!mime) throw new Error('المتصفح ده مش بيدعم ترميز WebM.');
-      const vbps = Math.round({ 1080: 3200000, 720: 1800000, 480: 900000, 360: 550000 }[p] || 1800000);
+      const presetBps = { 1080: 3200000, 720: 1800000, 480: 900000, 360: 550000 }[p] || 1800000;
+      const srcBps = dur > 0 ? (f.size * 8) / dur : presetBps;
+      const vbps = Math.max(250000, Math.round(Math.min(presetBps, srcBps * 0.75)));
       const r = await reencode(ctx, { file: f, W, H, fps: +ctx.opts.fps, mime, vbps, draw: drawFit('contain'), label: 'ضغط' });
+      if (r.blob.size >= f.size) {
+        return { blob: f, name: f.name || 'warsha-original', info: { ...r.info, from: f.size, to: f.size, ratio: 0, kept: 'الأصل أحسن — الضغط مش هيوفّر هنا', srcDur: dur } };
+      }
       return { blob: r.blob, name: 'warsha-compressed.webm', info: { ...r.info, from: f.size, to: r.blob.size, ratio: +(100 * (1 - r.blob.size / f.size)).toFixed(1), srcDur: dur } };
     }
   });
@@ -507,7 +516,16 @@
         ? 'المتصفح ده مش بيدعم ترميز MP4 (H.264) محليًا. حوّل لـWebM من نفس الأداة، أو استخدم محوّل على الويب من الكتالوج.'
         : 'المتصفح ده مش بيدعم ترميز WebM.');
       const vbps = ctx.opts.quality === 'high' ? 4000000 : 2000000;
-      const r = await reencode(ctx, { file: f, W: vw, H: vh, fps: 30, mime, vbps, draw: drawFit('stretch'), label: 'تحويل' });
+      let r;
+      try {
+        r = await reencode(ctx, { file: f, W: vw, H: vh, fps: 30, mime, vbps, draw: drawFit('stretch'), label: 'تحويل' });
+      } catch (e) {
+        const msg = String(e && e.message || e);
+        if (want === 'mp4' || /mp4|H\.?264|avc/i.test(msg)) {
+          throw new Error('المتصفح ده مش قادر يسجّل MP4 مباشرة. حوّل لـWebM من نفس الأداة (شغال ومضمون)، أو استخدم «تصدير MP4 H.264» اللي بيشتغل بمحرّك WebCodecs.');
+        }
+        throw new Error('التحويل وقف: ' + msg);
+      }
       return { blob: r.blob, name: 'warsha-converted.' + extOf(mime), info: { ...r.info, from: f.type || '', to: r.mime, srcDur: dur, srcW: vw, srcH: vh } };
     }
   });
