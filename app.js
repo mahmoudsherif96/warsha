@@ -923,13 +923,16 @@ $('#eGo').onclick = async () => {
         return false;
       }
       let played = false, mutedPlay = false;
+      window.__expDebug = { dur: dur, st: st, en: en, ready0: eVideo.readyState, vdur: String(eVideo.duration) };
       try {
         eVideo.currentTime = st;
         await new Promise(r => { eVideo.onseeked = r; setTimeout(r, 700); });
         played = await tryPlay(false);
+        window.__expDebug.afterUnmuted = { played: played, ready: eVideo.readyState, paused: eVideo.paused, err: eVideo.error ? eVideo.error.code : null };
         if (!played) { played = await tryPlay(true); mutedPlay = played; }
         if (played && !mutedPlay) { try { eVideo.muted = false; } catch (e) {} }
-      } catch (e) { played = false; }
+      } catch (e) { played = false; window.__expDebug.ex = String(e).slice(0, 60); }
+      window.__expDebug.final = { played: played, muted: mutedPlay, ready: eVideo.readyState };
       const fps = 24;
       try { rec.resume(); } catch (e) {}
       if (played) {
