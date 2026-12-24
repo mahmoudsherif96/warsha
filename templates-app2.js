@@ -43,7 +43,7 @@ function renderTabs() {
     const b = document.createElement('button');
     b.className = 'tab' + (val === curCat ? ' on' : '');
     b.textContent = label + ' ' + ARN(n);
-    b.onclick = () => { curCat = val; curPage = 0; renderTabs(); renderGrid(); window.scrollTo({ top: 0, behavior: 'instant' }); };
+    b.onclick = () => { curCat = val; curPage = 0; renderTabs(); renderGrid(true); window.scrollTo({ top: 0, behavior: 'instant' }); };
     tabs.appendChild(b);
   };
   mk('كل القوالب', 'الكل', TPL.length);
