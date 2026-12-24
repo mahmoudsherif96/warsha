@@ -841,3 +841,14 @@ html[data-theme="light"] #room3d{filter:grayscale(1) contrast(1.02) brightness(1
   background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.30);color:#F0F0F0;font-weight:600}
 html[data-theme="light"] .tool .goext{background:#F1F1F1;border-color:rgba(10,10,10,.22);color:#141414}
 @media (max-width:420px){ .tool .goext{font-size:10px;padding:3px 7px} }
+/* ===== الرئيسية: كارت لكل قسم، عمودي على الموبايل ===== */
+@media (max-width:480px){
+  .fallback-wall{grid-template-columns:1fr!important}
+  .fb-card{width:100%}
+}
+.fb-card.tpl{border-style:dashed}
+.tool .goext.in{background:rgba(47,208,122,.16);border-color:rgba(47,208,122,.55);color:#8CF0B6}
+html[data-theme="light"] .tool .goext.in{background:#E8F7EE;border-color:rgba(21,128,61,.35);color:#15803D}
+.tool.inapp{background:rgba(47,208,122,.06);border-color:rgba(47,208,122,.35);cursor:pointer;text-align:start;
+  font-family:inherit;color:inherit;width:100%}
+html[data-theme="light"] .tool.inapp{background:#F3FBF6;border-color:rgba(21,128,61,.28)}
