@@ -238,11 +238,11 @@ const GROUPS = [
     d: 'توليد · تعديل · تفريغ · رفع جودة · كروما · أفاتار' },
   { id: 'video', ar: 'فيديو', ico: '▶', secs: ['video-gen'], inapp: ['video'],
     d: 'توليد فيديو من نص أو صورة · ضغط وتحويل' },
-  { id: 'edit', ar: 'مونتاج', ico: '✂', secs: ['video-edit', 'transcribe', 'script'], inapp: ['text'],
+  { id: 'edit', ar: 'مونتاج', ico: '✂', secs: ['video-edit', 'transcribe', 'script'], inapp: ['text', 'editing'],
     d: 'قص ودمج · كابشن وتفريغ · سكربت' },
   { id: 'motion', ar: 'موشن جرافيك', ico: '◈', secs: ['design', 'animation', 'social'],
-    inapp: [], d: 'تصميم · موشن · سوشيال' },
-  { id: 'anim', ar: 'أنيميشن', ico: '◉', secs: ['3d'], inapp: [],
+    inapp: ['motion'], d: 'تصميم · موشن · سوشيال' },
+  { id: 'anim', ar: 'أنيميشن', ico: '◉', secs: ['3d'], inapp: ['anim'],
     d: 'ثري دي · رندر ومشاهد' },
   { id: 'audio', ar: 'صوت', ico: '♪', secs: ['audio'], inapp: ['audio'], inappIds: ['gen-tts', 'gen-denoise'],
     d: 'نطق · تنقية · مؤثرات · موسيقى' }
@@ -251,7 +251,7 @@ function groupTools(g) {
   const ext = CAT.filter(t => g.secs.indexOf(t.sec) >= 0);
   const ids = g.inappIds || [];
   const inapp = (window.WarshaInTools && window.WarshaInTools.TOOLS)
-    ? window.WarshaInTools.TOOLS.filter(t => g.inapp.indexOf(t.cat) >= 0 || ids.indexOf(t.id) >= 0) : [];
+    ? window.WarshaInTools.TOOLS.filter(t => g.inapp.indexOf(t.cat) >= 0 || ids.indexOf(t.id) >= 0).sort((a, b) => (a.pin ? 0 : 1) - (b.pin ? 0 : 1)) : [];
   return { ext: ext, inapp: inapp, total: ext.length + inapp.length };
 }
 function openGroup(g) {
@@ -265,7 +265,7 @@ function openGroup(g) {
     const el = document.createElement('button');
     el.className = 'tool inapp';
     el.type = 'button';
-    el.innerHTML = `<span class="goext in">⚡ جوّه ورشة</span><b>${esc(t.name)}</b><span>${esc(t.d || '')}</span>`;
+    el.innerHTML = `<span class="goext in">⚡ جوّه ورشة</span><b>${esc(t.ar || t.name)}</b><span>${esc(t.d || '')}</span>`;
     el.onclick = () => { try { window.WarshaInTools.openTool(t.id); } catch (e) {} };
     wall.appendChild(el);
   });
@@ -275,7 +275,7 @@ function openGroup(g) {
     el.className = 'tool';
     el.href = t.url; el.target = '_blank'; el.rel = 'noopener';
     el.innerHTML = `<span class="goext" aria-label="بيفتح موقع برّه">↗ بيفتح موقع برّه</span>
-      <b>${esc(t.name)}</b><span>${esc(t.ar || '')}</span>
+      <b>${esc(t.ar || t.name)}</b><span>${esc(t.ar || '')}</span>
       ${(t.tags && t.tags.length) ? `<div class="tags">${t.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>` : ''}
       <div class="badges">${modeBadge(t)}</div>
       <button class="tinfo" type="button" aria-label="تفاصيل الحد المجاني">؟</button>`;
@@ -367,7 +367,7 @@ function renderSec(s, list) {
     el.rel = 'noopener';
     el.style.animationDelay = Math.min(i * 18, 500) + 'ms';
     el.innerHTML = `<span class="goext" aria-label="بيفتح موقع برّه">↗ بيفتح موقع برّه</span>
-      <b>${esc(t.name)}</b><span>${esc(t.ar || '')}</span>
+      <b>${esc(t.ar || t.name)}</b><span>${esc(t.ar || '')}</span>
       ${(t.tags && t.tags.length) ? `<div class="tags">${t.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>` : ''}
       <div class="badges">${modeBadge(t)}</div>
       <button class="tinfo" type="button" aria-label="تفاصيل الحد المجاني">؟</button>`;
