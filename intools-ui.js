@@ -185,17 +185,31 @@
     renderGrid();
   }
 
+  /* كلمات مفتاحية إضافية: البحث بيطابق العربي والإنجليزي والـid والصيغ */
+  const SYN = {
+    image: 'صورة صور jpg jpeg png webp صوره',
+    video: 'فيديو mp4 webm',
+    audio: 'صوت mp3 wav m4a ogg',
+    editing: 'مونتاج نص ترجمة srt csv pdf zip كابشن سكربت',
+    motion: 'موشن جرافيك نص متحرك',
+    anim: 'أنيميشن حركة صورة متحركة'
+  };
+  function hay(t) {
+    const c = T.CATS[t.cat] || {};
+    return (t.ar + ' ' + t.d + ' ' + t.id + ' ' + (t.hint || '') + ' ' + (c.ar || '') + ' ' + (SYN[t.cat] || '')).toLowerCase();
+  }
+
   function renderGrid() {
     const q = (searchInput && searchInput.value || '').trim().toLowerCase();
     const cats = T.CATS;
     let html = '';
     for (const key of Object.keys(cats)) {
-      const items = T.TOOLS.filter(t => t.cat === key && (!q || (t.ar + ' ' + t.d + ' ' + t.id).toLowerCase().includes(q))).sort((a, b) => (a.pin ? 0 : 1) - (b.pin ? 0 : 1));
+      const items = T.TOOLS.filter(t => t.cat === key && (!q || hay(t).includes(q))).sort((a, b) => (a.pin ? 0 : 1) - (b.pin ? 0 : 1));
       if (!items.length) continue;
       html += `<div class="itw-cat">${esc(cats[key].ico)} ${esc(cats[key].ar)} — ${nf(items.length)}</div><div class="itw-grid">`;
       for (const t of items) {
         const modes = toolModes(t);
-        const tag = modes.length > 1 ? `<span class="itw-tag ai">${modes.includes('ai') ? 'عادي + ذكي' : 'عادي + تلقائي'}</span>` : (modes[0] === 'ai' ? '<span class="itw-tag ai">موديل</span>' : '<span class="itw-tag">جوّه ورشة</span>');
+        const tag = modes.length > 1 ? `<span class="itw-tag ai">${modes.includes('ai') ? 'عادي + ذكي' : 'عادي + تلقائي'}</span>` : (modes[0] === 'ai' ? '<span class="itw-tag ai">محتاج موديل AI</span>' : '<span class="itw-tag">جوّه ورشة</span>');
         html += `<button class="itw-card" data-t="${t.id}"><i>${esc(t.ico || '•')}</i>${tag}<b>${esc(t.ar)}</b><span>${esc(t.d)}</span></button>`;
       }
       html += '</div>';
@@ -245,7 +259,7 @@
         </button>`).join('') + `</div>`;
       if (state.mode === 'auto' && t.autoWhy) html += `<div class="itw-note">${esc(t.autoWhy)}</div>`;
     } else if (modes[0] === 'ai') {
-      html += `<div class="itw-note">${esc(t.why || 'الأداة دي موديل — مفيش نسخة «عادية» بتعمل نفس الشغل من غير موديل.')}</div>`;
+      html += `<div class="itw-note"><b>محتاج موديل AI</b> — بيشتغل لما الموديل يبقى متاح (أول مرة بينزّله وبعدها بيشتغل أوفلاين). ${esc(t.why || 'مفيش نسخة بدون موديل بتعمل نفس الشغل بجد.')}</div>`;
     } else {
       html += `<div class="itw-note">وضع عادي بس — ${esc(t.why || 'مفيش موديل في المتصفح بيعمل الحاجة دي بجد، فمفيش زرار ذكي وهمي.')}</div>`;
     }
