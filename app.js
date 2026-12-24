@@ -764,7 +764,10 @@ function drawEditorFrame() {
       const st0 = clipStart(), en0 = clipEnd() || eVideo.duration || 0;
       const t0 = eVideo.currentTime;
       const dur = Math.max(0.08, Math.min(2.5, (_trSpec.duration || 800) / 1000));
-      const p = Math.max(0, Math.min(1, (t0 - st0) / dur));
+      /* الـeasing بيتطبق قبل النداء زي المرجع بالظبط: p = EASE[easing](clamp(tt)) */
+      const tt = Math.max(0, Math.min(1, (t0 - st0) / dur));
+      const ez = (_R.EASE && _R.EASE[_trSpec.easing]) || function (x) { return x; };
+      const p = ez(tt);
       _trB = trCanvas(_trB, W, H);
       _trA = trCanvas(_trA, W, H);
       _trT1 = trCanvas(_trT1, W, H);
