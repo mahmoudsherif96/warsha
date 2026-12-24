@@ -907,22 +907,28 @@ $('#eGo').onclick = async () => {
       if (!isFinite(en) || en <= st) { st = 0; en = 5; }
       /* تشغيل حقيقي مُوقَّت: الصوت بيوصل للـrecorder، والمدة بتطابق المقطع المقصوص.
          لو المتصفح رفض التشغيل (autoplay) بنرجع لسحب الفريمات بالـseek (فيديو بدون صوت). */
-      eVideo.muted = false; eVideo.volume = 1;
-      eVideo.playbackRate = ed.speed || 1;
-      let played = false;
+      eVideo.volume = 1;
+      /* تشغيل موثوق: نحاول بصوت، ولو المتصفح رفض (autoplay) نشغّل مكتوم —
+         المكتوم مسموح دايماً، والمدة بتفضل صح. لو الاتنين فشلوا بنروح لمسار الـseek. */
+      async function tryPlay(muted) {
+        eVideo.muted = muted;
+        try {
+          await Promise.race([eVideo.play(), new Promise((_, rej) => setTimeout(() => rej(new Error('t')), 1500))]);
+        } catch (e) {}
+        const tp = performance.now();
+        while (performance.now() - tp < 1600) {
+          if (!eVideo.paused && eVideo.readyState >= 2) return true;
+          await new Promise(r => setTimeout(r, 100));
+        }
+        return false;
+      }
+      let played = false, mutedPlay = false;
       try {
         eVideo.currentTime = st;
-        await new Promise(r => { eVideo.onseeked = r; setTimeout(r, 600); });
-        /* play() ساعات بيفضل معلّق (بلوب MP4 من غير moov كامل) — مهلة ١.٥ ثانية وبعدها نكمّل بالـseek */
-        await Promise.race([eVideo.play().catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
-        played = !eVideo.paused && eVideo.readyState >= 2;
-        if (!played) {
-          /* المتصفح قافل التشغيل التلقائي: نشغّل مكتوم (مسموح دايماً) وبعدها نرجّع الصوت */
-          eVideo.muted = true;
-          await Promise.race([eVideo.play().catch(() => {}), new Promise(r => setTimeout(r, 1200))]);
-          played = !eVideo.paused && eVideo.readyState >= 2;
-          if (played) setTimeout(() => { try { eVideo.muted = false; } catch (e) {} }, 150);
-        }
+        await new Promise(r => { eVideo.onseeked = r; setTimeout(r, 700); });
+        played = await tryPlay(false);
+        if (!played) { played = await tryPlay(true); mutedPlay = played; }
+        if (played && !mutedPlay) { try { eVideo.muted = false; } catch (e) {} }
       } catch (e) { played = false; }
       const fps = 24;
       try { rec.resume(); } catch (e) {}
