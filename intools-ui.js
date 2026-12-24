@@ -29,12 +29,47 @@
       progress: (p, note) => { if (input.onProgress) input.onProgress(Math.max(0, Math.min(1, p || 0)), note || ''); },
       log: () => {}
     };
-    const res = await tool.run(ctx);
+    let res = await tool.run(ctx);
+    res = await fixWebmDuration(res, ctx);
     res.ms = Math.round(performance.now() - t0);
     res.tool = tool.id;
     res.mode = mode;
     return res;
   };
+
+  /* ---------------- تصحيح مدة WebM ----------------
+     MediaRecorder بيكتب مدة Infinity في هيدر WebM. بنستخدم fix-webm-duration
+     (مستضافة في lib/ وبتتحمّل أول مرة بس) عشان الملف يبقى فيه مدة حقيقية. */
+  let fwdLoading = null;
+  function loadFixWebm() {
+    if (window.ysFixWebmDuration) return Promise.resolve(window.ysFixWebmDuration);
+    if (fwdLoading) return fwdLoading;
+    fwdLoading = new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = 'lib/fix-webm-duration.min.js?v=1';
+      sc.onload = () => (window.ysFixWebmDuration ? res(window.ysFixWebmDuration) : rej(new Error('no lib')));
+      sc.onerror = () => rej(new Error('no lib'));
+      document.head.appendChild(sc);
+    }).catch(() => null);
+    return fwdLoading;
+  }
+  async function fixWebmDuration(res, ctx) {
+    try {
+      if (!res || !res.blob) return res;
+      const type = res.blob.type || '';
+      if (type.indexOf('webm') < 0) return res;
+      const durSec = res.info && (res.info.dur || res.info.srcDur || res.info.seconds);
+      if (!durSec || !isFinite(durSec) || durSec <= 0) return res;
+      const fn = await loadFixWebm();
+      if (!fn) return res;
+      const fixed = await fn(res.blob, Math.round(durSec * 1000), { logger: false });
+      if (fixed && fixed.size) {
+        res.blob = fixed;
+        res.info = Object.assign({}, res.info, { dur: +durSec.toFixed(3), durationFixed: true });
+      }
+      return res;
+    } catch (e) { return res; }
+  }
 
   /* ---------------- ستايل ---------------- */
   const CSS = `
