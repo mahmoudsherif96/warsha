@@ -1,5 +1,5 @@
 /* ورشة — service worker */
-const V = 'warsha-v9';
+const V = 'warsha-v10';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './room.js', './studios.js',
   './catalog.json', './features.json', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png',
@@ -8,7 +8,7 @@ const SHELL = ['./', './index.html', './styles.css', './app.js', './room.js', '.
   './atlas.html', './tools.html', './atlas-v4.html',
   './templates.html', './templates-v2.html', './templates.js', './templates-app2.js', './templates-packs.js', './presets.js', './render_engine.js',
   /* أدوات جوّه التطبيق */
-  './intools-tools.js', './intools-ai.js', './intools-ui.js', './intools-worker.js', './lib/qrcode.js', './lib/lame.min.js'];
+  './intools-tools.js', './intools-ai.js', './intools-ui.js', './intools-worker.js', './intools-gen.js', './lib/qrcode.js', './lib/lame.min.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
@@ -30,6 +30,8 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  /* خدمات التوليد المجانية: متعديش على الـSW (مش عايزين نخزّن صور كبيرة في الكاش، ولا نحوّل خطأ الشبكة لرد فاضي) */
+  if (/^(image\.pollinations\.ai|text\.pollinations\.ai|freeapi\.pro|cleverutils\.com)$/.test(url.hostname)) return;
   if (url.origin === location.origin) {
     if (req.mode === 'navigate') {
       e.respondWith((async () => {
