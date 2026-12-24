@@ -820,3 +820,5 @@ html[data-theme="light"] .spark{display:none}
 /* placeholder: القاعدة الأصلية #search::placeholder بتغلب، فلازم نفس القوة */
 html[data-theme="light"] #search::placeholder{color:#5C5C5C;opacity:1}
 html[data-theme="dark"] #search::placeholder{color:rgba(255,255,255,.74);opacity:1}
+/* الفاتح: كانفس رمادي محايد من غير أي لون — تدرّج أبيض→رمادي فاتح */
+html[data-theme="light"] #room3d{background:linear-gradient(180deg,#FFFFFF 0%,#F3F3F3 55%,#EDEDED 100%)!important;box-shadow:none!important}
