@@ -1,12 +1,14 @@
 /* ورشة — service worker */
-const V = 'warsha-v7';
+const V = 'warsha-v8';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './room.js', './studios.js',
   './catalog.json', './features.json', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png',
   './apple-touch-icon.png', './favicon.ico',
   /* الصفحات التانية: عشان التطبيق يفتح أوفلاين كامل مش الرئيسية بس */
   './atlas.html', './tools.html', './atlas-v4.html',
-  './templates.html', './templates-v2.html', './templates.js', './templates-app2.js', './templates-packs.js', './presets.js', './render_engine.js'];
+  './templates.html', './templates-v2.html', './templates.js', './templates-app2.js', './templates-packs.js', './presets.js', './render_engine.js',
+  /* أدوات جوّه التطبيق */
+  './intools-tools.js', './intools-ai.js', './intools-ui.js', './intools-worker.js', './lib/qrcode.js', './lib/lame.min.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
