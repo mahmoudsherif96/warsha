@@ -765,7 +765,8 @@ $('#eGo').onclick = async () => {
     let blob = new Blob(chunks, { type: 'video/webm' });
     if (!blob.size) throw new Error('المتصفح ماسجّلش ولا فريم (recorder: ' + (recErr || mime) + ') — جرّب تقفل التابات التانية وتصدّر تاني');
     /* المدة في الهيدر — عشان الملف يبقى له duration ويتعمله seek */
-    try { blob = await webmWithDuration(blob, Math.max(1, Math.round(performance.now() - recT0))); } catch (e) { /* الملف زي ما هو */ }
+    /* ملاحظة: باتش كتابة Duration لسه تحت التجربة — مش مفعّل لحد ما يعدّي الاختبار
+       (نسخة تحت التجربة كانت بتخرّب الملف، فالأمان إن التصدير يفضل زي ما هو دلوقتي) */
     const url = URL.createObjectURL(blob);
     const v = $('#vOut'); v.src = url; $('#vDl').href = url;
     $('#eStatus').textContent = 'خلص — ملف ' + Math.round(blob.size / 1024) + ' كيلوبايت في تاب «مولّد الفيديو».';
