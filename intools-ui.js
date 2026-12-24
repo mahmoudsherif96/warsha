@@ -71,8 +71,7 @@
   .itw-note{font-size:.72rem;opacity:.7;margin:6px 0 0}
   .itw-field{margin:10px 0}
   .itw-field label{display:block;font-size:.76rem;opacity:.75;margin-bottom:5px}
-  .itw-field input[type=text],.itw-field input[type=number],.itw-field select,.itw-field textarea{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line,#2a3358);background:rgba(255,255,255,.04);color:inherit;font:inherit}
-  .itw-field textarea{min-height:84px;resize:vertical;line-height:1.6}
+  .itw-field input[type=text],.itw-field input[type=number],.itw-field select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line,#2a3358);background:rgba(255,255,255,.04);color:inherit;font:inherit}
   .itw-field input[type=range]{width:100%}
   .itw-field input[type=color]{width:52px;height:34px;border:1px solid var(--line,#2a3358);border-radius:8px;background:none}
   .itw-drop{display:block;border:1px dashed #4b5a8c;border-radius:12px;padding:14px;text-align:center;font-size:.8rem;opacity:.85;cursor:pointer}
@@ -191,12 +190,12 @@
     const cats = T.CATS;
     let html = '';
     for (const key of Object.keys(cats)) {
-      const items = T.TOOLS.filter(t => t.cat === key && (!q || (t.ar + ' ' + t.d + ' ' + t.id).toLowerCase().includes(q)));
+      const items = T.TOOLS.filter(t => t.cat === key && (!q || (t.ar + ' ' + t.d + ' ' + t.id).toLowerCase().includes(q))).sort((a, b) => (a.pin ? 0 : 1) - (b.pin ? 0 : 1));
       if (!items.length) continue;
       html += `<div class="itw-cat">${esc(cats[key].ico)} ${esc(cats[key].ar)} — ${nf(items.length)}</div><div class="itw-grid">`;
       for (const t of items) {
         const modes = toolModes(t);
-        const tag = modes.length > 1 ? '<span class="itw-tag ai">عادي + ذكي</span>' : (modes[0] === 'ai' ? '<span class="itw-tag ai">موديل</span>' : '<span class="itw-tag">جوّه ورشة</span>');
+        const tag = modes.length > 1 ? `<span class="itw-tag ai">${modes.includes('ai') ? 'عادي + ذكي' : 'عادي + تلقائي'}</span>` : (modes[0] === 'ai' ? '<span class="itw-tag ai">موديل</span>' : '<span class="itw-tag">جوّه ورشة</span>');
         html += `<button class="itw-card" data-t="${t.id}"><i>${esc(t.ico || '•')}</i>${tag}<b>${esc(t.ar)}</b><span>${esc(t.d)}</span></button>`;
       }
       html += '</div>';
@@ -241,9 +240,10 @@
     if (modes.length > 1) {
       html += `<div class="itw-modes">` + modes.map(m => `
         <button class="itw-mode${state.mode === m ? ' on' : ''}" data-mode="${m}">
-          <b>${m === 'ai' ? 'ذكي (موديل)' : 'عادي (فوري)'}</b>
-          <span>${m === 'ai' ? 'أدق — أول مرة بينزّل الموديل' : 'سريع، بدون أي تنزيل'}</span>
+          <b>${m === 'ai' ? 'ذكي (موديل)' : m === 'auto' ? 'تلقائي (بيقرر لوحده)' : 'عادي (يدوي)'}</b>
+          <span>${m === 'ai' ? 'أدق — أول مرة بينزّل الموديل' : m === 'auto' ? 'بيقيس الملف ويختار الإعداد — مش موديل' : 'إنت اللي بتظبط كل إعداد'}</span>
         </button>`).join('') + `</div>`;
+      if (state.mode === 'auto' && t.autoWhy) html += `<div class="itw-note">${esc(t.autoWhy)}</div>`;
     } else if (modes[0] === 'ai') {
       html += `<div class="itw-note">${esc(t.why || 'الأداة دي موديل — مفيش نسخة «عادية» بتعمل نفس الشغل من غير موديل.')}</div>`;
     } else {
@@ -277,9 +277,16 @@
       const f = document.createElement('div');
       f.className = 'itw-field';
       const lab = `<label>${esc(inp.label || inp.k)}</label>`;
-      if (inp.t === 'image' || inp.t === 'video' || inp.t === 'audio' || inp.t === 'images' || inp.t === 'audioFiles' || inp.t === 'textfile') {
-        const multi = inp.t === 'images' || inp.t === 'audioFiles';
-        const acc = inp.t === 'image' || inp.t === 'images' ? 'image/*' : inp.t === 'video' ? 'video/*' : inp.t === 'audio' || inp.t === 'audioFiles' ? 'audio/*,video/*' : '.srt,text/plain';
+      if (inp.t === 'textarea') {
+        f.innerHTML = lab + `<textarea rows="7" placeholder="${esc(inp.ph || '')}" style="width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line,#2a3358);background:rgba(255,255,255,.04);color:inherit;font:inherit">${esc(state.opts[inp.k] || '')}</textarea>`;
+        const el = f.querySelector('textarea');
+        el.oninput = () => { state.opts[inp.k] = el.value; };
+        box.appendChild(f);
+        continue;
+      }
+      if (inp.t === 'image' || inp.t === 'video' || inp.t === 'audio' || inp.t === 'images' || inp.t === 'audioFiles' || inp.t === 'videos' || inp.t === 'textfile') {
+        const multi = inp.t === 'images' || inp.t === 'audioFiles' || inp.t === 'videos';
+        const acc = inp.t === 'image' || inp.t === 'images' ? 'image/*' : inp.t === 'video' || inp.t === 'videos' ? 'video/*' : inp.t === 'audio' || inp.t === 'audioFiles' ? 'audio/*,video/*' : '.srt,text/plain,application/json,.csv,.txt';
         const cur = state.files[inp.k];
         const label = cur ? (multi ? cur.map(x => x.name).join(' · ') : cur.name) : 'اختار ملف' + (multi ? ' (تقدر تختار أكتر من واحد)' : '');
         f.innerHTML = lab + `<label class="itw-drop${cur ? ' has' : ''}"><input type="file" hidden ${multi ? 'multiple' : ''} accept="${acc}"><span>${esc(label)}</span></label>`;
@@ -303,10 +310,6 @@
       } else if (inp.t === 'number') {
         f.innerHTML = lab + `<input type="number" min="${inp.min != null ? inp.min : ''}" max="${inp.max != null ? inp.max : ''}" step="${inp.step || 1}" value="${state.opts[inp.k] != null ? state.opts[inp.k] : (inp.val != null ? inp.val : 0)}">`;
         const el = f.querySelector('input');
-        el.oninput = () => { state.opts[inp.k] = el.value; };
-      } else if (inp.t === 'textarea') {
-        f.innerHTML = lab + `<textarea rows="${inp.rows || 4}" placeholder="${esc(inp.ph || '')}">${esc(state.opts[inp.k] || '')}</textarea>`;
-        const el = f.querySelector('textarea');
         el.oninput = () => { state.opts[inp.k] = el.value; };
       } else if (inp.t === 'text') {
         f.innerHTML = lab + `<input type="text" value="${esc(state.opts[inp.k] || '')}" placeholder="${esc(inp.ph || '')}">`;
@@ -427,7 +430,7 @@
     err.classList.remove('on'); out.classList.remove('on'); out.innerHTML = '';
     // تحقق من الملفات المطلوبة
     for (const inp of (t.inputs || [])) {
-      const isFile = ['image', 'video', 'audio', 'images', 'audioFiles', 'textfile'].includes(inp.t);
+      const isFile = ['image', 'video', 'audio', 'images', 'audioFiles', 'videos', 'textfile'].includes(inp.t);
       if (isFile && !inp.optional && !state.files[inp.k]) {
         err.textContent = 'ناقص: ' + (inp.label || inp.k);
         err.classList.add('on');
@@ -482,7 +485,7 @@
       return `<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`;
     }).join('');
     out.innerHTML = body + `<div style="text-align:center"><a class="itw-dl" href="${url}" download="${esc(res.name)}">نزّل الملف — ${bytes(res.blob.size)}</a></div>
-      <div class="itw-info">${rows}<div><b>الوضع</b><span>${res.mode === 'ai' ? 'ذكي (موديل)' : 'عادي'}</span></div><div><b>الوقت</b><span>${(res.ms / 1000).toFixed(1)} ث</span></div></div>`;
+      <div class="itw-info">${rows}<div><b>الوضع</b><span>${res.mode === 'ai' ? 'ذكي (موديل)' : res.mode === 'auto' ? 'تلقائي' : 'عادي'}</span></div>${info.auto ? `<div style="grid-column:1/-1"><b>قرار الوضع التلقائي</b><span>${esc(info.auto)}</span></div>` : ''}<div><b>الوقت</b><span>${(res.ms / 1000).toFixed(1)} ث</span></div></div>`;
     out.classList.add('on');
     if (type.startsWith('text/')) {
       res.blob.text().then(txt => { const el = $('#itwText', out); if (el) el.textContent = txt.slice(0, 20000); });
