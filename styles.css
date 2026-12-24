@@ -810,3 +810,6 @@ html[data-theme="light"] .enter-btn{background:#0A0A0A;color:#fff;border-color:#
 html[data-theme="light"] .enter-btn:hover{background:#2A2A2A;border-color:#2A2A2A}
 html[data-theme="light"] .st-chip.active,html[data-theme="light"] .chip.active,html[data-theme="light"] .lut.on{background:#0A0A0A;border-color:#0A0A0A;color:#fff}
 html[data-theme="light"] .spark{display:none}
+/* placeholder: القاعدة الأصلية #search::placeholder بتغلب، فلازم نفس القوة */
+html[data-theme="light"] #search::placeholder{color:#5C5C5C;opacity:1}
+html[data-theme="dark"] #search::placeholder{color:rgba(255,255,255,.74);opacity:1}
