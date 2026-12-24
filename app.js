@@ -881,8 +881,11 @@ $('#eGo').onclick = async () => {
     drawEditorFrame();
     const recT0 = performance.now();
     rec.start(200);
-    /* بنسجّل بس وقت الرسم: أي تحضير (seek/تشغيل) بيحصل والتسجيل واقف */
+    /* بنسجّل بس وقت الرسم. لازم نستنى الـrecorder يدخل حالة recording الأول —
+       pause() قبل كده بتفشل بصمت والتسجيل بيفضل شغال خلال التحضير كله. */
+    await new Promise(r => { const t = performance.now(); (function w() { if (rec.state === 'recording' || performance.now() - t > 600) return r(); setTimeout(w, 20); })(); });
     try { rec.pause(); } catch (e) {}
+    await new Promise(r => { const t = performance.now(); (function w() { if (rec.state === 'paused' || performance.now() - t > 600) return r(); setTimeout(w, 20); })(); });
     /* حرس عام: مستحيل التصدير يعلّق أكتر من دقيقتين */
     const watchdog = setTimeout(() => { try { rec.stop(); } catch (e) {} }, 120000);
 
@@ -935,6 +938,7 @@ $('#eGo').onclick = async () => {
       window.__expDebug.final = { played: played, muted: mutedPlay, ready: eVideo.readyState };
       const fps = 24;
       try { rec.resume(); } catch (e) {}
+      await new Promise(r => { const t = performance.now(); (function w() { if (rec.state === 'recording' || performance.now() - t > 600) return r(); setTimeout(w, 20); })(); });
       if (played) {
         /* الدقة: التسجيل بيوقّت بالساعة الحقيقية، فبنقف بساعة الحائط عند المدة المطلوبة
            (ناقص ~٠.١ث هي الفرق بين بداية التسجيل وبداية الحركة) */
