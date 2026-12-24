@@ -676,7 +676,8 @@ $('#eGo').onclick = async () => {
     let audioCtx = null, dest = null, hasAudio = false;
     try {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      await audioCtx.resume();
+      /* resume() بيفضل معلّق لو مفيش تفاعل من المستخدم — مهلة وبعدها نكمّل */
+      await Promise.race([audioCtx.resume(), new Promise(r => setTimeout(r, 800))]);
       const srcNode = audioCtx.createMediaElementSource(eVideo);
       dest = audioCtx.createMediaStreamDestination();
       srcNode.connect(dest); srcNode.connect(audioCtx.destination);
