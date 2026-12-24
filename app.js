@@ -702,6 +702,8 @@ $('#eGo').onclick = async () => {
     drawEditorFrame();
     const recT0 = performance.now();
     rec.start(200);
+    /* بنسجّل بس وقت الرسم: أي تحضير (seek/تشغيل) بيحصل والتسجيل واقف */
+    try { rec.pause(); } catch (e) {}
     /* حرس عام: مستحيل التصدير يعلّق أكتر من دقيقتين */
     const watchdog = setTimeout(() => { try { rec.stop(); } catch (e) {} }, 120000);
 
@@ -737,10 +739,11 @@ $('#eGo').onclick = async () => {
         played = !eVideo.paused && eVideo.readyState >= 2;
       } catch (e) { played = false; }
       const fps = 24;
+      try { rec.resume(); } catch (e) {}
       if (played) {
         /* الدقة: التسجيل بيوقّت بالساعة الحقيقية، فبنقف بساعة الحائط عند المدة المطلوبة
            (ناقص ~٠.١ث هي الفرق بين بداية التسجيل وبداية الحركة) */
-        const targetDur = Math.max(0.15, (en - st) / (ed.speed || 1) - 0.1);
+        const targetDur = Math.max(0.15, (en - st) / (ed.speed || 1));
         const t0 = performance.now();
         while (performance.now() - t0 < targetDur * 1000 && !eVideo.ended) {
           applyBlend(eVideo.currentTime, st);
@@ -748,6 +751,7 @@ $('#eGo').onclick = async () => {
           await new Promise(r => setTimeout(r, 1000 / fps));
         }
         eVideo.pause();
+        try { rec.pause(); } catch (e) {}
       } else {
         const frames = Math.min(30 * 120, Math.max(2, Math.round(((en - st) / (ed.speed || 1)) * fps)));
         for (let f = 0; f < frames; f++) {
@@ -758,6 +762,7 @@ $('#eGo').onclick = async () => {
           drawEditorFrame();
           await new Promise(r => setTimeout(r, 1000 / fps));
         }
+        try { rec.pause(); } catch (e) {}
       }
       const snap = document.createElement('canvas');
       snap.width = W; snap.height = H;
