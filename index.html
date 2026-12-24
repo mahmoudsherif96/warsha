@@ -405,6 +405,8 @@
         </div>
         <div class="edit-right">
           <div class="frame"><canvas id="eCanvas" width="640" height="360"></canvas></div>
+          <div class="frame fit" id="eOutFrame" hidden><video id="eOut" controls playsinline></video></div>
+          <div class="row"><a id="eDl" class="ghost" hidden download="warsha-edit.mp4">نزّل الملف</a><span class="hint" id="eOutInfo"></span></div>
           <div class="ctrls">
             <div class="ctl"><label>قص: من <b id="tStartLbl">0.0</b>s إلى <b id="tEndLbl">0.0</b>s</label>
               <input type="range" id="tStart" min="0" max="100" value="0">
@@ -467,7 +469,7 @@
 <script type="importmap">
 {"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}
 </script>
-<script src="app.js?v=32"></script>
+<script src="app.js?v=33"></script>
 <script src="studios.js?v=3"></script>
 <script type="module" src="room.js?v=63"></script>
 <div id="iosHint" class="ios-hint" hidden>
