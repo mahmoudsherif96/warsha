@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="styles.css?v=49">
+<link rel="stylesheet" href="styles.css?v=50">
 </head>
 <body>
 <div class="err-bar" id="errBar" title="اضغط تخفيها"></div>
@@ -424,6 +424,7 @@
             </div>
             <div class="ctl">
               <label>اللوك (LUT مجاني جوّه المتصفح)</label>
+              <input id="lutQ" class="lut-q" type="search" placeholder="دوّر على فلتر…" hidden autocomplete="off">
               <div class="luts" id="luts"></div>
             </div>
             <div class="ctl">
@@ -471,7 +472,8 @@
 <script type="importmap">
 {"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}
 </script>
-<script src="app.js?v=41"></script>
+<script src="app.js?v=42"></script>
+<script src="presets.js?v=1" defer></script>
 <script src="studios.js?v=3"></script>
 <script type="module" src="room.js?v=66"></script>
 <div id="iosHint" class="ios-hint" hidden>
