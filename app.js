@@ -302,7 +302,8 @@ function renderSec(s, list) {
     el.target = '_blank';
     el.rel = 'noopener';
     el.style.animationDelay = Math.min(i * 18, 500) + 'ms';
-    el.innerHTML = `<b>${esc(t.name)}</b><span>${esc(t.ar || '')}</span>
+    el.innerHTML = `<span class="goext" aria-label="بيفتح موقع برّه">↗ بيفتح موقع برّه</span>
+      <b>${esc(t.name)}</b><span>${esc(t.ar || '')}</span>
       ${(t.tags && t.tags.length) ? `<div class="tags">${t.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>` : ''}
       <div class="badges">${modeBadge(t)}</div>
       <button class="tinfo" type="button" aria-label="تفاصيل الحد المجاني">؟</button>`;
