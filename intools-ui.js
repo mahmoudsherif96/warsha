@@ -101,8 +101,10 @@
   /* شارة الأدوات الخارجية: بتفتح على موقعها مش جوّه ورشة */
   a.tool::after{content:'يفتح على موقعه ↗';position:absolute;top:8px;inset-inline-start:8px;font-size:.58rem;padding:2px 6px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);opacity:.75;pointer-events:none}
   a.tool{position:relative}
-  .itw-float{position:fixed;inset-inline-end:14px;bottom:78px;z-index:60;padding:11px 14px;border-radius:99px;border:1px solid #6f8cff66;background:linear-gradient(180deg,rgba(111,140,255,.95),rgba(74,99,216,.95));color:#fff;font:inherit;font-weight:700;font-size:.8rem;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;display:flex;gap:7px;align-items:center}
+  .itw-float{position:fixed;inset-inline-end:14px;bottom:calc(88px + env(safe-area-inset-bottom,0px));transition:transform .25s ease,opacity .25s ease;z-index:60;padding:11px 14px;border-radius:99px;border:1px solid #6f8cff66;background:linear-gradient(180deg,rgba(111,140,255,.95),rgba(74,99,216,.95));color:#fff;font:inherit;font-weight:700;font-size:.8rem;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;display:flex;gap:7px;align-items:center}
   .itw-float b{background:#04150c;color:#2fd07a;border-radius:99px;padding:1px 7px;font-size:.72rem}
+  .itw-float.hide{transform:translateY(180%);opacity:0;pointer-events:none}
+  @media (min-width:900px){.itw-float{bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
   @media (max-width:520px){.itw-grid{grid-template-columns:1fr 1fr}.itw-info{grid-template-columns:1fr}}
   `;
 
@@ -166,6 +168,14 @@
     float.innerHTML = `⚡ أدوات جوّه ورشة <b>${nf(T.TOOLS.length)}</b>`;
     float.onclick = open;
     document.body.appendChild(float);
+    /* يختفي مع السكرول لتحت ويرجع لما تطلع — عشان مبيغطيش الكروت */
+    let lastY = window.scrollY || 0;
+    addEventListener('scroll', () => {
+      const y = window.scrollY || 0;
+      if (y > 60 && y > lastY + 4) float.classList.add('hide');
+      else if (y < lastY - 4 || y < 60) float.classList.remove('hide');
+      lastY = y;
+    }, { passive: true });
 
     /* ملاحظة صريحة في درج الأداة الخارجية */
     const drawer = document.getElementById('drawer');
