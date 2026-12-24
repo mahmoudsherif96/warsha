@@ -78,6 +78,34 @@
     return { data: mask.data, width: mask.width, height: mask.height, channels: mask.channels || 1 };
   };
 
+  /* ---------- كشف الموضوع: صندوق العنصر/الشخص + تغطيته ---------- */
+  AI.subjectBox = async function (bitmap, onp) {
+    const m = await AI.bgRemove(bitmap, onp);
+    const w = m.width, h = m.height, d = m.data;
+    let x0 = w, y0 = h, x1 = -1, y1 = -1, n = 0;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      if (d[j * w + i] > 127) {
+        if (i < x0) x0 = i; if (i > x1) x1 = i;
+        if (j < y0) y0 = j; if (j > y1) y1 = j;
+        n++;
+      }
+    }
+    if (n < 20) return { box: { x: 0, y: 0, w: 1, h: 1 }, coverage: 0, empty: true, mask: m };
+    return {
+      box: { x: x0 / w, y: y0 / h, w: (x1 - x0 + 1) / w, h: (y1 - y0 + 1) / h },
+      coverage: n / (w * h), empty: false, mask: m
+    };
+  };
+  /* تغطية الموضوع جوه مستطيل نسبي — لاختيار أهدى مكان للعلامة المائية */
+  AI.coverageIn = function (mask, rx, ry, rw, rh) {
+    const w = mask.width, h = mask.height, d = mask.data;
+    const x0 = Math.max(0, Math.floor(rx * w)), x1 = Math.min(w, Math.ceil((rx + rw) * w));
+    const y0 = Math.max(0, Math.floor(ry * h)), y1 = Math.min(h, Math.ceil((ry + rh) * h));
+    let n = 0, fg = 0;
+    for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) { n++; if (d[j * w + i] > 127) fg++; }
+    return n ? fg / n : 0;
+  };
+
   /* ---------- تكبير بالذكاء الاصطناعي (Swin2SR) ---------- */
   AI.upscale = async function (bitmap, onp) {
     const up = await pipe('image-to-image', AI.MODELS.up.id, onp, 'تحميل موديل التكبير');
