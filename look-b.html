@@ -1,0 +1,159 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>ورشة — الشكل ب (غامق فخم)</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Cormorant+Garamond:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A0C10;--panel:#101318;--ink:#F3EFE7;--dim:#8C9099;--line:rgba(255,255,255,.09);
+  --gold:#C9A96A;--gold2:#E8D3A5}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Tajawal",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding-bottom:104px;
+  background-image:radial-gradient(120% 60% at 80% -10%,rgba(201,169,106,.10),transparent 60%),
+                   radial-gradient(90% 50% at 0% 100%,rgba(120,140,190,.08),transparent 60%)}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+header{padding:26px 0 10px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand b{display:block;font-family:"Cormorant Garamond",serif;font-size:34px;font-weight:600;
+  letter-spacing:.02em;line-height:1;color:var(--gold2)}
+.brand span{display:block;font-size:9.5px;letter-spacing:.34em;color:var(--dim);margin-top:8px}
+.install{border:1px solid rgba(201,169,106,.45);background:transparent;border-radius:999px;padding:9px 18px;
+  font-size:12px;color:var(--gold2);cursor:pointer;font-family:inherit;white-space:nowrap}
+#stats{display:flex;gap:26px;margin:26px 0 20px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:20px}
+#stats span{font-size:11px;color:var(--dim);display:flex;flex-direction:column;gap:3px;letter-spacing:.04em}
+#stats b{font-size:20px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+#search{width:100%;padding:16px 18px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(255,255,255,.03);font-size:14px;font-family:inherit;color:var(--ink);outline:none;margin-bottom:16px}
+#search::placeholder{color:#6A6F78}
+#search:focus{border-color:rgba(201,169,106,.55)}
+#chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:18px;scrollbar-width:none}
+#chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:transparent;border-radius:8px;padding:8px 12px;
+  font-size:12px;font-family:inherit;color:#A9AEB7;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.chip .ic{font-size:11px;color:rgba(201,169,106,.85)}
+.chip b{color:#6E737C;font-size:10.5px}
+.chip.on{border-color:rgba(201,169,106,.65);color:var(--gold2);background:rgba(201,169,106,.07)}
+.chip.on b{color:rgba(232,211,165,.75)}
+.sechead{display:flex;align-items:baseline;gap:12px;margin:4px 0 14px}
+.sechead h2{font-size:14px;margin:0;font-weight:500;letter-spacing:.06em;color:#D8D3C8}
+.sechead i{font-style:normal;font-size:11px;color:var(--dim)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:7px;padding:16px;border-radius:10px;
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));
+  border:1px solid var(--line);text-decoration:none;color:inherit;min-height:112px;transition:border-color .2s ease}
+.card:hover{border-color:rgba(201,169,106,.4)}
+.card b{font-size:13.5px;font-weight:600;line-height:1.3}
+.card span{font-size:11.5px;color:var(--dim);line-height:1.7;flex:1}
+.bs{display:flex;gap:6px;flex-wrap:wrap}
+.b{font-style:normal;font-size:10px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:#9BA0A9}
+.b.open{border-color:rgba(127,214,160,.28);color:#8FD7AC}
+.b.q{border-color:rgba(201,169,106,.3);color:var(--gold2)}
+.empty{color:var(--dim);font-size:13px}
+#studios{position:fixed;inset-inline:0;bottom:14px;margin:0 auto;width:min(92%,520px);display:grid;
+  grid-template-columns:repeat(4,1fr);background:rgba(16,19,24,.92);backdrop-filter:blur(16px);
+  border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.st{border:0;background:none;font-family:inherit;padding:11px 4px 12px;display:flex;flex-direction:column;
+  align-items:center;gap:3px;cursor:pointer;color:#9BA0A9}
+.st i{font-style:normal;font-size:15px;color:rgba(201,169,106,.8)}
+.st b{font-size:11px;font-weight:500}
+.st.on{background:rgba(201,169,106,.10)}
+.st.on b,.st.on i{color:var(--gold2)}
+@media(min-width:900px){
+  #grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+  .brand b{font-size:42px}
+}
+</style></head><body>
+<div class="wrap">
+  <header>
+    <div class="top">
+      <div class="brand"><b>ورشة</b><span>MAHMOUD SHERIF</span></div>
+      <button class="install">ثبّت التطبيق</button>
+    </div>
+    <div id="stats"></div>
+    <input id="search" type="search" placeholder="دوّر على أداة…" autocomplete="off">
+  </header>
+  <div id="chips"></div>
+  <div class="sechead"><h2 id="secTitle">كل الأدوات</h2><i id="secCount"></i></div>
+  <div id="grid"></div>
+</div>
+<nav id="studios"></nav>
+<script>
+const SECS = [["image-gen", "توليد صور", "✦"], ["video-gen", "توليد فيديو", "▶"], ["video-edit", "مونتاج", "✂"], ["image-edit", "تعديل صور", "◐"], ["upscale", "رفع جودة", "⤢"], ["audio", "صوت", "♪"], ["design", "تصميم", "◈"], ["animation", "أنيميشن", "◉"], ["stock", "مكتبات مجانية", "▦"], ["chroma", "كروما وخلفية", "▣"], ["transcribe", "تفريغ وكابشن", "❝"], ["script", "كتابة وسكربت", "✎"], ["social", "سوشيال", "◎"], ["3d", "ثري دي", "⬢"], ["avatar", "أفاتار", "☺"]];
+const STUDIOS = [
+  { id: 'image', ar: 'الصور', ico: '✦', secs: ['image-gen', 'image-edit', 'upscale', 'chroma'] },
+  { id: 'video', ar: 'الفيديو', ico: '▶', secs: ['video-gen', 'animation'] },
+  { id: 'edit', ar: 'المونتاج', ico: '✂', secs: ['video-edit', 'transcribe'] },
+  { id: 'audio', ar: 'الصوت', ico: '♪', secs: ['audio'] },
+];
+const ARN = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const $ = id => document.getElementById(id);
+let CAT = [], cur = 'all', studio = null, q = '';
+
+function norm(s) {
+  return String(s || '').toLowerCase()
+    .replace(/[\u064B-\u065F\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/[^\w\u0600-\u06FF]+/g, ' ').trim();
+}
+function badge(t) {
+  const a = t.mode === 'open' ? 'بلا حدود' : 'رصيد مجاني';
+  const b = t.acct === 'none' ? 'بدون حساب' : 'حساب مجاني';
+  return `<i class="b ${t.mode === 'open' ? 'open' : 'q'}">${a}</i><i class="b ${t.acct === 'none' ? 'na' : 'ac'}">${b}</i>`;
+}
+function card(t) {
+  return `<a class="card" href="${t.url}" target="_blank" rel="noopener">
+    <b>${t.name}</b><span>${t.ar || ''}</span><div class="bs">${badge(t)}</div></a>`;
+}
+function stats() {
+  const open = CAT.filter(t => t.mode === 'open').length;
+  const na = CAT.filter(t => t.acct === 'none').length;
+  const box = $('stats');
+  if (box) box.innerHTML =
+    `<span><b>${ARN(CAT.length)}</b>أداة</span>` +
+    `<span><b>${ARN(na)}</b>بدون حساب</span>` +
+    `<span><b>${ARN(open)}</b>بلا حدود</span>` +
+    `<span><b>${ARN(CAT.length - open)}</b>برصيد مجاني</span>`;
+}
+function chips() {
+  const box = $('chips'); if (!box) return;
+  box.innerHTML = `<button class="chip${cur === 'all' && !studio ? ' on' : ''}" data-sec="all">الكل <b>${ARN(CAT.length)}</b></button>` +
+    SECS.map(s => {
+      const n = CAT.filter(t => t.sec === s[0]).length;
+      return `<button class="chip${cur === s[0] ? ' on' : ''}" data-sec="${s[0]}"><span class="ic">${s[2]}</span>${s[1]} <b>${ARN(n)}</b></button>`;
+    }).join('');
+  box.querySelectorAll('.chip').forEach(b => b.onclick = () => { studio = null; cur = b.dataset.sec; paint(); });
+}
+function studiosBar() {
+  const bar = $('studios'); if (!bar) return;
+  bar.innerHTML = STUDIOS.map(s => `<button class="st${studio === s.id ? ' on' : ''}" data-st="${s.id}">
+    <i>${s.ico}</i><b>${s.ar}</b></button>`).join('');
+  bar.querySelectorAll('.st').forEach(b => b.onclick = () => {
+    studio = studio === b.dataset.st ? null : b.dataset.st;
+    cur = 'all'; paint();
+  });
+}
+function list() {
+  let out = CAT;
+  if (studio) { const s = STUDIOS.find(x => x.id === studio); out = out.filter(t => s.secs.includes(t.sec)); }
+  if (cur !== 'all') out = out.filter(t => t.sec === cur);
+  if (q) { const nq = norm(q); out = out.filter(t => norm(t.name + ' ' + (t.ar || '') + ' ' + (t.kw || '')).includes(nq)); }
+  return out;
+}
+function paint() {
+  chips(); studiosBar(); stats();
+  const items = list();
+  const title = studio ? STUDIOS.find(s => s.id === studio).ar
+    : cur === 'all' ? 'كل الأدوات' : (SECS.find(s => s[0] === cur) || [0, 'نتايج'])[1];
+  const h = $('secTitle'); if (h) h.textContent = title;
+  const n = $('secCount'); if (n) n.textContent = ARN(items.length) + ' أداة';
+  const g = $('grid'); if (g) g.innerHTML = items.map(card).join('') || '<p class="empty">مفيش نتايج — جرّب كلمة تانية.</p>';
+}
+function boot() {
+  const s = $('search');
+  if (s) s.oninput = e => { q = e.target.value.trim(); paint(); };
+  fetch('catalog.json?v=20', { cache: 'no-store' }).then(r => r.json()).then(c => {
+    CAT = c.filter(t => t && t.name && t.url);
+    paint();
+  }).catch(() => {
+    const g = $('grid'); if (g) g.innerHTML = '<p class="empty">الكتالوج مش محمّل — جرّب تحديث الصفحة.</p>';
+  });
+}
+boot();
+</script></body></html>
