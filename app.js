@@ -438,9 +438,8 @@ function searchCat(q) {
     out.push([s, t, all]);
   }
   out.sort((a, b) => b[0] - a[0]);
-  const strict = out.filter(x => strictMatch(x[2], terms));
-  const list = strict.length ? strict : out;
-  return list.map(x => x[1]);
+  const strict = out.filter(x => strictMatch(x[2], terms)).map(x => x[1]);
+  return { strict: strict, all: out.map(x => x[1]) };
 }
 /* مطابقة على حدود الكلمة: «ocr» ما تطابقش جوه «audiocraft» */
 function tokensOf(x) { return String(x || '').split(' ').filter(Boolean); }
@@ -473,8 +472,8 @@ function searchInapp(q) {
     out.push([sc, t, all]);
   }
   out.sort((a, b) => b[0] - a[0]);
-  const strict2 = out.filter(x => strictMatch(x[2], terms));
-  return (strict2.length ? strict2 : out).map(x => x[1]);
+  const strict = out.filter(x => strictMatch(x[2], terms)).map(x => x[1]);
+  return { strict: strict, all: out.map(x => x[1]) };
 }
 
 let sTimer;
@@ -483,8 +482,11 @@ $('#search').addEventListener('input', e => {
   sTimer = setTimeout(() => {
     const q = e.target.value.trim();
     if (!q) { curSec = null; setActive($$('#rail button')[0]); renderHome(); return; }
-    const hits = searchCat(q);
-    const inapp = searchInapp(q);
+    const A = searchCat(q), B = searchInapp(q);
+    /* لو فيه أي نتيجة بمطابقة كاملة على حدود الكلمة، منعرضش المطابقة جوه الكلمة خالص */
+    const anyStrict = A.strict.length + B.strict.length > 0;
+    const hits = anyStrict ? A.strict : A.all;
+    const inapp = anyStrict ? B.strict : B.all;
     const sec = { id: 'search', ar: 'نتايج البحث' };
     openSection(sec, hits, inapp);
   }, 180);
