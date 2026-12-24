@@ -684,10 +684,14 @@ $('#eGo').onclick = async () => {
       at.forEach(t => stream.addTrack(t));
       hasAudio = at.length > 0;
     } catch (e) { hasAudio = false; /* فيديو بدون صوت */ }
-    /* لو مسار الصوت مش شغال منجبرش كوديك opus — كان بيطلع ملف فاضي */
-    const cand = hasAudio ? ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp9', 'video/webm']
-                          : ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
-    const mime = cand.find(m => MediaRecorder.isTypeSupported(m)) || 'video/webm';
+    /* MP4 الأول: حاوية WebM من MediaRecorder مبتكتبش Duration في الهيدر (المدة بتطلع N/A
+       وبرامج المونتاج بتتعب معاها). MP4 من كروم بيكتب المدة صح — ولو مش مدعوم بنرجع لـWebM. */
+    const cand = hasAudio
+      ? ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp9', 'video/webm']
+      : ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    const mime = cand.find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || 'video/webm';
+    const isMp4 = mime.indexOf('mp4') >= 0;
+    const ext = isMp4 ? 'mp4' : 'webm';
     const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000 });
     const chunks = [];
     let recErr = null;
@@ -762,14 +766,16 @@ $('#eGo').onclick = async () => {
     }
     rec.stop();
     await stopped;
-    let blob = new Blob(chunks, { type: 'video/webm' });
+    let blob = new Blob(chunks, { type: isMp4 ? 'video/mp4' : 'video/webm' });
     if (!blob.size) throw new Error('المتصفح ماسجّلش ولا فريم (recorder: ' + (recErr || mime) + ') — جرّب تقفل التابات التانية وتصدّر تاني');
     /* المدة في الهيدر — عشان الملف يبقى له duration ويتعمله seek */
     /* ملاحظة: باتش كتابة Duration لسه تحت التجربة — مش مفعّل لحد ما يعدّي الاختبار
        (نسخة تحت التجربة كانت بتخرّب الملف، فالأمان إن التصدير يفضل زي ما هو دلوقتي) */
     const url = URL.createObjectURL(blob);
     const v = $('#vOut'); v.src = url; $('#vDl').href = url;
-    $('#eStatus').textContent = 'خلص — ملف ' + Math.round(blob.size / 1024) + ' كيلوبايت في تاب «مولّد الفيديو».';
+    $('#vDl').setAttribute('download', 'warsha-edit-' + Date.now().toString().slice(-5) + '.' + ext);
+    $('#eStatus').textContent = 'خلص — ملف ' + ext.toUpperCase() + ' ' + Math.round(blob.size / 1024) +
+      ' كيلوبايت في تاب «مولّد الفيديو» (كوديك: ' + mime.replace('video/', '') + ').';
     if (audioCtx) audioCtx.close();
   } catch (err) {
     $('#eStatus').textContent = 'حصل خطأ: ' + err.message;
