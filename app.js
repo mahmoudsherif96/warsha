@@ -668,7 +668,20 @@ function buildLuts() {
 })();
 window.__LUTS = LUTS; window.__rebuildLuts = buildLuts;
 /* لازم بعد تعريف LUTS — قبل كده كان بيضرب ReferenceError ويتخفي في try/catch */
-try { buildLuts(); } catch (e) { window.__warshaErr('LUT: ' + e.message); }
+/* الفلاتر بتتبني لما استوديو المونتاج يتفتح — مش على أول تحميل.
+   1,010 زرار على جهاز بطيء = ثانية كاملة ضايعة قبل ما يشوف حاجة. */
+(function lazyEdit() {
+  const hook = (e) => {
+    const b = e.target && e.target.closest && e.target.closest('.st-btn[data-studio="edit"]');
+    if (!b) return;
+    if (!lutBtns.length) { try { buildLuts(); } catch (err) { window.__warshaErr('LUT: ' + err.message); } }
+    if (window.__presets && !window.__presetsLoaded) {
+      window.__presetsLoaded = 1;
+      try { window.__presets.reload(); } catch (err) {}
+    }
+  };
+  document.addEventListener('click', hook, true);
+})();
 
 /* ---------- محرك الانتقالات: عائلات مدعومة + سجل جاي من transitions.json ---------- */
 function transSpec(id) {
