@@ -172,7 +172,7 @@ coronaSprite.scale.set(CORONA, CORONA, 1); scene.add(coronaSprite);
     planet.userData = { id: s.id };
     g.add(planet);
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex('rgba(255,255,255,.8)', s.col.replace(')', ',.35)').replace('#', 'rgba(').length > 4 ? 'rgba(120,200,255,.3)' : 'rgba(120,200,255,.3)'), transparent: true, opacity: P.pglowO, blending: P.blend, depthWrite: false }));
-    glow.scale.set(size * 7, size * 7, 1); planet.add(glow);
+    glow.scale.set(size * 7, size * 7, 1); glow.visible = !P.light; planet.add(glow);
     // حلقة لكل تالت عالم
     if (i % 3 === 0) {
       const ring = new THREE.Mesh(new THREE.TorusGeometry(size * 1.7, size * 0.06, 8, 64), new THREE.MeshBasicMaterial({ color: P.light ? '#8A8A8A' : '#E0E0E0', transparent: true, opacity: P.ringO, blending: P.blend }));
@@ -568,16 +568,16 @@ function applyTheme() {
     sp.material.needsUpdate = true;
   });
   if (sun) sun.material.color.set(P.sun);
-  if (sunGlow) { sunGlow.material.opacity = P.glowO; sunGlow.material.blending = P.blend; sunGlow.material.needsUpdate = true; }
-  if (coronaSprite) { coronaSprite.material.opacity = P.coronaO; coronaSprite.material.blending = P.blend; coronaSprite.material.needsUpdate = true; }
-  if (haloMesh) { haloMesh.material.color.set(P.halo); haloMesh.material.opacity = P.haloO; haloMesh.material.blending = P.blend; haloMesh.material.needsUpdate = true; }
+  if (sunGlow) { sunGlow.visible = !P.light; sunGlow.material.opacity = P.glowO; sunGlow.material.blending = P.blend; sunGlow.material.needsUpdate = true; }
+  if (coronaSprite) { coronaSprite.visible = !P.light; coronaSprite.material.opacity = P.coronaO; coronaSprite.material.blending = P.blend; coronaSprite.material.needsUpdate = true; }
+  if (haloMesh) { haloMesh.visible = !P.light; haloMesh.material.color.set(P.halo); haloMesh.material.opacity = P.haloO; haloMesh.material.blending = P.blend; haloMesh.material.needsUpdate = true; }
   worlds.forEach(w => {
     if (w.planet) {
       w.planet.material.color.set(P.light ? '#9A9A9A' : '#D2D2D2');
       w.planet.material.emissive.copy(new THREE.Color(P.light ? '#4A4A4A' : '#6A6A6A')).multiplyScalar(P.emi);
       w.planet.material.needsUpdate = true;
       w.planet.children.forEach(ch => {
-        if (ch.material && ch.isSprite) { ch.material.opacity = P.pglowO; ch.material.blending = P.blend; ch.material.needsUpdate = true; }
+        if (ch.material && ch.isSprite) { ch.visible = !P.light; ch.material.opacity = P.pglowO; ch.material.blending = P.blend; ch.material.needsUpdate = true; }
         else if (ch.material && ch.geometry && ch.geometry.type === 'TorusGeometry') { ch.material.opacity = P.ringO; ch.material.blending = P.blend; ch.material.needsUpdate = true; }
       });
     }
