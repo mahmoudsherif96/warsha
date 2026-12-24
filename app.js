@@ -273,13 +273,19 @@ function renderSec(s, list) {
     return;
   }
   items.slice(0, 220).forEach((t, i) => {
-    const el = document.createElement('div');
+    /* الكارت بقى لينك حقيقي: دوسة واحدة بتفتح الأداة في تاب جديد (تاتش أو ماوس) */
+    const el = document.createElement('a');
     el.className = 'tool';
+    el.href = t.url;
+    el.target = '_blank';
+    el.rel = 'noopener';
     el.style.animationDelay = Math.min(i * 18, 500) + 'ms';
     el.innerHTML = `<b>${esc(t.name)}</b><span>${esc(t.ar || '')}</span>
       ${(t.tags && t.tags.length) ? `<div class="tags">${t.tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>` : ''}
-      <div class="badges">${modeBadge(t)}</div>`;
-    el.onclick = () => openDrawer(t);
+      <div class="badges">${modeBadge(t)}</div>
+      <button class="tinfo" type="button" aria-label="تفاصيل الحد المجاني">؟</button>`;
+    const info = el.querySelector('.tinfo');
+    if (info) info.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); openDrawer(t); };
     wall.appendChild(el);
   });
   if (items.length > 220) {
