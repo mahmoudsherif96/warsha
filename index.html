@@ -492,7 +492,22 @@
 </div>
 <script>
 (function(){
-  if ('serviceWorker' in navigator) { addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+  if ('serviceWorker' in navigator) {
+    addEventListener('load', function () {
+      /* updateViaCache:none — المتصفح ميجيبش sw.js من كاش HTTP (جيت هَب بيدّي ١٠ دقايق كاش) */
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+        reg.update().catch(function () {});
+        setInterval(function () { reg.update().catch(function () {}); }, 30 * 60 * 1000);
+      }).catch(function () {});
+    });
+    /* أول ما الـSW الجديد ياخد السيطرة: reload مرة واحدة، فالنسخة الجديدة تشتغل في نفس الفتحة */
+    var swReloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (swReloaded) return;
+      swReloaded = true;
+      location.reload();
+    });
+  }
   var btn = document.getElementById('installBtn');
   var deferred = null;
   addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; if (btn) btn.hidden = false; });
