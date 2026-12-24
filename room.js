@@ -47,6 +47,7 @@ let stars, starGeo, starPos, starN = 1600;
 if (LITE) starN = 300;
 let sun, sunGlow, worlds = [], holos = [], dust, dustPos, nebulas = [], shooters = [], belt;
 let intro = false, warp = 0, camTween = null, hovered = null, selected = null, titleEl;
+let holoFrozen = false;          /* بعد الدخول: الكروت بتثبت مكانها — مفيش رقص تحت صباع المستخدم */
 let introT0 = 0, revealAll = false, revealStart = 1.02;
 const pointer = new THREE.Vector2(0, 0);
 const clockStart = () => performance.now() / 1000;
@@ -230,6 +231,9 @@ coronaSprite.scale.set(CORONA, CORONA, 1); scene.add(coronaSprite);
 }
 
 function resize() {
+  holoFrozen = false;
+  clearTimeout(resize._frz);
+  resize._frz = setTimeout(() => { holoFrozen = true; if (layer) layer.style.transform = 'none'; }, 400);
   const r = canvas.parentElement.getBoundingClientRect();
   if (!r.width || !r.height) return;
   renderer.setSize(r.width, r.height, false);
@@ -292,6 +296,9 @@ export function setCounts(map) {
 
 export function enter(fast) {
   if (!window.WarshaRoom || !window.WarshaRoom.ok) return;   // المشهد مش مبني — الوضع البسيط شغال
+  holoFrozen = false;
+  clearTimeout(enter._frz);
+  enter._frz = setTimeout(() => { holoFrozen = true; if (layer) layer.style.transform = 'none'; }, fast ? 700 : 3200);
   intro = true;
   introT0 = performance.now() / 1000;
   revealAll = !!fast;
@@ -358,7 +365,7 @@ function animate() {
   sunGlow.scale.setScalar(GLOW + Math.sin(t * 1.4) * (PORT0 ? 0.7 : 1.2));
   belt.rotation.y += dt * 0.05;
 
-  worlds.forEach(w => {
+  if (!holoFrozen) worlds.forEach(w => {
     w.angle += dt * w.speed * 0.30;
     const _ca = Math.cos(w.angle), _sa = Math.sin(w.angle);
     const x = w.bx * _ca - w.bz * _sa, z = w.bx * _sa + w.bz * _ca;
@@ -424,7 +431,7 @@ function animate() {
   });
 
   /* حركة طبقة الكروت (أبطأ من النجوم = parallax) */
-  if (layer) {
+  if (layer && !holoFrozen) {
     const ly = Math.sin(t * 0.23) * 1.6, lx = Math.sin(t * 0.31) * 1.1;
     layer.style.transform =
       `perspective(1400px) rotateY(${ly.toFixed(2)}deg) rotateX(${lx.toFixed(2)}deg) ` +
