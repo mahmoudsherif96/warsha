@@ -391,25 +391,38 @@
       let ov = null, bm = null;
       if (isVid) { ov = await videoEl(of); ov.muted = true; } else bm = await createImageBitmap(of);
       const lr = (ctx.opts.layout || 'lr') === 'lr';
-      const H = 1080, W = lr ? 1920 : 1080;
+      // مقاس المخرج = دقة المصدر: كل نصيب بياخد مقاس الفيديو الأصلي، مفيش تكبير من غير طلب
+      const sw = v.videoWidth || 640, sh = v.videoHeight || 360;
+      const H = even(lr ? sh : sh * 2);
+      const W = even(lr ? sw * 2 : sw);
       const dec = await WH.audioOf(ctx.files.file);
       const audio = dec ? { channels: dec.channels, sr: dec.sr } : null;
       const fit = (x, src, sw0, sh0, X, Y, W2, H2) => {
         const s = Math.min(W2 / sw0, H2 / sh0);
         x.drawImage(src, X + (W2 - sw0 * s) / 2, Y + (H2 - sh0 * s) / 2, sw0 * s, sh0 * s);
       };
+      // مستطيل الصورة جوه النصيب — عشان اللافتات تتحط جوه الصورة نفسها مش في الفراغ الأسود
+      const rectOf = (sw0, sh0, X, Y, W2, H2) => {
+        const s = Math.min(W2 / sw0, H2 / sh0);
+        const w = sw0 * s, h = sh0 * s;
+        return { x: X + (W2 - w) / 2, y: Y + (H2 - h) / 2, w: w, h: h };
+      };
       const draw = (x, vid, t, WW, HH) => {
         x.fillStyle = '#000'; x.fillRect(0, 0, WW, HH);
-        if (ov && ov.paused) { ov.currentTime = 0; ov.play().catch(() => {}); }
+        if (ov && ov.paused) ov.play().catch(() => {});
+        // مزامنة النسخة التانية مع زمن الأصل لو فارقت أكتر من ٠.٢ ثانية
+        if (ov && ov.readyState >= 2 && Math.abs((ov.currentTime || 0) - t) > 0.2) { try { ov.currentTime = t; } catch (e) {} }
         const half = lr ? [WW / 2, HH] : [WW, HH / 2];
+        const rA = rectOf(vid.videoWidth || 1, vid.videoHeight || 1, 0, 0, half[0], half[1]);
         fit(x, vid, vid.videoWidth, vid.videoHeight, 0, 0, half[0], half[1]);
         const ox = lr ? WW / 2 : 0, oy = lr ? 0 : HH / 2;
+        let rB = rA;
         try {
-          if (bm) fit(x, bm, bm.width, bm.height, ox, oy, half[0], half[1]);
-          else if (ov.readyState >= 2) fit(x, ov, ov.videoWidth, ov.videoHeight, ox, oy, half[0], half[1]);
+          if (bm) { rB = rectOf(bm.width, bm.height, ox, oy, half[0], half[1]); fit(x, bm, bm.width, bm.height, ox, oy, half[0], half[1]); }
+          else if (ov.readyState >= 2) { rB = rectOf(ov.videoWidth || 1, ov.videoHeight || 1, ox, oy, half[0], half[1]); fit(x, ov, ov.videoWidth, ov.videoHeight, ox, oy, half[0], half[1]); }
         } catch (e) {}
         if (ctx.opts.labels !== '0') {
-          const fs = Math.round(HH * 0.045);
+          const fs = Math.max(12, Math.round(Math.min(WW, HH) * 0.045));
           x.font = '700 ' + fs + 'px Tajawal, Arial, sans-serif';
           x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'top';
           const chip = (txt, cx2, cy) => {
@@ -419,13 +432,14 @@
             x.fillStyle = '#fff';
             x.fillText(txt, cx2, cy + fs * 0.25);
           };
-          chip('قبل', lr ? WW * 0.25 : WW / 2, HH * 0.02);
-          chip('بعد', lr ? WW * 0.75 : WW / 2, lr ? HH * 0.02 : HH / 2 + HH * 0.02);
+          const inset = Math.round(fs * 0.5);
+          chip('قبل', rA.x + rA.w / 2, rA.y + inset);
+          chip('بعد', rB.x + rB.w / 2, rB.y + inset);
         }
       };
       const r = await recSegs(ctx, { file: ctx.files.file, W, H, fps: 30, segs: one(v), audio, draw, label: 'مقارنة' });
       if (ov) { try { ov.pause(); URL.revokeObjectURL(ov.src); } catch (e) {} }
-      return { blob: r.blob, name: 'warsha-compare.webm', info: Object.assign({}, r.info, { layout: lr ? 'جنب بعض' : 'فوق بعض' }) };
+      return { blob: r.blob, name: 'warsha-compare.webm', info: Object.assign({}, r.info, { layout: lr ? 'جنب بعض' : 'فوق بعض', src: sw + '×' + sh }) };
     }
   });
 
@@ -433,7 +447,7 @@
   add({
     id: 'ed-wm-video', cat: 'editing', ar: 'علامة مائية على الفيديو', ico: '©',
     d: 'نص أو لوجو ثابت فوق الفيديو في الركن اللي تختاره.',
-    hint: 'بيتحرق في الفيديو نفسه. الشفافية والحجم والمكان كلهم تحت إيدك، وبيبان طول الفيديو.',
+    hint: 'بيتحرق في الفيديو نفسه. الحجم نسبة من عرض الفيديو (٧٪ يعني ٧٪ من العرض)، واللوجو بيتحط جوه الكادر بهامش عشان ما يتقطعش.',
     modes: ['normal'],
     inputs: [
       { k: 'file', t: 'video', label: 'الفيديو' },
@@ -455,9 +469,13 @@
         x.save();
         x.globalAlpha = op;
         if (bm) {
-          const lw = W * sizePct * 2;
-          const lh = lw * bm.height / bm.width;
+          // الحجم = نسبة من عرض الفيديو زي ما مكتوب، ومحسوب كده إن اللوجو يفضل جوه الكادر بهامش
           const pad = W * 0.035;
+          let lw = W * sizePct;
+          let lh = lw * bm.height / bm.width;
+          // لو اللوجو طويل وأطول من الكادر المتاح، نصغّره عشان ما يتقطعش (بس بيفضل جوه الكادر)
+          const maxH = Math.max(8, H - 2 * pad);
+          if (lh > maxH) { lh = maxH; lw = lh * bm.width / bm.height; }
           let px = W - lw - pad, py = H - lh - pad;
           if (pos === 'bl') px = pad;
           else if (pos === 'tr') { px = W - lw - pad; py = pad; }
@@ -484,7 +502,7 @@
       const dec = await WH.audioOf(ctx.files.file);
       const audio = dec ? { channels: dec.channels, sr: dec.sr } : null;
       const r = await recSegs(ctx, { file: ctx.files.file, W: sz.W, H: sz.H, fps: 30, segs: one(v), audio, draw, label: 'علامة مائية' });
-      return { blob: r.blob, name: 'warsha-watermark.webm', info: Object.assign({}, r.info, { kind: bm ? 'لوجو' : 'نص', pos, op }) };
+      return { blob: r.blob, name: 'warsha-watermark.webm', info: Object.assign({}, r.info, { kind: bm ? 'لوجو' : 'نص', pos, op, sizePct: +((+ctx.opts.size || 7)).toFixed(0) + '%' }) };
     }
   });
 
@@ -553,13 +571,13 @@
       const bx = bg.getContext('2d');
       const draw = (x, vid, t, WW, HH) => {
         const sw = vid.videoWidth, sh = vid.videoHeight;
-        const s = bg.width / sw;
+        // الخلفية: نسخة صغيرة مموّهة مرة واحدة وبعدين بتتكبّر — أسرع بكتير من بلور على الكادر الكامل
+        const s = Math.max(bg.width / sw, bg.height / sh);
+        bx.save();
+        try { bx.filter = 'blur(' + Math.max(1, Math.round(blur / 4)) + 'px)'; } catch (e) {}
         bx.drawImage(vid, (bg.width - sw * s) / 2, (bg.height - sh * s) / 2, sw * s, sh * s);
-        x.save();
-        try { x.filter = 'blur(' + Math.round(blur) + 'px)'; } catch (e) {}
+        bx.restore();
         x.drawImage(bg, 0, 0, WW, HH);
-        x.drawImage(bg, 0, 0, WW, HH);
-        x.restore();
         if (dark > 0) { x.fillStyle = 'rgba(0,0,0,' + dark + ')'; x.fillRect(0, 0, WW, HH); }
         const fs = Math.min(WW / sw, HH / sh);
         x.drawImage(vid, (WW - sw * fs) / 2, (HH - sh * fs) / 2, sw * fs, sh * fs);
