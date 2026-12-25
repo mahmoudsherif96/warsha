@@ -1,5 +1,5 @@
 /* ورشة — service worker */
-const V = 'warsha-v44';
+const V = 'warsha-v45';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './studios.js',
   './catalog.json', './features.json', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png',
@@ -28,21 +28,28 @@ async function runtimeFetch(req) {
 }
 
 self.addEventListener('install', e => {
-  self.skipWaiting();
+  /* من غير skipWaiting: النسخة الجديدة تستنى — الصفحة اللي مفتوحة تكمّل شغلها بالنسخة القديمة،
+     والنسخة الجديدة تاخد السيطرة لوحدها في الفتحة اللي بعدها. مفيش reload مفاجئ ومفيش شاشة فاضية. */
 });
 
 /* تحميل الـSHELL للكاش بيحصل في الخلفية بعد ما نستلم، وكل ملف ليه مهلة — عشان ملف بطيء ميعطّلش التحديث */
 async function prefill() {
   const c = await caches.open(V);
-  for (const u of SHELL) {
-    try {
-      const r = await Promise.race([
-        fetch(new Request(u, { cache: 'reload' })),
-        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000))
-      ]);
-      if (r && r.ok) await c.put(u, r.clone());
-    } catch (err) {}
-  }
+  const queue = SHELL.slice();
+  const worker = async () => {
+    while (queue.length) {
+      const u = queue.shift();
+      try {
+        if (await c.match(u)) continue;
+        const r = await Promise.race([
+          fetch(new Request(u, { cache: 'reload' })),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))
+        ]);
+        if (r && r.ok) await c.put(u, r.clone());
+      } catch (err) {}
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
 }
 
 /* الصفحة بتسأل: إنت أنهي إصدار؟ (للتأكد بالتجربة إن النسخة الجديدة هي اللي شغالة) */
@@ -55,10 +62,10 @@ self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys.filter(k => k !== V && k !== runtimeCache).map(k => caches.delete(k)));
-    await self.clients.claim();
+    /* من غير clients.claim(): مبناخدش السيطرة على صفحة مفتوحة بالقوة */
   })());
-  /* الكاش في الخلفية — مش معطّل للاستلام */
-  prefill();
+  /* الكاش في الخلفية، وبعد ما الفتحة الأولى تخلص */
+  setTimeout(() => { prefill(); }, 4000);
 });
 
 self.addEventListener('fetch', e => {
@@ -85,14 +92,16 @@ self.addEventListener('fetch', e => {
       })());
       return;
     }
-    // network-first للكود والستايل والبيانات: أي تحديث بيوصل فورًا، والكاش احتياطي وقت انقطاع النت
+    // cache-first للكود والستايل: كل ملف معاه ?v=N، فأي رفعة بتغيّر العنوان = تحميل جديد من النت.
     e.respondWith((async () => {
+      const hit = await caches.match(req);
+      if (hit) return hit;
       try {
         const r = await fetch(req);
-        if (r && r.ok) { const c = await caches.open(V); c.put(req, r.clone()); }   // الأخطاء مش بتتخزن
+        if (r && r.ok) { const c = await caches.open(V); c.put(req, r.clone()); }
         return r;
       } catch (err) {
-        return (await caches.match(req)) || Response.error();
+        return Response.error();
       }
     })());
     return;
