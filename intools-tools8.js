@@ -202,7 +202,7 @@
     hint: 'الملفات بتتحفظ بنفس بياناتها الأصلية، والتغيير على الاسم بس.',
     inputs: [
       { k: 'files', t: 'files', label: 'الملفات' },
-      { k: 'prefix', t: 'text', label: 'البادئة', val: 'warsha' },
+      { k: 'prefix', t: 'text', label: 'البادئة', val: '', ph: 'اختياري' },
       { k: 'order', t: 'select', label: 'الترتيب', opts: [['name', 'بالاسم'], ['size', 'بالحجم']], val: 'name' },
     ],
     async run(ctx) {
