@@ -109,6 +109,14 @@
     resizeCanvas();
   };
   M.select = (i) => { ED.sel = clamp(i, 0, Math.max(0, ED.clips.length - 1)); };
+  M.move = (i, dir) => {
+    const j = i + dir;
+    if (j < 0 || j >= ED.clips.length) return false;
+    const a = ED.clips;
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    ED.sel = j;
+    return true;
+  };
   M.clip = () => ED.clips[ED.sel] || null;
   /* ---------- كي فريمز ----------
      كل مقطع عنده kf = { scale:[{t,v}], x:[], y:[], op:[], vol:[] }
