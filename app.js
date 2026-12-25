@@ -677,81 +677,94 @@ $('#vGo').onclick = async () => {
   $('#vGo').disabled = false;
 };
 
-/* ---------- editor ---------- */
-const ed = { clips: [], sel: 0, video: null, dur: 0, speed: 1 };
-let blendSrc = null, blendA = 0;          // إطار المقطع السابق وقت الدمج
+/* ---------- editor (المحرك الجديد في ed-engine.js) ---------- */
+const WE = window.WarshaEdit;
+const ed = (window.WarshaEdit && window.WarshaEdit.ED) || { clips: [], sel: 0, trans: { type: "cut", dur: 0.6 }, out: { mode: "auto", fps: 30 } };                       // الحالة الحقيقية: مقاطع + انتقال + مقاس مخرج
+let blendSrc = null, blendA = 0;        // للتوافق مع الكود القديم اللي بيشاور عليهم
+
 /* إضافة مقطع من لينك (بيستعملها الفحص الآلي وكمان زر «حوّلها لفيديو» لو حبيت) */
-window.__warshaAddClip = (url, name) => {
-  ed.clips.push({ name: name || 'clip', url, dur: 0, start: 0, end: 0 });
+window.__warshaAddClip = async (url, name) => {
+  await WE.addUrl(url, name || 'clip');
+  WE.select(ed.clips.length - 1);
   renderClips();
-  selectClip(ed.clips.length - 1);
+  syncClipFields();
+  drawNow();
+  return ed.clips.length;
 };
-const eVideo = document.createElement('video');
-eVideo.playsInline = true; eVideo.muted = false; eVideo.crossOrigin = 'anonymous';
+window.__warshaClips = () => ed.clips.map(c => ({ name: c.name, dur: c.dur, st: c.st, en: c.en, speed: c.speed, w: c.w, h: c.h }));
+window.__warshaExport = () => WE.export();
 
 $('#eFiles').onchange = e => addFiles([...e.target.files]);
 $('#drop').addEventListener('dragover', e => { e.preventDefault(); });
 $('#drop').addEventListener('drop', e => { e.preventDefault(); addFiles([...e.dataTransfer.files]); });
 
-function addFiles(files) {
-  files.filter(f => f.type.startsWith('video/')).forEach(f => {
-    ed.clips.push({ name: f.name, url: URL.createObjectURL(f), dur: 0, start: 0, end: 0 });
-  });
+async function addFiles(files) {
+  const n = await WE.addFiles(files);
+  if (!n) return;
+  WE.select(ed.clips.length - n);
   renderClips();
-  if (ed.clips.length && !ed.video) selectClip(0);
+  syncClipFields();
+  drawNow();
 }
+function fmtT(v) { return (Math.round(v * 10) / 10).toFixed(1); }
 function renderClips() {
   const box = $('#clips');
   box.innerHTML = '';
   ed.clips.forEach((c, i) => {
     const d = document.createElement('div');
     d.className = 'clip';
-    d.innerHTML = `<span>${esc(c.name)} ${c.dur ? '· ' + c.dur.toFixed(1) + 's' : ''}</span>`;
+    const cut = (c.st > 0.01 || c.en < c.dur - 0.01) ? ' · قص ' + fmtT(c.st) + '→' + fmtT(c.en) : '';
+    const sp = Math.abs((c.speed || 1) - 1) > 0.001 ? ' · ' + (c.speed) + '×' : '';
+    d.innerHTML = `<span>${esc(c.name)} ${c.dur ? '· ' + fmtT(c.dur) + 's' : ''}${cut}${sp}</span>`;
     const x = document.createElement('button');
     x.textContent = '✕';
-    x.onclick = ev => { ev.stopPropagation(); ed.clips.splice(i, 1); renderClips(); if (i === ed.sel) { ed.video = null; } };
-    d.onclick = () => selectClip(i);
-    d.appendChild(x);
+    x.onclick = ev => {
+      ev.stopPropagation();
+      WE.remove(i); renderClips(); syncClipFields(); drawNow();
+    };
+    d.onclick = () => { WE.select(i); renderClips(); syncClipFields(); drawNow(); };
     if (i === ed.sel) d.style.borderColor = 'rgba(201,162,92,.6)';
     box.appendChild(d);
   });
 }
-async function selectClip(i) {
-  ed.sel = i;
-  const c = ed.clips[i];
-  if (!c) return;
-  eVideo.src = c.url;
-  await new Promise(r => { eVideo.onloadedmetadata = r; });
-  c.dur = eVideo.duration || 1;
-  c.start = 0; c.end = c.dur;
-  ed.dur = c.dur;
-  $('#tStart').value = 0; $('#tEnd').value = 100;
-  $('#tStartLbl').textContent = '0.0'; $('#tEndLbl').textContent = c.dur.toFixed(1);
-  renderClips();
-  drawEditorFrame(0);
+function syncClipFields() {
+  const c = WE.clip();
+  const has = !!c;
+  ['eSt', 'eEn', 'eSpd'].forEach(id => { const el = $('#' + id); if (el) el.disabled = !has; });
+  $('#eSelName').textContent = has ? c.name : '—';
+  if (!has) { $('#eClipInfo').textContent = 'ارفع فيديو الأول.'; return; }
+  $('#eSt').max = fmtT(c.dur); $('#eEn').max = fmtT(c.dur);
+  $('#eSt').value = fmtT(c.st); $('#eEn').value = fmtT(c.en); $('#eSpd').value = c.speed;
+  const outLen = (c.en - c.st) / (c.speed || 1);
+  $('#eClipInfo').textContent = 'طول المقطع في الفيلم: ' + fmtT(outLen) + ' ث (' + fmtT(c.st) + '→' + fmtT(c.en) + ' من ' + fmtT(c.dur) + ' ث)' +
+    ' · إجمالي الفيلم: ' + fmtT(WE.timeline().total) + ' ث · مقاس المخرج ' + WE.outSize().W + '×' + WE.outSize().H;
 }
-function clipStart() { const c = ed.clips[ed.sel]; return c ? (+$('#tStart').value / 100) * c.dur : 0; }
-function clipEnd() { const c = ed.clips[ed.sel]; return c ? (+$('#tEnd').value / 100) * c.dur : 0; }
-$('#tStart').oninput = () => { $('#tStartLbl').textContent = clipStart().toFixed(1); seekPreview(); };
-$('#tEnd').oninput = () => { $('#tEndLbl').textContent = clipEnd().toFixed(1); seekPreview(); };
-$('#spd').oninput = e => { ed.speed = +e.target.value / 100; $('#spdLbl').textContent = ed.speed.toFixed(2).replace(/0$/, ''); };
-['ckOn', 'ckColor', 'ckTol', 'ckBg'].forEach(id => $('#' + id).oninput = seekPreview);
-
-function seekPreview() {
-  const t = clipStart();
-  if (!ed.clips[ed.sel]) return;
-  eVideo.currentTime = t;
-  eVideo.onseeked = () => drawEditorFrame(t);
+['eSt', 'eEn'].forEach(id => {
+  $('#' + id).oninput = e => {
+    const c = WE.clip(); if (!c) return;
+    const v = +e.target.value;
+    if (id === 'eSt') WE.setClip(ed.sel, { st: v }); else WE.setClip(ed.sel, { en: v });
+    renderClips(); syncClipFields(); drawNow();
+  };
+});
+$('#eSpd').oninput = e => {
+  WE.setClip(ed.sel, { speed: +e.target.value || 1 });
+  renderClips(); syncClipFields(); drawNow();
+};
+$('#eTrans').onchange = e => { ed.trans.type = e.target.value; renderClips(); syncClipFields(); drawNow(); };
+$('#eTransDur').oninput = e => { ed.trans.dur = Math.max(0.1, Math.min(2, +e.target.value || 0.6)); syncClipFields(); drawNow(); };
+$('#eOutMode').onchange = e => { ed.out.mode = e.target.value; WE.resize(); syncClipFields(); drawNow(); };
+$('#eFps').onchange = e => { ed.out.fps = +e.target.value || 30; syncClipFields(); };
+['ckOn', 'ckColor', 'ckTol', 'ckBg'].forEach(id => $('#' + id).oninput = () => { syncChroma(); drawNow(); });
+function syncChroma() {
+  ed.chroma = { on: $('#ckOn').checked, color: $('#ckColor').value, tol: +$('#ckTol').value, bg: $('#ckBg').value };
 }
-const ck = $('#eCanvas');
-const BLEND_T = 0.5;                       // مدة الدمج بين مقطعين في التصدير
-function applyBlend(t, st) {
-  if (!blendSrc) return;
-  const p = Math.min(1, Math.max(0, (t - st) / BLEND_T));
-  blendA = 1 - p;
-  if (p >= 1) { blendSrc = null; blendA = 0; }
+function drawNow() {
+  if (!ed.clips.length) return;
+  const list = WE.timeline().list;
+  const s = list[Math.min(ed.sel, list.length - 1)];
+  WE.drawAt(s ? s.start : 0);
 }
-const cx = ck.getContext('2d', { willReadFrequently: true });
 
 function hex2rgb(h) {
   return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -768,9 +781,9 @@ const LUTS = [
   { n: 'فيلم قديم', f: 'sepia(.5) contrast(.9) saturate(.7) brightness(1.08)' },
   { n: 'حلم ناعم', f: 'brightness(1.1) saturate(1.05) blur(.4px)' },
 ];
-if (!ed.lut) ed.lut = 0;
+let lutIdx = 0;
 let lutBtns = [];
-function syncLuts() { lutBtns.forEach((b, i) => b.classList.toggle('on', i === ed.lut)); }
+function syncLuts() { lutBtns.forEach((b, i) => b.classList.toggle('on', i === lutIdx)); }
 function buildLuts() {
   const box = $('#luts'); if (!box) return;
   box.innerHTML = ''; lutBtns = [];
@@ -803,7 +816,10 @@ function buildLuts() {
   const box = $('#luts'); if (!box) return;
   box.addEventListener('click', (e) => {
     const b = e.target.closest('.lut'); if (!b) return;
-    ed.lut = +b.dataset.i; syncLuts(); drawEditorFrame();
+    lutIdx = +b.dataset.i;
+    const L = LUTS[lutIdx] || null;
+    WE.ED.lut = (L && L.params) ? { params: L.params } : (L && L.f ? { f: L.f } : null);
+    syncLuts(); drawNow();
   });
 })();
 window.__LUTS = LUTS; window.__rebuildLuts = buildLuts;
@@ -880,261 +896,44 @@ function transFX(id, t, st, en, F, W, H) {
 }
 window.__transSpec = transSpec;
 
-/* ---------- محرك المرجع: فلتر بالبكسل + انتقالات canvas ---------- */
-let _fOut = null, _fW = 0, _fH = 0;
-function applyLutPixels(W, H, params) {
-  const R = window.WarshaRender;
-  if (!R || !R.applyFilter || !params) return false;
-  const img = cx.getImageData(0, 0, W, H);
-  if (!_fOut || _fW !== W || _fH !== H) { _fOut = new ImageData(W, H); _fW = W; _fH = H; }
-  R.applyFilter(img.data, _fOut.data, W, H, params);
-  cx.putImageData(_fOut, 0, 0);
-  return true;
-}
-let _trA = null, _trB = null, _trT1 = null, _trT2 = null, _trClip = -1, _trKey = '';
-function trCanvas(c, W, H) {
-  if (!c) c = document.createElement('canvas');
-  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
-  return c;
-}
-function drawEditorFrame() {
-  const W = ck.width, H = ck.height;
-  const _R = window.WarshaRender;
-  const _trSpec = (window.__TRANS_REG || {})[($('#eTrans') && $('#eTrans').value) || 'cut'];
-  if (_R && _R.drawTrans && _trSpec && _trSpec.type && eVideo.videoWidth) {
-    try {
-      const st0 = clipStart(), en0 = clipEnd() || eVideo.duration || 0;
-      const t0 = eVideo.currentTime;
-      const dur = Math.max(0.08, Math.min(2.5, (_trSpec.duration || 800) / 1000));
-      /* الـeasing بيتطبق قبل النداء زي المرجع بالظبط: p = EASE[easing](clamp(tt)) */
-      const tt = Math.max(0, Math.min(1, (t0 - st0) / dur));
-      const ez = (_R.EASE && _R.EASE[_trSpec.easing]) || function (x) { return x; };
-      const p = ez(tt);
-      _trB = trCanvas(_trB, W, H);
-      _trA = trCanvas(_trA, W, H);
-      _trT1 = trCanvas(_trT1, W, H);
-      _trT2 = trCanvas(_trT2, W, H);
-      const bctx = _trB.getContext('2d');
-      bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.filter = 'none'; bctx.globalAlpha = 1;
-      bctx.clearRect(0, 0, W, H);
-      bctx.drawImage(eVideo, 0, 0, W, H);
-      const key = (eVideo.currentSrc || '') + '|' + st0.toFixed(2);
-      if (_trClip !== key) {
-        const actx = _trA.getContext('2d');
-        actx.setTransform(1, 0, 0, 1, 0, 0); actx.clearRect(0, 0, W, H);
-        actx.drawImage(eVideo, 0, 0, W, H);
-        _trClip = key;
-      }
-      const q = Object.assign({}, _trSpec.params || {}, { type: _trSpec.type });
-      cx.setTransform(1, 0, 0, 1, 0, 0);
-      _R.drawTrans(ck, _trA, _trB, p, q, W, H, _trT1, _trT2);
-      const lut2 = LUTS[ed.lut];
-      if (lut2 && lut2.params) { try { applyLutPixels(W, H, lut2.params); } catch (e) {} }
-      return;
-    } catch (e) { if (window.__warshaErr) window.__warshaErr('TRANS: ' + e.message); }
-  }
-  cx.filter = 'none';
-  cx.fillStyle = $('#ckBg').value;
-  cx.fillRect(0, 0, W, H);
-  if (!eVideo.videoWidth) return;
-  /* الانتقالات بتقرا من مكان المؤشر الحقيقي (قص البداية/النهاية) */
-  const tr = ($('#eTrans') && $('#eTrans').value) || 'cut';
-  const st = clipStart(), en = clipEnd() || eVideo.duration || 0;
-  const t = eVideo.currentTime;
-  const F = Math.min(0.45, Math.max(0.12, (en - st) / 4));
-  const fx = transFX(tr, t, st, en, F, W, H);
-  let a = fx.a, sc = fx.sc;
-  cx.save();
-  if (fx.clip) { cx.beginPath(); cx.rect(fx.clip[0], fx.clip[1], fx.clip[2], fx.clip[3]); cx.clip(); }
-  const _lut = LUTS[ed.lut] || null;
-  const _pix = !!(_lut && _lut.params && window.WarshaRender);
-  let f = (_pix ? 'none' : ((_lut && _lut.f) || 'none'));
-  if (fx.blur > 0.05) f = (f === 'none' ? '' : f + ' ') + 'blur(' + fx.blur.toFixed(2) + 'px)';
-  cx.filter = f || 'none';
-  const dw = W * sc, dh = H * sc;
-  const dx = (W - dw) / 2 + (fx.dx || 0), dy = (H - dh) / 2 + (fx.dy || 0);
-  if (fx.rot) {
-    cx.translate(W / 2, H / 2); cx.rotate(fx.rot); cx.translate(-W / 2, -H / 2);
-  }
-  if (sc !== 1 || fx.dx || fx.dy) cx.drawImage(eVideo, dx, dy, dw, dh);
-  else cx.drawImage(eVideo, 0, 0, W, H);
-  cx.restore();
-  /* الفلتر من filters.json: نفس pipeline المرجع بالبكسل */
-  if (_pix) { try { applyLutPixels(W, H, _lut.params); } catch (e) {} }
-  if (a > 0.001) {
-    const c = fx.color || [0, 0, 0];
-    cx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${Math.min(1, a)})`;
-    cx.fillRect(0, 0, W, H);
-  }
-  /* الدمج بين المقاطع في التصدير */
-  if (blendSrc && blendA > 0.001) {
-    cx.globalAlpha = Math.min(1, blendA);
-    cx.drawImage(blendSrc, 0, 0, W, H);
-    cx.globalAlpha = 1;
-  }
-  if ($('#ckOn').checked) {
-    const [kr, kg, kb] = hex2rgb($('#ckColor').value);
-    const tol = +$('#ckTol').value;
-    const img = cx.getImageData(0, 0, W, H);
-    const d = img.data;
-    for (let i = 0; i < d.length; i += 4) {
-      const dr = d[i] - kr, dg = d[i + 1] - kg, db = d[i + 2] - kb;
-      const dist = Math.sqrt(dr * dr + dg * dg + db * db);
-      if (dist < tol) d[i + 3] = 0;
-      else if (dist < tol * 1.6) d[i + 3] = Math.round(255 * (dist - tol) / (tol * 0.6));
-    }
-    cx.putImageData(img, 0, 0);
-  }
-}
+/* ---------- المعاينة والتصدير (المحرك في ed-engine.js) ---------- */
+WE.init({
+  canvas: $('#eCanvas'),
+  status: t => { $('#eStatus').textContent = t; },
+  progress: (p, t) => { $('#eStatus').textContent = t ? t : 'بيصدّر…'; },
+  frame: (T, total) => { $('#eTime').textContent = fmtT(T) + ' / ' + fmtT(total) + ' ث'; },
+  done: () => { $('#ePlay').hidden = false; $('#eStop').hidden = true; $('#eTime').textContent = '0.0 / ' + fmtT(WE.timeline().total) + ' ث'; }
+});
+syncChroma();
+
+$('#ePlay').onclick = async () => {
+  if (!ed.clips.length) { $('#eStatus').textContent = 'ارفع فيديو الأول.'; return; }
+  $('#ePlay').hidden = true; $('#eStop').hidden = false;
+  try { await WE.preview(); }
+  catch (e) { $('#ePlay').hidden = false; $('#eStop').hidden = true; $('#eStatus').textContent = 'المعاينة وقفت: ' + e.message; }
+};
+$('#eStop').onclick = () => { WE.stopPreview(); $('#ePlay').hidden = false; $('#eStop').hidden = true; };
 
 $('#eGo').onclick = async () => {
   if (!ed.clips.length) { $('#eStatus').textContent = 'ارفع فيديو الأول.'; return; }
+  WE.stopPreview(); $('#ePlay').hidden = false; $('#eStop').hidden = true;
   $('#eGo').disabled = true;
   $('#eStatus').textContent = 'بيصدّر… سيب الصفحة مفتوحة.';
   try {
-    const W = ck.width, H = ck.height;
-    const stream = ck.captureStream(30);
-    let audioCtx = null, dest = null, hasAudio = false;
-    try {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      /* resume() بيفضل معلّق لو مفيش تفاعل من المستخدم — مهلة وبعدها نكمّل */
-      await Promise.race([audioCtx.resume(), new Promise(r => setTimeout(r, 800))]);
-      const srcNode = audioCtx.createMediaElementSource(eVideo);
-      dest = audioCtx.createMediaStreamDestination();
-      srcNode.connect(dest); srcNode.connect(audioCtx.destination);
-      const at = dest.stream.getAudioTracks();
-      at.forEach(t => stream.addTrack(t));
-      hasAudio = at.length > 0;
-    } catch (e) { hasAudio = false; /* فيديو بدون صوت */ }
-    /* MP4 الأول: حاوية WebM من MediaRecorder مبتكتبش Duration في الهيدر (المدة بتطلع N/A
-       وبرامج المونتاج بتتعب معاها). MP4 من كروم بيكتب المدة صح — ولو مش مدعوم بنرجع لـWebM. */
-    const cand = hasAudio
-      ? ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp9', 'video/webm']
-      : ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
-    const mime = cand.find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || 'video/webm';
-    const isMp4 = mime.indexOf('mp4') >= 0;
-    const ext = isMp4 ? 'mp4' : 'webm';
-    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000 });
-    const chunks = [];
-    let recErr = null;
-    rec.ondataavailable = e => e.data.size && chunks.push(e.data);
-    rec.onerror = e => { recErr = (e && e.error && e.error.name) || 'recorder error'; };
-    const stopped = new Promise(r => rec.onstop = r);
-    drawEditorFrame();
-    const recT0 = performance.now();
-    rec.start(200);
-    /* بنسجّل بس وقت الرسم. لازم نستنى الـrecorder يدخل حالة recording الأول —
-       pause() قبل كده بتفشل بصمت والتسجيل بيفضل شغال خلال التحضير كله. */
-    await new Promise(r => { const t = performance.now(); (function w() { if (rec.state === 'recording' || performance.now() - t > 600) return r(); setTimeout(w, 20); })(); });
-    try { rec.pause(); } catch (e) {}
-    await new Promise(r => { const t = performance.now(); (function w() { if (rec.state === 'paused' || performance.now() - t > 600) return r(); setTimeout(w, 20); })(); });
-    /* حرس عام: مستحيل التصدير يعلّق أكتر من دقيقتين */
-    const watchdog = setTimeout(() => { try { rec.stop(); } catch (e) {} }, 120000);
-
-    const transMode = ($('#eTrans') && $('#eTrans').value) || 'cut';
-    blendSrc = null; blendA = 0;
-    for (let i = 0; i < ed.clips.length; i++) {
-      const c = ed.clips[i];
-      if (i === 0 || transMode === 'cut') { blendSrc = null; blendA = 0; }
-      $('#eStatus').textContent = `بيصدّر المقطع ${i + 1} من ${ed.clips.length}…`;
-      eVideo.src = c.url;
-      eVideo.load();
-      if (eVideo.readyState < 1) {
-        await new Promise(r => { eVideo.onloadedmetadata = r; setTimeout(r, 3000); });
-      }
-      /* المدة ممكن تطلع Infinity (بلوب من MediaRecorder) — لازم رقم محدود وإلا التصدير يعلّق */
-      let dur = (c.dur && isFinite(c.dur) && c.dur > 0) ? c.dur : 0;
-      if (!dur) dur = (isFinite(eVideo.duration) && eVideo.duration > 0) ? eVideo.duration : 0;
-      if (!dur) dur = 5;
-      let st = Math.min(dur, (+$('#tStart').value / 100) * dur || 0);
-      let en = Math.min(dur, (+$('#tEnd').value / 100) * dur || dur);
-      if (!isFinite(en) || en <= st) en = Math.min(dur, st + 5);
-      if (!isFinite(en) || en <= st) { st = 0; en = 5; }
-      /* تشغيل حقيقي مُوقَّت: الصوت بيوصل للـrecorder، والمدة بتطابق المقطع المقصوص.
-         لو المتصفح رفض التشغيل (autoplay) بنرجع لسحب الفريمات بالـseek (فيديو بدون صوت). */
-      eVideo.volume = 1;
-      /* تشغيل موثوق: نحاول بصوت، ولو المتصفح رفض (autoplay) نشغّل مكتوم —
-         المكتوم مسموح دايماً، والمدة بتفضل صح. لو الاتنين فشلوا بنروح لمسار الـseek. */
-      async function tryPlay(muted) {
-        eVideo.muted = muted;
-        try {
-          await Promise.race([eVideo.play(), new Promise((_, rej) => setTimeout(() => rej(new Error('t')), 1500))]);
-        } catch (e) {}
-        const tp = performance.now();
-        while (performance.now() - tp < 1600) {
-          if (!eVideo.paused && eVideo.readyState >= 2) return true;
-          await new Promise(r => setTimeout(r, 100));
-        }
-        return false;
-      }
-      let played = false, mutedPlay = false;
-      window.__expDebug = { dur: dur, st: st, en: en, ready0: eVideo.readyState, vdur: String(eVideo.duration) };
-      try {
-        eVideo.currentTime = st;
-        await new Promise(r => { eVideo.onseeked = r; setTimeout(r, 700); });
-        played = await tryPlay(false);
-        window.__expDebug.afterUnmuted = { played: played, ready: eVideo.readyState, paused: eVideo.paused, err: eVideo.error ? eVideo.error.code : null };
-        if (!played) { played = await tryPlay(true); mutedPlay = played; }
-        if (played && !mutedPlay) { try { eVideo.muted = false; } catch (e) {} }
-      } catch (e) { played = false; window.__expDebug.ex = String(e).slice(0, 60); }
-      window.__expDebug.final = { played: played, muted: mutedPlay, ready: eVideo.readyState };
-      const fps = 24;
-      try { rec.resume(); } catch (e) {}
-      await new Promise(r => { const t = performance.now(); (function w() { if (rec.state === 'recording' || performance.now() - t > 600) return r(); setTimeout(w, 20); })(); });
-      if (played) {
-        /* الدقة: التسجيل بيوقّت بالساعة الحقيقية، فبنقف بساعة الحائط عند المدة المطلوبة
-           (ناقص ~٠.١ث هي الفرق بين بداية التسجيل وبداية الحركة) */
-        const targetDur = Math.max(0.15, (en - st) / (ed.speed || 1) - 0.015);   /* تعويض امتداد الفريم الأخير */
-        const t0 = performance.now();
-        while (performance.now() - t0 < targetDur * 1000 && !eVideo.ended) {
-          applyBlend(eVideo.currentTime, st);
-          drawEditorFrame();
-          await new Promise(r => setTimeout(r, 1000 / fps));
-        }
-        eVideo.pause();
-        try { rec.pause(); } catch (e) {}
-      } else {
-        /* مسار احتياطي سريع: 12 فريم/ثانية، مهلة seek 250ms، وعدّاد ظاهر */
-        const ffps = 12;
-        const frames = Math.min(30 * 60, Math.max(2, Math.round(((en - st) / (ed.speed || 1)) * ffps)));
-        for (let f = 0; f < frames; f++) {
-          const tt = st + (en - st) * (f / frames);
-          if (f % 4 === 0) $('#eStatus').textContent = `بيصدّر المقطع ${i + 1} من ${ed.clips.length} — فريم ${f + 1} من ${frames}…`;
-          eVideo.currentTime = tt;
-          await new Promise(r => { let fin = false; const d = () => { if (!fin) { fin = true; r(); } }; eVideo.onseeked = d; setTimeout(d, 250); });
-          applyBlend(tt, st);
-          drawEditorFrame();
-          await new Promise(r => setTimeout(r, 1000 / ffps));
-        }
-        try { rec.pause(); } catch (e) {}
-      }
-      const snap = document.createElement('canvas');
-      snap.width = W; snap.height = H;
-      snap.getContext('2d').drawImage(ck, 0, 0);
-      blendSrc = snap; blendA = 0;
-    }
-    clearTimeout(watchdog);
-    rec.stop();
-    await stopped;
-    let blob = new Blob(chunks, { type: isMp4 ? 'video/mp4' : 'video/webm' });
-    if (!blob.size) throw new Error('المتصفح ماسجّلش ولا فريم (recorder: ' + (recErr || mime) + ') — جرّب تقفل التابات التانية وتصدّر تاني');
-    /* المدة في الهيدر — عشان الملف يبقى له duration ويتعمله seek */
-    /* ملاحظة: باتش كتابة Duration لسه تحت التجربة — مش مفعّل لحد ما يعدّي الاختبار
-       (نسخة تحت التجربة كانت بتخرّب الملف، فالأمان إن التصدير يفضل زي ما هو دلوقتي) */
-    const url = URL.createObjectURL(blob);
-    const name = 'warsha-edit-' + Date.now().toString().slice(-5) + '.' + ext;
-    /* النتيجة جوّه تاب المونتاج نفسه — مفيش تحويل لأي تاب تاني */
+    const r = await WE.export();
+    const url = URL.createObjectURL(r.blob);
     const eo = $('#eOut'), ef = $('#eOutFrame'), edl = $('#eDl');
     if (eo) { eo.src = url; ef.hidden = false; eo.play().catch(() => {}); }
-    if (edl) { edl.href = url; edl.hidden = false; edl.setAttribute('download', name); }
+    if (edl) { edl.href = url; edl.hidden = false; edl.setAttribute('download', r.name); }
     const info = $('#eOutInfo');
-    if (info) info.textContent = 'ملف ' + ext.toUpperCase() + ' · ' + Math.round(blob.size / 1024) + ' كيلوبايت · ' + mime.replace('video/', '');
+    if (info) info.textContent = r.name + ' · ' + Math.round(r.blob.size / 1024) + ' كيلوبايت';
     const v = $('#vOut'); if (v) v.src = url;
-    $('#eStatus').textContent = 'خلص — ملف ' + ext.toUpperCase() + ' ' + Math.round(blob.size / 1024) +
-      ' كيلوبايت. المشغّل تحت الكانفس، وزرار التنزيل تحته.';
-    if (audioCtx) audioCtx.close();
+    const i = r.info || {};
+    $('#eStatus').textContent = 'خلص — ' + (i.codec || '') + ' · ' + (i.w || '') + '×' + (i.h || '') + ' · ' +
+      (i.fps || '') + ' إطار/ث · ' + fmtT(i.dur || 0) + ' ث · ' + Math.round(r.blob.size / 1024) + ' كيلوبايت' +
+      (i.audio ? ' · ' + i.audio : '');
   } catch (err) {
-    $('#eStatus').textContent = 'حصل خطأ: ' + err.message;
+    $('#eStatus').textContent = 'حصل خطأ: ' + (err && err.message ? err.message : err);
   }
   $('#eGo').disabled = false;
 };
