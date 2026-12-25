@@ -1283,10 +1283,11 @@ OPS['img.merge'] = async (id, a) => {
 /* زوايا مدورة + إطار */
 OPS['img.round'] = async (id, a) => {
   const { bitmap, radiusPct = 12, border = 0, borderColor = '#ffffff', bg = 'transparent', mime = 'image/png', quality = 0.92 } = a;
-  const W = bitmap.width, H = bitmap.height;
-  const r = Math.min(W, H) * Math.max(0, Math.min(50, radiusPct)) / 100;
-  const pad = Math.max(0, border);
-  const { c, x } = canvasOf(W + pad * 2, H + pad * 2);
+  const W = Math.round(bitmap.width) || 1, H = Math.round(bitmap.height) || 1;
+  const rp = isFinite(+radiusPct) ? +radiusPct : 12;
+  const r = Math.min(W, H) * Math.max(0, Math.min(50, rp)) / 100;
+  const pad = Math.max(0, Math.round(+border) || 0);
+  const { c, x } = canvasOf((+W || 1) + pad * 2, (+H || 1) + pad * 2);
   if (mime === 'image/jpeg') { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); }
   else if (bg && bg !== 'transparent') { x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); }
   if (pad) { x.fillStyle = borderColor; x.beginPath(); roundRect(x, 0, 0, c.width, c.height, r + pad); x.fill(); }
