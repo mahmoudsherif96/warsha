@@ -80,7 +80,7 @@
     /* ٤) مقارنة الأعداد */
     var sumMap = 0;
     var perCat = {};
-    Object.keys(S.sections).forEach(function (k) { sumMap += S.sections[k].count; });
+    Object.keys(S.sections).forEach(function (k) { sumMap += (S.sections[k].tools || S.sections[k].count); });
     (S.extra || []).forEach(function (x) { sumMap += x.count; });
     tools.forEach(function (t) { perCat[t.cat] = (perCat[t.cat] || 0) + 1; });
 
@@ -119,9 +119,9 @@
 
     h += '<table><tr><th>القسم</th><th>في الخريطة</th><th>متسجّل فعلًا</th><th>الحالة</th></tr>';
     Object.keys(S.sections).forEach(function (k) {
-      var s = S.sections[k], got = perCat[k] || 0;
-      h += '<tr><td>' + esc(s.ar || k) + ' <code>' + k + '</code></td><td>' + s.count + '</td><td>' + got + '</td>' +
-        '<td class="' + (got === s.count ? 'ok' : 'bad') + '">' + (got === s.count ? 'تمام' : 'ناقص ' + (s.count - got)) + '</td></tr>';
+      var s = S.sections[k], got = perCat[k] || 0, want = s.tools || s.count;
+      h += '<tr><td>' + esc(s.ar || k) + ' <code>' + k + '</code></td><td>' + want + (s.count !== want ? ' (+' + (s.count - want) + ' توليد)' : '') + '</td><td>' + got + '</td>' +
+        '<td class="' + (got === want ? 'ok' : 'bad') + '">' + (got === want ? 'تمام' : 'ناقص ' + (want - got)) + '</td></tr>';
     });
 
     (S.extra || []).forEach(function (x) {
