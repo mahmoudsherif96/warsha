@@ -16,7 +16,11 @@
 
   /* ---------------- تشغيل أداة (نفس المسار اللي الواجهة بتستخدمه) ---------------- */
   T.run = async function (id, input) {
-    const tool = T.TOOLS.find(t => t.id === id);
+    let tool = T.TOOLS.find(t => t.id === id);
+    if (!tool && window.WarshaSections) {
+      try { await window.WarshaSections.loadAll(); } catch (e) {}
+      tool = T.TOOLS.find(t => t.id === id);
+    }
     if (!tool) throw new Error('أداة مش موجودة: ' + id);
     const mode = input.mode || (tool.modes && tool.modes.length === 1 ? tool.modes[0] : 'normal');
     const ac = new AbortController();
@@ -99,6 +103,7 @@
   .itw-d{opacity:.8;font-size:.86rem;line-height:1.6;margin:4px 0 10px}
   .itw-hint{font-size:.76rem;opacity:.66;line-height:1.6;border-inline-start:2px solid #6f8cff66;padding:6px 10px;margin:10px 0;background:rgba(111,140,255,.06);border-radius:0 8px 8px 0}
   .itw-modes{display:flex;gap:8px;margin:12px 0}
+  .itw-skel{opacity:.35;font-size:1.1rem;padding:14px 4px;letter-spacing:4px}
   .itw-mode{flex:1;border:1px solid var(--line,#2a3358);border-radius:12px;padding:9px 10px;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:start}
   .itw-mode.on{border-color:#8fa8ff;background:rgba(143,168,255,.12)}
   .itw-mode b{display:block;font-size:.85rem}
@@ -184,7 +189,12 @@
     searchInput = $('#itwSearch', wrap);
     toolView = $('#itwTool', wrap);
     $('#itwX', wrap).onclick = close;
-    searchInput.oninput = renderGrid;
+    searchInput.oninput = () => {
+      const q = (searchInput.value || '').trim();
+      const S = window.WarshaSections;
+      if (q && S && !S.allLoaded()) S.loadAll().then(renderGrid).catch(() => renderGrid());
+      renderGrid();
+    };
     wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && wrap.classList.contains('on')) close(); });
 
@@ -194,16 +204,16 @@
       const b = document.createElement('button');
       b.className = 'ghost';
       b.id = 'itwNav';
-      b.innerHTML = `أدوات جوّه <b style="font-size:.68em;background:#2fd07a22;color:#2fd07a;border:1px solid #2fd07a55;border-radius:99px;padding:1px 6px;margin-inline-start:4px">${nf(T.TOOLS.length)}</b>`;
+      b.innerHTML = `أدوات جوّه <b style="font-size:.68em;background:#2fd07a22;color:#2fd07a;border:1px solid #2fd07a55;border-radius:99px;padding:1px 6px;margin-inline-start:4px">${nf(TOTAL())}</b>`;
       b.onclick = open;
       nav.insertBefore(b, nav.firstChild);
     }
     const float = document.createElement('button');
     float.className = 'itw-float';
-    float.innerHTML = `⚡ أدوات جوّه ورشة <b>${nf(T.TOOLS.length)}</b>`;
+    float.innerHTML = `⚡ أدوات جوّه ورشة <b>${nf(TOTAL())}</b>`;
     float.onclick = open;
     document.body.appendChild(float);
-    /* يختفي مع السكرول لتحت ويرجع لما تطلع — عشان مبيغطيش الكروت */
+    /* يختفي مع السكرول لتحت ويرجع لما تطلع — الصفحة بتسكرول جوه div مش على window */
     let lastY = 0;
     document.addEventListener('scroll', (ev) => {
       const el = (ev.target && typeof ev.target.scrollTop === 'number' && ev.target !== document) ? ev.target : document.documentElement;
@@ -245,12 +255,59 @@
     return (t.ar + ' ' + t.d + ' ' + t.id + ' ' + (t.hint || '') + ' ' + (c.ar || '') + ' ' + (SYN[t.cat] || '')).toLowerCase();
   }
 
+  /* عدد الأدوات الكلي من خريطة الأقسام (من غير ما نحمّل كل الملفات) */
+  function TOTAL() {
+    const S = window.WarshaSections;
+    if (!S) return T.TOOLS.length;
+    let n = 0;
+    for (const k of Object.keys(S.sections)) n += S.sections[k].count;
+    return n;
+  }
+  function secOf(key) {
+    const S = window.WarshaSections;
+    return S && S.sections ? S.sections[key] : null;
+  }
+  function secLoaded(key) {
+    const S = window.WarshaSections;
+    if (!S) return true;
+    if (!S.sections[key]) return true;
+    return S.isLoaded(key) || S.allLoaded();
+  }
+
+  let secObs = null;
+  function watchSections() {
+    const S = window.WarshaSections;
+    if (!S || typeof IntersectionObserver !== 'function') return;
+    if (secObs) secObs.disconnect();
+    secObs = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const key = e.target.dataset.sec;
+        if (!key || secLoaded(key)) continue;
+        S.load(key).then(() => renderGrid()).catch(() => renderGrid());
+      }
+    }, { root: null, rootMargin: '400px 0px' });
+    $$('[data-sec]', grid).forEach(el => secObs.observe(el));
+  }
+
+  T.onSection = () => { try { renderGrid(); } catch (e) {} };
+
   function renderGrid() {
     const q = (searchInput && searchInput.value || '').trim().toLowerCase();
     const cats = T.CATS;
+    const S = window.WarshaSections;
     let html = '';
     for (const key of Object.keys(cats)) {
-      const items = T.TOOLS.filter(t => t.cat === key && (!q || hay(t).includes(q))).sort((a, b) => (a.pin ? 0 : 1) - (b.pin ? 0 : 1));
+      const meta = secOf(key);
+      const loaded = secLoaded(key);
+      const all = T.TOOLS.filter(t => t.cat === key);
+      const items = all.filter(t => !q || hay(t).includes(q)).sort((a, b) => (a.pin ? 0 : 1) - (b.pin ? 0 : 1));
+      const count = loaded || !meta ? items.length : meta.count;
+      if (!loaded && !q) {
+        html += `<div class="itw-cat" data-sec="${esc(key)}">${esc(cats[key].ico)} ${esc(cats[key].ar)} — ${nf(count)} <span style="opacity:.55;font-size:.7rem">· بيتحمّل لمّا توصل له</span></div>` +
+          `<div class="itw-grid" data-skel="${esc(key)}"><div class="itw-skel">…</div></div>`;
+        continue;
+      }
       if (!items.length) continue;
       html += `<div class="itw-cat">${esc(cats[key].ico)} ${esc(cats[key].ar)} — ${nf(items.length)}</div><div class="itw-grid">`;
       for (const t of items) {
@@ -263,6 +320,7 @@
     if (!html) html = '<p style="opacity:.6;font-size:.85rem">مفيش أداة بالاسم ده.</p>';
     grid.innerHTML = html;
     $$('.itw-card', grid).forEach(b => b.onclick = () => openTool(b.dataset.t));
+    watchSections();
   }
 
   function open() {
