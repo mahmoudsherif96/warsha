@@ -62,7 +62,25 @@
       if (!res || !res.blob) return res;
       const type = res.blob.type || '';
       if (type.indexOf('webm') < 0) return res;
-      const durSec = res.info && (res.info.dur || res.info.srcDur || res.info.seconds);
+      let durSec = res.info && (res.info.dur || res.info.srcDur || res.info.seconds);
+      if (!durSec || !isFinite(durSec) || durSec <= 0) {
+        // الأدوات اللي مش بترجّع مدة: بنقيسها من الملف نفسه قبل ما نكتب الهيدر
+        try {
+          const v = document.createElement('video');
+          v.preload = 'metadata'; v.muted = true;
+          v.src = URL.createObjectURL(res.blob);
+          durSec = await new Promise(ok => {
+            let done = false;
+            const f = () => { if (!done) { done = true; ok(v.duration); } };
+            v.onloadedmetadata = f; v.onerror = f; setTimeout(f, 4000);
+          });
+          if (!isFinite(durSec) || !durSec) {
+            await new Promise(ok => { let d = false; const f = () => { if (!d) { d = true; ok(); } }; v.onended = f; try { v.currentTime = 1e6; } catch (e) { f(); } setTimeout(f, 4000); });
+            durSec = isFinite(v.duration) && v.duration ? v.duration : v.currentTime;
+          }
+          URL.revokeObjectURL(v.src);
+        } catch (e) { durSec = 0; }
+      }
       if (!durSec || !isFinite(durSec) || durSec <= 0) return res;
       const fn = await loadFixWebm();
       if (!fn) return res;
@@ -431,6 +449,21 @@
     renderFields();
   }
 
+  /* سطر ملاحظة جوه الكارت: بيقول الحقيقة عن الإعداد قبل ما تشغّل (مثلاً: المصدر أصغر من المقاس المطلوب) */
+  async function refreshNotes() {
+    const t = state.tool;
+    if (!t) return;
+    for (const inp of (t.inputs || [])) {
+      if (inp.t !== 'note' || typeof inp.dyn !== 'function') continue;
+      const el = document.getElementById('itwNote_' + inp.k);
+      if (!el) continue;
+      try {
+        const txt = await inp.dyn(state.files, state.opts);
+        if (txt != null) el.innerHTML = txt;
+      } catch (e) {}
+    }
+  }
+
   function renderFields() {
     const t = state.tool;
     const box = $('#itwFields', toolView);
@@ -439,6 +472,11 @@
       const f = document.createElement('div');
       f.className = 'itw-field';
       const lab = `<label>${esc(inp.label || inp.k)}</label>`;
+      if (inp.t === 'note') {
+        f.innerHTML = `<div class="itw-note" id="itwNote_${esc(inp.k)}">${esc(inp.text || '')}</div>`;
+        box.appendChild(f);
+        continue;
+      }
       if (inp.t === 'textarea') {
         f.innerHTML = lab + `<textarea rows="7" placeholder="${esc(inp.ph || '')}" style="width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line,#2a3358);background:rgba(255,255,255,.04);color:inherit;font:inherit">${esc(state.opts[inp.k] || '')}</textarea>`;
         const el = f.querySelector('textarea');
@@ -463,7 +501,7 @@
         };
       } else if (inp.t === 'select') {
         f.innerHTML = lab + `<select>${(inp.opts || []).map(([v, l]) => `<option value="${esc(v)}"${String(state.opts[inp.k]) === String(v) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
-        f.querySelector('select').onchange = e => { state.opts[inp.k] = e.target.value; if (inp.k === 'mode' || inp.k === 'to') {} };
+        f.querySelector('select').onchange = e => { state.opts[inp.k] = e.target.value; refreshNotes(); };
       } else if (inp.t === 'range') {
         f.innerHTML = lab.replace('</label>', ` — <b>${esc(state.opts[inp.k] != null ? state.opts[inp.k] : inp.val)}</b></label>`) +
           `<input type="range" min="${inp.min}" max="${inp.max}" step="${inp.step || 1}" value="${state.opts[inp.k] != null ? state.opts[inp.k] : inp.val}">`;
@@ -517,6 +555,7 @@
         attachDrag(cv, sel, regionField.dataset.region);
       }
     }
+    refreshNotes();
   }
 
   function drawSel(cv, sel) {
