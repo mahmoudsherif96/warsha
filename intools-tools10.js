@@ -95,7 +95,7 @@
   add({
     id: 'ed-freeze', cat: 'editing', ar: 'فريز فريم', ico: '⏸',
     d: 'بيوقف صورة من الفيديو لعدد ثواني تختاره — اللي بيحصل في الريلز عند اللحظة المهمة.',
-    hint: 'الفريم بيتاخد من اللحظة اللي تحددها وبيتكرر بالمدة اللي تختارها، والصوت الأصلي بيكمل عادي.',
+    hint: 'الفريم بيتاخد من اللحظة اللي تحددها وبيتكرر بالمدة اللي تختارها، والفيديو بيطول بالمدة دي (٢ ثانية + فريز ١.٥ = ٣.٥ ثانية). الصوت بيتوقف مع الفريز وبيكمل بعده في نفس التزامن.',
     inputs: [
       { k: 'file', t: 'video', label: 'الفيديو' },
       { k: 'at', t: 'range', label: 'لحظة الفريز (ث)', min: 0, max: 60, val: 1, step: 0.1 },
@@ -118,13 +118,14 @@
       const W = sz ? sz[0] : vw, H = sz ? sz[1] : vh;
       const r = await reencode(ctx, {
         file: f, W, H, fps: 30, mime: recMime('webm'), vbps: 3000000, label: 'فريز',
+        holdAt: at, holdSec: hold,
         draw: (x, vid, t) => {
           if (t < at) x.drawImage(vid, 0, 0, W, H);
           else if (t < at + hold) x.drawImage(still, 0, 0, W, H);
           else x.drawImage(vid, 0, 0, W, H);
         }
       });
-      return { blob: r.blob, name: 'warsha-freeze.webm', info: Object.assign({}, r.info, { at: +at.toFixed(2), hold: hold }) };
+      return { blob: r.blob, name: 'warsha-freeze.webm', info: Object.assign({}, r.info, { at: +at.toFixed(2), hold: hold, srcDur: +((v.duration || 0)).toFixed(2) }) };
     }
   });
 
