@@ -1,0 +1,142 @@
+/* ================= ورشة — دمج المكرر =================
+   الأدوات المكررة بتفضل شغالة زي ما هي، بس الكروت بتتقفل في أداة واحدة لكل عائلة.
+   الأداة الأم بتاخد نمط (style) وتمرر باقي الإعدادات للأداة الأصلية،
+   وأي إعداد مش موجود في الأم بيروح للأصل بقيمته الافتراضية — يعني مفيش قدرة بتضيع.
+   القايمة دي بيتقراها واجهة الأدوات (intools-ui.js) عشان تخفي الكروت المكررة.
+*/
+(function () {
+  'use strict';
+
+  var TEXT = ['mo-text', 'mo-typewriter', 'mo-titlestack', 'mo-highlight', 'mo-neon', 'mo-slide-words',
+    'mo-title-3d', 'mo-wave-text', 'mo-blur-reveal', 'mo-mask-text', 'mo-split-text', 'mo-glitch-text',
+    'mo-rotate-words', 'mo-letter-fall', 'mo-underline', 'mo-spotlight', 'mo-liquid-text', 'mo-text-on-path',
+    'mo-shine-text', 'mo-outline-draw', 'mo-3d-stack', 'mo-word-pop', 'mo-scramble', 'mo-dot-matrix',
+    'mo-flip-words', 'mo-scan-sweep', 'an-underline-swipe', 'an-fade-lines'];
+
+  var PHOTO = ['an-fade', 'an-shake', 'an-spin', 'an-bounce', 'an-pulse', 'an-slide', 'an-flip', 'an-zoomblur',
+    'an-wipe', 'an-swing', 'an-pop', 'an-glitch', 'an-orbit', 'an-breathe', 'an-split', 'an-reveal', 'an-tilt',
+    'an-flash', 'an-scroll', 'an-hue', 'an-float', 'an-zoomloop', 'an-trail', 'an-shine-photo', 'an-vignette',
+    'an-color-pop', 'an-pendulum', 'an-bounce-in', 'an-blur-slide', 'an-draw-circle', 'an-pin-drop',
+    'an-marquee-frame', 'an-ring-pulse', 'an-highlight-box', 'an-spotlight-move', 'an-cursor-click', 'an-zoom-punch'];
+
+  window.WARSHA_MERGED = {
+    text: { ids: TEXT, hub: 'mo-text-style', ar: 'نص متحرك' },
+    photo: { ids: PHOTO, hub: 'an-photo-style', ar: 'حركة على صورة' }
+  };
+
+  var T = window.WarshaInTools;
+  if (!T || window.__warshaMergeLoaded) return;
+  window.__warshaMergeLoaded = 1;
+
+  var OUT = [];
+  var add = function (t) { OUT.push(t); return t; };
+  var HIDDEN = {};
+  TEXT.concat(PHOTO).forEach(function (id) { HIDDEN[id] = 1; });
+
+  function toolById(id) {
+    for (var i = 0; i < T.TOOLS.length; i++) if (T.TOOLS[i].id === id) return T.TOOLS[i];
+    return null;
+  }
+  function labelOf(id) {
+    var t = toolById(id);
+    return t ? (t.ar || id) : id;
+  }
+  function opts(ids) { return ids.map(function (id) { return [id, labelOf(id)]; }); }
+
+  /* القيم اللي بنمررها للأصل: بس اللي المستخدم غيّرها فعلاً، والباقي بيفضل زي ما الأداة الأصلية عاملة */
+  var INTENSITY = { amp: 1, amount: 1, strength: 1, deg: 1, turns: 1, dot: 1, layers: 1, ghosts: 1, gap: 1, curve: 1, speed: 1, w: 1, x: 1, y: 1 };
+  function passThrough(tool, hub) {
+    var o = {};
+    var map = {
+      text: ['text', 'lines', 'words', 'pre', 'sub'],
+      size: ['size'],
+      dur: ['dur'],
+      fg: ['fg', 'color', 'c1'],
+      bg: ['bg'],
+      mark: ['mark', 'shine', 'line', 'c2']
+    };
+    (tool.inputs || []).forEach(function (inp) {
+      if (inp.t === 'image' || inp.t === 'images') return;
+      var val;
+      if (inp.k in map) {
+        for (var i = 0; i < map[inp.k].length; i++) {
+          var src = map[inp.k][i];
+          if (hub[src] !== undefined && hub[src] !== '') { val = hub[src]; break; }
+        }
+        if (inp.k === 'text' && (val === undefined || val === '') && hub.text) val = hub.text;
+      } else if (INTENSITY[inp.k] && +hub.power && Math.abs(+hub.power - 1) > 0.001 && typeof inp.val === 'number') {
+        var v = inp.val * (+hub.power);
+        if (inp.min != null) v = Math.max(inp.min, v);
+        if (inp.max != null) v = Math.min(inp.max, v);
+        val = Math.round(v * 1000) / 1000;
+      }
+      if (val !== undefined && val !== null && val !== '') o[inp.k] = val;
+    });
+    return o;
+  }
+
+  function makeHub(o) {
+    return {
+      id: o.id, cat: o.cat, ar: o.ar, ico: o.ico,
+      d: o.d, hint: o.hint, modes: ['normal'],
+      inputs: o.inputs,
+      async run(ctx) {
+        var id = ctx.opts.style;
+        var tool = toolById(id);
+        if (!tool && window.WarshaSections && window.WarshaSections.loadAll) {
+          // النمط ده في قسم لسه ما تحمّلش — نحمّله ونحاول تاني
+          try { await window.WarshaSections.loadAll(); } catch (e) {}
+          tool = toolById(id);
+        }
+        if (!tool) throw new Error('النمط مش موجود: ' + id);
+        var files = {};
+        var needImg = (tool.inputs || []).some(function (i) { return i.t === 'image' || i.t === 'images'; });
+        if (needImg) {
+          var img = ctx.files.img || ctx.files.file;
+          if (!img) throw new Error('النمط ده محتاج صورة.');
+          files.file = img; files.img = img;
+        }
+        if ((tool.inputs || []).some(function (i) { return i.k === 'second' || i.k === 'a' || i.k === 'b'; })) {
+          throw new Error('النمط ده محتاج صورتين — استخدم الأدوات المنفصلة بتاعته.');
+        }
+        var res = await T.run(id, { files: files, opts: passThrough(tool, ctx.opts), mode: 'normal', onProgress: ctx.progress });
+        res.info = Object.assign({}, res.info, { style: labelOf(id) });
+        return res;
+      }
+    };
+  }
+
+  add(makeHub({
+    id: 'mo-text-style', cat: 'motion', ar: 'نص متحرك (كل الأنماط)', ico: '🅰',
+    d: 'نص واحد بأي نمط حركة: كاتب حرف حرف، متموّج، نيون، جليتش، طبقات، على مسار، ولمعة — كله من أداة واحدة.',
+    hint: 'اختار النمط من القايمة. الحجم واللون والخلفية والمدة بيتطبقوا على كل الأنماط، و«شدة الحركة» بتظبط قوة النمط. أي إعداد خاص بنمط معيّن بيفضل بقيمته الأصلية لو ما لمستهاش.',
+    inputs: [
+      { k: 'style', t: 'select', label: 'النمط', get opts() { return opts(TEXT); }, val: 'mo-text' },
+      { k: 'text', t: 'textarea', label: 'النص', val: '', ph: 'اكتب النص — مفيش نص افتراضي' },
+      { k: 'size', t: 'select', label: 'المقاس', opts: [['1080x1920', '٩:١٦ ريلز'], ['1080x1080', '١:١ مربع'], ['1920x1080', '١٦:٩'], ['720x1280', '٧٢٠×١٢٨٠ (أسرع)']], val: '1080x1920' },
+      { k: 'fg', t: 'color', label: 'لون النص', val: '#ffffff' },
+      { k: 'bg', t: 'color', label: 'الخلفية', val: '#0b0b12' },
+      { k: 'mark', t: 'color', label: 'لون التمييز (لو النمط بيستخدمه)', val: '#ffd479' },
+      { k: 'power', t: 'range', label: 'شدة الحركة', min: 0.25, max: 3, step: 0.25, val: 1 },
+      { k: 'dur', t: 'range', label: 'المدة (ث)', min: 1, max: 10, step: 0.5, val: 3 },
+      { k: 'img', t: 'image', label: 'صورة (لو النمط محتاجها)', optional: true }
+    ]
+  }));
+
+  add(makeHub({
+    id: 'an-photo-style', cat: 'anim', ar: 'حركة على صورة (كل الأنماط)', ico: '🎞',
+    d: 'صورة واحدة بتتحرك بأي نمط: ظهور، اهتزاز، دوران، ارتداد، وميض، جليتش، كشف، لمعان — كله من أداة واحدة.',
+    hint: 'اختار النمط، والمقاس والمدة والخلفية بيتطبقوا على الكل. «شدة الحركة» بتظبط قوة الحركة في الأنماط اللي ليها شدة.',
+    inputs: [
+      { k: 'style', t: 'select', label: 'النمط', get opts() { return opts(PHOTO); }, val: 'an-fade' },
+      { k: 'file', t: 'image', label: 'الصورة' },
+      { k: 'size', t: 'select', label: 'المقاس', opts: [['1080x1920', '٩:١٦ ريلز'], ['1080x1080', '١:١ مربع'], ['1920x1080', '١٦:٩'], ['720x1280', '٧٢٠×١٢٨٠ (أسرع)']], val: '1080x1920' },
+      { k: 'bg', t: 'color', label: 'الخلفية', val: '#0b0b12' },
+      { k: 'fg', t: 'color', label: 'لون العنصر (للأنماط اللي بترسم)', val: '#ffffff' },
+      { k: 'power', t: 'range', label: 'شدة الحركة', min: 0.25, max: 3, step: 0.25, val: 1 },
+      { k: 'dur', t: 'range', label: 'المدة (ث)', min: 1, max: 10, step: 0.5, val: 3 }
+    ]
+  }));
+
+  T.TOOLS.push.apply(T.TOOLS, OUT);
+})();
