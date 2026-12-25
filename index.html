@@ -421,6 +421,7 @@
             <button class="ghost" id="eStop" hidden>⏹ وقف</button>
             <span class="hint" id="eTime">0.0 / 0.0 ث</span>
           </div>
+          <div class="row"><input type="range" id="eSeek" min="0" max="100" step="0.05" value="0" style="flex:1" title="حرّك المؤشر على الفيلم"></div>
           <div class="frame fit" id="eOutFrame" hidden><video id="eOut" controls playsinline></video></div>
           <div class="row"><a id="eDl" class="ghost" hidden download="warsha-edit.mp4">نزّل الملف</a><span class="hint" id="eOutInfo"></span></div>
           <div class="ctrls">
@@ -443,6 +444,21 @@
                 <option value="zoom">زووم</option>
               </select>
               <label style="margin-top:6px;display:block">مدة الانتقال <input type="number" id="eTransDur" min="0.1" max="2" step="0.1" value="0.6" style="width:70px"> ث</label>
+            </div>
+            <div class="ctl">
+              <label>كي فريمز للمقطع المختار</label>
+              <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">
+                <select id="eKfProp" style="width:120px">
+                  <option value="scale">مقاس (١ = عادي)</option>
+                  <option value="x">مكان أفقي (px)</option>
+                  <option value="y">مكان رأسي (px)</option>
+                  <option value="op">شفافية (٠–١)</option>
+                  <option value="vol">صوت (٠–١)</option>
+                </select>
+                <input type="number" id="eKfVal" step="0.05" value="1" style="width:80px">
+                <button class="ghost" id="eKfAdd">أضف عند الوقت</button>
+              </div>
+              <div class="hint" id="eKfList">مفيش كي فريمز — حرّك المؤشر وحدد القيمة واضغط إضافة.</div>
             </div>
             <div class="ctl">
               <label>مقاس المخرج</label>
@@ -500,8 +516,8 @@
 </div>
 
 <script src="render_engine.js?v=1" defer></script>
-<script src="ed-engine.js?v=1" defer></script>
-<script src="app.js?v=65" defer></script>
+<script src="ed-engine.js?v=2" defer></script>
+<script src="app.js?v=66" defer></script>
 <script src="presets.js?v=3" defer></script>
 <script src="studios.js?v=4" defer></script>
 <script src="intools-tools.js?v=9" defer></script>
