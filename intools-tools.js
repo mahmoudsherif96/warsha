@@ -206,7 +206,8 @@
   }
   function drawCaption(x, text, W, H, opt) {
     if (!text) return;
-    const size = Math.round((opt && opt.size ? opt.size : 0.055) * H);
+    let size = Math.round((opt && opt.size ? opt.size : 0.055) * H);
+    if (opt && opt.maxPx) size = Math.min(size, opt.maxPx);
     x.font = `700 ${size}px Tajawal, "Segoe UI", Arial, sans-serif`;
     x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
     const lines = wrapText(x, text, W * 0.86);
@@ -656,7 +657,7 @@
       { k: 'file', t: 'video', label: 'الفيديو' },
       { k: 'srt', t: 'textfile', label: 'ملف SRT (للعادي — الذكي بيعمله لوحده)', optional: true },
       { k: 'lang', t: 'select', label: 'لغة التفريغ (للذكي)', opts: [['ar', 'عربي'], ['en', 'إنجليزي'], ['', 'تلقائي']], val: 'ar' },
-      { k: 'size', t: 'range', label: 'حجم الخط (% من الارتفاع)', min: 3, max: 10, val: 5, step: 1 },
+      { k: 'size', t: 'range', label: 'حجم الخط (% من الارتفاع — بحد أقصى ٣٦px)', min: 3, max: 10, val: 5, step: 1 },
     ],
     async run(ctx) {
       const f = ctx.files.file;
@@ -685,7 +686,9 @@
       const draw = (x, vid, t) => {
         x.drawImage(vid, 0, 0, vw, vh);
         const cue = cues.find(c => t >= c.start && t <= c.end);
-        if (cue) drawCaption(x, cue.text, vw, vh, { size });
+        // السقف: ٣٦px لحد ارتفاع ٧٢٠، وبعدها بيكبر بنفس النسبة مع ارتفاع الفيديو
+        const capPx = Math.round(36 * Math.max(1, vh / 720));
+        if (cue) drawCaption(x, cue.text, vw, vh, { size, maxPx: capPx });
       };
       const r = await reencode(ctx, { file: f, W: vw, H: vh, fps: 30, mime, vbps: 3000000, draw, label: 'حرق الترجمة' });
       return { blob: r.blob, name: 'warsha-subtitled.webm', info: { ...r.info, cues: cues.length, srcDur: dur, mode: ctx.mode, cuesFrom: src } };
