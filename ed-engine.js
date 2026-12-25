@@ -260,6 +260,220 @@
     return pix;
   }
 
+
+  /* ---------- ضبط الألوان (per clip) ----------
+     الدرجة بتتطبق على فريم المقطع قبل التركيب، في المعاينة وفي التصدير بنفس الكود.
+     الألوان الرمادية/الإضاءة بتتحسب في LUT 256 لكل قناة، وHSL بيتحسب لكل بكسل لو اتظبط. */
+  const GRADE_DEFAULT = {
+    exposure: 0, contrast: 1, temp: 0, tint: 0, shadows: 0, highlights: 0, sat: 1,
+    curve: [{ x: 0, y: 0 }, { x: 1, y: 1 }],
+    hsl: { on: false, range: 'all', shift: 0, sat: 1 }
+  };
+  M.gradeDefault = () => JSON.parse(JSON.stringify(GRADE_DEFAULT));
+  function gradeActive(g) {
+    if (!g) return false;
+    if (g.exposure || g.temp || g.tint || g.shadows || g.highlights) return true;
+    if (Math.abs((g.contrast == null ? 1 : g.contrast) - 1) > 0.001) return true;
+    if (Math.abs((g.sat == null ? 1 : g.sat) - 1) > 0.001) return true;
+    if (g.curve && g.curve.length > 2) return true;
+    if (g.hsl && g.hsl.on && (g.hsl.shift || Math.abs((g.hsl.sat == null ? 1 : g.hsl.sat) - 1) > 0.001)) return true;
+    return false;
+  }
+  M.gradeActive = gradeActive;
+
+  function curveLUT(points) {
+    const pts = (points && points.length >= 2 ? points : [{ x: 0, y: 0 }, { x: 1, y: 1 }])
+      .slice().sort((a, b) => a.x - b.x);
+    const out = new Float32Array(256);
+    for (let i = 0; i < 256; i++) {
+      const v = i / 255;
+      let y = v;
+      for (let k = 0; k < pts.length - 1; k++) {
+        const a = pts[k], b = pts[k + 1];
+        if (v >= a.x && v <= b.x) {
+          const t = (v - a.x) / Math.max(1e-6, b.x - a.x);
+          y = a.y + (b.y - a.y) * t;
+          break;
+        }
+      }
+      if (v < pts[0].x) y = pts[0].y;
+      if (v > pts[pts.length - 1].x) y = pts[pts.length - 1].y;
+      out[i] = Math.max(0, Math.min(1, y));
+    }
+    return out;
+  }
+  M.curveLUT = curveLUT;
+
+  function buildGrade(g) {
+    const cv = curveLUT(g.curve);
+    const r = new Uint8Array(256), gg = new Uint8Array(256), b = new Uint8Array(256);
+    const ex = Math.pow(2, +g.exposure || 0);
+    const ct = g.contrast == null ? 1 : +g.contrast;
+    const tp = +g.temp || 0, tn = +g.tint || 0;
+    const sh = +g.shadows || 0, hi = +g.highlights || 0;
+    for (let i = 0; i < 256; i++) {
+      for (let ch = 0; ch < 3; ch++) {
+        let v = (i / 255) * ex;
+        if (ch === 0) v *= (1 + tp * 0.30) * (1 + tn * 0.10);
+        else if (ch === 2) v *= (1 - tp * 0.30) * (1 - tn * 0.10);
+        else v *= (1 + Math.abs(tn) * 0.05);
+        // ظلال: ترفع/تنزل النغمات الغامقة أكتر
+        v += sh * 0.45 * Math.pow(1 - Math.min(1, v), 2);
+        // إضاءة: ترفع/تنزل النغمات الفاتحة
+        v -= hi * 0.45 * Math.pow(Math.min(1, Math.max(0, v)), 2);
+        v = (v - 0.5) * ct + 0.5;
+        v = Math.max(0, Math.min(1, v));
+        const o = Math.round(cv[Math.round(v * 255)] * 255);
+        if (ch === 0) r[i] = o; else if (ch === 1) gg[i] = o; else b[i] = o;
+      }
+    }
+    return { r, g: gg, b, sat: g.sat == null ? 1 : +g.sat, hsl: g.hsl || null };
+  }
+  function gradeOf(c) {
+    const key = JSON.stringify(c.grade || null);
+    if (!c._grade || c._gradeKey !== key) { c._grade = c.grade ? buildGrade(c.grade) : null; c._gradeKey = key; }
+    return c._grade;
+  }
+
+  function rgb2hsl(r, g, b) {
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    let h = 0, s = 0; const l = (mx + mn) / 2;
+    const d = mx - mn;
+    if (d) {
+      s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+      if (mx === r) h = ((g - b) / d + (g < b ? 6 : 0));
+      else if (mx === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h /= 6;
+    }
+    return [h, s, l];
+  }
+  function hsl2rgb(h, s, l) {
+    if (!s) return [l, l, l];
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p2 = 2 * l - q;
+    const f = t => {
+      if (t < 0) t += 1; if (t > 1) t -= 1;
+      if (t < 1 / 6) return p2 + (q - p2) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p2 + (q - p2) * (2 / 3 - t) * 6;
+      return p2;
+    };
+    return [f(h + 1 / 3), f(h), f(h - 1 / 3)];
+  }
+  const HUE_RANGES = { all: [0, 1], red: [0.92, 0.08], orange: [0.05, 0.14], yellow: [0.12, 0.20], green: [0.25, 0.42], cyan: [0.45, 0.55], blue: [0.55, 0.70], purple: [0.70, 0.83] };
+  function inRange(h, rg) {
+    const a = rg[0], b = rg[1];
+    if (rg === HUE_RANGES.all) return true;
+    if (a <= b) return h >= a && h <= b;
+    return h >= a || h <= b;
+  }
+  function gradePixels(d, G) {
+    const R = G.r, Gc = G.g, B = G.b;
+    const hsl = G.hsl && G.hsl.on ? G.hsl : null;
+    const rg = hsl ? (HUE_RANGES[hsl.range] || HUE_RANGES.all) : null;
+    for (let i = 0; i < d.length; i += 4) {
+      let r = R[d[i]] / 255, g = Gc[d[i + 1]] / 255, b = B[d[i + 2]] / 255;
+      if (G.sat !== 1) {
+        const l = 0.299 * r + 0.587 * g + 0.114 * b;
+        r = l + (r - l) * G.sat; g = l + (g - l) * G.sat; b = l + (b - l) * G.sat;
+      }
+      if (hsl) {
+        const a = rgb2hsl(Math.max(0, Math.min(1, r)), Math.max(0, Math.min(1, g)), Math.max(0, Math.min(1, b)));
+        if (inRange(a[0], rg)) {
+          const nh = (a[0] + (+hsl.shift || 0)) % 1;
+          const ns = Math.max(0, Math.min(1, a[1] * (hsl.sat == null ? 1 : hsl.sat)));
+          const c2 = hsl2rgb(nh < 0 ? nh + 1 : nh, ns, a[2]);
+          r = c2[0]; g = c2[1]; b = c2[2];
+        }
+      }
+      d[i] = Math.max(0, Math.min(255, Math.round(r * 255)));
+      d[i + 1] = Math.max(0, Math.min(255, Math.round(g * 255)));
+      d[i + 2] = Math.max(0, Math.min(255, Math.round(b * 255)));
+    }
+  }
+
+
+  /* ---------- ماسكات (per clip) ----------
+     الماسك بيحدد فين صورة المقطع تبان. الشكل + feather + عكس + إن الماسك يتبع حركة المقطع. */
+  M.maskDefault = () => ({ on: false, shape: 'ellipse', x: 0.5, y: 0.5, w: 0.45, h: 0.45, feather: 0.12, invert: false, track: true });
+  const _mCan = document.createElement('canvas');
+  function buildMask(W, H, m, dx, dy) {
+    if (_mCan.width !== W || _mCan.height !== H) { _mCan.width = W; _mCan.height = H; }
+    const x = _mCan.getContext('2d', { willReadFrequently: true });
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.clearRect(0, 0, W, H);
+    x.globalCompositeOperation = 'source-over';
+    x.fillStyle = '#fff';
+    const cx = (m.x + (dx || 0)) * W, cy = (m.y + (dy || 0)) * H;
+    const rx = Math.max(2, m.w * W), ry = Math.max(2, m.h * H);
+    if (m.feather > 0) { try { x.filter = 'blur(' + Math.round(m.feather * Math.min(W, H) * 0.08) + 'px)'; } catch (e) {} }
+    if (m.shape === 'rect') {
+      x.fillRect(cx - rx / 2, cy - ry / 2, rx, ry);
+    } else if (m.shape === 'triangle') {
+      x.beginPath();
+      x.moveTo(cx, cy - ry / 2);
+      x.lineTo(cx + rx / 2, cy + ry / 2);
+      x.lineTo(cx - rx / 2, cy + ry / 2);
+      x.closePath(); x.fill();
+    } else {
+      x.beginPath();
+      x.ellipse(cx, cy, rx / 2, ry / 2, 0, 0, Math.PI * 2);
+      x.fill();
+    }
+    try { x.filter = 'none'; } catch (e) {}
+    if (m.invert) {
+      // نعكس: نمسك الشكل ونشيله من كادر كامل
+      x.globalCompositeOperation = 'xor';
+      x.fillRect(0, 0, W, H);
+      x.globalCompositeOperation = 'source-over';
+    }
+    return _mCan;
+  }
+  function applyMask(canvas, ctx, W, H, m, dx, dy) {
+    const mk = buildMask(W, H, m, dx, dy);
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(mk, 0, 0);
+    ctx.restore();
+  }
+  M.applyMask = applyMask;
+
+  const _gCan = document.createElement('canvas');
+  function drawGraded(ctx, s, W, H, alpha, scale, dx, dy) {
+    const G = s.c.grade ? gradeOf(s.c) : null;
+    const m = s.c.mask && s.c.mask.on ? s.c.mask : null;
+    if (!G && !m) { drawClipLetterbox(ctx, s._bm || el(s.c), W, H, alpha, scale, dx, dy); return; }
+    if (!G && m) {
+      // ماسك من غير درجة: نرسم في كانفس مؤقت ونقصّ
+      if (_gCan.width !== W || _gCan.height !== H) { _gCan.width = W; _gCan.height = H; }
+      const mx = _gCan.getContext('2d', { willReadFrequently: true });
+      mx.setTransform(1, 0, 0, 1, 0, 0);
+      mx.clearRect(0, 0, W, H);
+      drawClipLetterbox(mx, s._bm || el(s.c), W, H, 1, scale, dx, dy);
+      applyMask(_gCan, mx, W, H, m, m.track ? (dx || 0) / W : 0, m.track ? (dy || 0) / H : 0);
+      ctx.globalAlpha = alpha == null ? 1 : alpha;
+      ctx.drawImage(_gCan, 0, 0);
+      ctx.globalAlpha = 1;
+      return;
+    }
+    if (_gCan.width !== W || _gCan.height !== H) { _gCan.width = W; _gCan.height = H; }
+    const gx = _gCan.getContext('2d', { willReadFrequently: true });
+    gx.setTransform(1, 0, 0, 1, 0, 0);
+    gx.clearRect(0, 0, W, H);
+    drawClipLetterbox(gx, s._bm || el(s.c), W, H, 1, scale, dx, dy);
+    const img = gx.getImageData(0, 0, W, H);
+    gradePixels(img.data, G);
+    gx.putImageData(img, 0, 0);
+    if (m) applyMask(_gCan, gx, W, H, m, m.track ? (dx || 0) / W : 0, m.track ? (dy || 0) / H : 0);
+    ctx.globalAlpha = alpha == null ? 1 : alpha;
+    ctx.drawImage(_gCan, 0, 0);
+    ctx.globalAlpha = 1;
+  }
+  M.drawGraded = drawGraded;
+  M.gradePixels = gradePixels;
+
   /* المقطعين النشطين عند زمن T */
   function activeAt(T, list) {
     const out = [];
@@ -283,7 +497,7 @@
     const X = (s) => clipXform(s, clamp(T - s.start, 0, s.len));
     if (act.length === 1) {
       const xf = X(act[0]);
-      drawClipLetterbox(cx, S(act[0]), W, H, xf.op, xf.scale, xf.dx, xf.dy);
+      drawGraded(cx, act[0], W, H, xf.op, xf.scale, xf.dx, xf.dy);
     } else {
       const a = act[0], b = act[1];
       const ovStart = b.start;
@@ -291,39 +505,39 @@
       const p = clamp((T - ovStart) / ov, 0, 1);
       if (tr === 'cross') {
         const xa = X(a), xb = X(b);
-        drawClipLetterbox(cx, S(a), W, H, xa.op, xa.scale, xa.dx, xa.dy);
-        drawClipLetterbox(cx, S(b), W, H, p * xb.op, xb.scale, xb.dx, xb.dy);
+        drawGraded(cx, a, W, H, xa.op, xa.scale, xa.dx, xa.dy);
+        drawGraded(cx, b, W, H, p * xb.op, xb.scale, xb.dx, xb.dy);
       } else if (tr === 'dip') {
         if (p < 0.5) {
           const xa = X(a);
-          drawClipLetterbox(cx, S(a), W, H, xa.op, xa.scale, xa.dx, xa.dy);
+          drawGraded(cx, a, W, H, xa.op, xa.scale, xa.dx, xa.dy);
           cx.fillStyle = 'rgba(0,0,0,' + (p * 2).toFixed(3) + ')';
           cx.fillRect(0, 0, W, H);
         } else {
           const xb = X(b);
-          drawClipLetterbox(cx, S(b), W, H, xb.op, xb.scale, xb.dx, xb.dy);
+          drawGraded(cx, b, W, H, xb.op, xb.scale, xb.dx, xb.dy);
           cx.fillStyle = 'rgba(0,0,0,' + ((1 - p) * 2).toFixed(3) + ')';
           cx.fillRect(0, 0, W, H);
         }
       } else if (tr === 'dipwhite') {
         if (p < 0.5) {
           const xa = X(a);
-          drawClipLetterbox(cx, S(a), W, H, xa.op, xa.scale, xa.dx, xa.dy);
+          drawGraded(cx, a, W, H, xa.op, xa.scale, xa.dx, xa.dy);
           cx.fillStyle = 'rgba(255,255,255,' + (p * 2).toFixed(3) + ')';
           cx.fillRect(0, 0, W, H);
         } else {
           const xb = X(b);
-          drawClipLetterbox(cx, S(b), W, H, xb.op, xb.scale, xb.dx, xb.dy);
+          drawGraded(cx, b, W, H, xb.op, xb.scale, xb.dx, xb.dy);
           cx.fillStyle = 'rgba(255,255,255,' + ((1 - p) * 2).toFixed(3) + ')';
           cx.fillRect(0, 0, W, H);
         }
       } else if (tr === 'zoom') {
         const xa = X(a), xb = X(b);
-        drawClipLetterbox(cx, S(a), W, H, xa.op, xa.scale * (1 + 0.12 * p), xa.dx, xa.dy);
-        drawClipLetterbox(cx, S(b), W, H, p * xb.op, xb.scale * (1.12 - 0.12 * p), xb.dx, xb.dy);
+        drawGraded(cx, a, W, H, xa.op, xa.scale * (1 + 0.12 * p), xa.dx, xa.dy);
+        drawGraded(cx, b, W, H, p * xb.op, xb.scale * (1.12 - 0.12 * p), xb.dx, xb.dy);
       } else { /* cut */
         const xb = X(b);
-        drawClipLetterbox(cx, S(b), W, H, xb.op, xb.scale, xb.dx, xb.dy);
+        drawGraded(cx, b, W, H, xb.op, xb.scale, xb.dx, xb.dy);
       }
     }
     applyStyle();
