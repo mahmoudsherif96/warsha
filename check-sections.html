@@ -23,7 +23,15 @@
 <p class="sub">بيتأكد من ٣ حاجات: كل ملف في الخريطة بيرجّع 200 · مجموع أدوات الملفات = مجموع الخريطة · مفيش id مكرر ولا اسم فاضي. ارفع الصفحة على نفس مسار الموقع وافتحها.</p>
 <div id="status">بيتحقق…</div>
 <div id="out"></div>
-<script src="intools-sections.js?v=2"></script>
+<script>
+/* الخريطة بتتجاب طازة كل مرة (الكاش بقى cache-first، فلازم نكسر العنوان) */
+(async function () {
+  try {
+    var t = await (await fetch('intools-sections.js?t=' + Date.now(), { cache: 'no-store' })).text();
+    (new Function(t))();
+  } catch (e) {}
+})();
+</script>
 <script>
 (function () {
   var S = window.WarshaSections;
