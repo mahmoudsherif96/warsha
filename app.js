@@ -739,6 +739,7 @@ function syncClipFields() {
   const sk = $('#eSeek');
   if (sk) { sk.max = tot.toFixed(2); if (+sk.value > tot) sk.value = tot.toFixed(2); }
   renderTimeline();
+  syncGradeFields();
   const outLen = (c.en - c.st) / (c.speed || 1);
   $('#eClipInfo').textContent = 'طول المقطع في الفيلم: ' + fmtT(outLen) + ' ث (' + fmtT(c.st) + '→' + fmtT(c.en) + ' من ' + fmtT(c.dur) + ' ث)' +
     ' · إجمالي الفيلم: ' + fmtT(WE.timeline().total) + ' ث · مقاس المخرج ' + WE.outSize().W + '×' + WE.outSize().H;
@@ -759,7 +760,7 @@ $('#eTrans').onchange = e => { ed.trans.type = e.target.value; renderClips(); sy
 $('#eTransDur').oninput = e => { ed.trans.dur = Math.max(0.1, Math.min(2, +e.target.value || 0.6)); syncClipFields(); drawNow(); };
 $('#eOutMode').onchange = e => { ed.out.mode = e.target.value; WE.resize(); syncClipFields(); drawNow(); };
 $('#eFps').onchange = e => { ed.out.fps = +e.target.value || 30; syncClipFields(); };
-setTimeout(() => { try { $('#eSeek').max = (WE.timeline().total || 0).toFixed(2); renderKf(); } catch (e) {} }, 0);
+setTimeout(() => { try { $('#eSeek').max = (WE.timeline().total || 0).toFixed(2); renderKf(); buildGradeFields(); syncGradeFields(); drawHist(); } catch (e) {} }, 0);
 ['ckOn', 'ckColor', 'ckTol', 'ckBg'].forEach(id => $('#' + id).oninput = () => { syncChroma(); drawNow(); });
 function syncChroma() {
   ed.chroma = { on: $('#ckOn').checked, color: $('#ckColor').value, tol: +$('#ckTol').value, bg: $('#ckBg').value };
@@ -768,7 +769,7 @@ function drawNow() {
   if (!ed.clips.length) return;
   const list = WE.timeline().list;
   const s = list[Math.min(ed.sel, list.length - 1)];
-  WE.drawAt(s ? s.start : 0);
+  Promise.resolve(WE.drawAt(s ? s.start : 0)).then(() => drawHist());
 }
 
 function hex2rgb(h) {
@@ -921,6 +922,132 @@ document.addEventListener('click', () => {
   }, 60);
 }, true);
 
+
+/* ---------- ضبط الألوان ---------- */
+const GRADE_FIELDS = [
+  ['exposure', 'التعريض', -2, 2, 0.05],
+  ['contrast', 'التباين', 0.4, 2.2, 0.05],
+  ['temp', 'الحرارة', -1, 1, 0.05],
+  ['tint', 'الصبغة', -1, 1, 0.05],
+  ['shadows', 'الظلال', -1, 1, 0.05],
+  ['highlights', 'الإضاءة العالية', -1, 1, 0.05],
+  ['sat', 'التشبّع', 0, 2, 0.05]
+];
+function gradeOfSel() {
+  const c = WE.clip();
+  if (!c) return null;
+  if (!c.grade) c.grade = WE.gradeDefault();
+  return c.grade;
+}
+function buildGradeFields() {
+  const box = $('#eGradeFields');
+  if (!box) return;
+  box.innerHTML = GRADE_FIELDS.map(([k, ar, mn, mx, st]) =>
+    `<label style="font-size:.64rem">${ar}<input type="range" id="g_${k}" min="${mn}" max="${mx}" step="${st}" value="0" style="width:100%"></label>`).join('') +
+    `<label style="font-size:.64rem;grid-column:1/-1">HSL — المدى
+      <select id="g_hslRange" style="width:100%"><option value="all">الكل</option><option value="red">أحمر</option><option value="orange">برتقالي</option><option value="yellow">أصفر</option><option value="green">أخضر</option><option value="cyan">سماوي</option><option value="blue">أزرق</option><option value="purple">بنفسجي</option></select></label>
+     <label style="font-size:.64rem">إزاحة اللون<input type="range" id="g_hslShift" min="-0.5" max="0.5" step="0.02" value="0" style="width:100%"></label>
+     <label style="font-size:.64rem">تشبّع المدى<input type="range" id="g_hslSat" min="0" max="2" step="0.05" value="1" style="width:100%"></label>
+     <label style="font-size:.64rem;grid-column:1/-1"><input type="checkbox" id="g_hslOn"> تشغيل HSL على المدى</label>`;
+  GRADE_FIELDS.forEach(([k]) => {
+    const el = $('#g_' + k);
+    if (el) el.oninput = () => { const g = gradeOfSel(); if (!g) return; g[k] = +el.value; drawNow(); };
+  });
+  $('#g_hslOn').onchange = () => { const g = gradeOfSel(); if (!g) return; g.hsl.on = $('#g_hslOn').checked; drawNow(); };
+  $('#g_hslRange').onchange = () => { const g = gradeOfSel(); if (!g) return; g.hsl.range = $('#g_hslRange').value; drawNow(); };
+  $('#g_hslShift').oninput = () => { const g = gradeOfSel(); if (!g) return; g.hsl.shift = +$('#g_hslShift').value; drawNow(); };
+  $('#g_hslSat').oninput = () => { const g = gradeOfSel(); if (!g) return; g.hsl.sat = +$('#g_hslSat').value; drawNow(); };
+}
+function syncGradeFields() {
+  const g = gradeOfSel();
+  if (!g) return;
+  GRADE_FIELDS.forEach(([k]) => { const el = $('#g_' + k); if (el) el.value = g[k]; });
+  if ($('#g_hslOn')) $('#g_hslOn').checked = !!(g.hsl && g.hsl.on);
+  if ($('#g_hslRange')) $('#g_hslRange').value = (g.hsl && g.hsl.range) || 'all';
+  if ($('#g_hslShift')) $('#g_hslShift').value = (g.hsl && g.hsl.shift) || 0;
+  if ($('#g_hslSat')) $('#g_hslSat').value = (g.hsl && g.hsl.sat != null) ? g.hsl.sat : 1;
+  drawCurve();
+}
+/* منحنى الألوان */
+const curveCv = () => $('#eCurve');
+function drawCurve() {
+  const cv = curveCv(); if (!cv) return;
+  const x = cv.getContext('2d'), W = cv.width, H = cv.height;
+  x.clearRect(0, 0, W, H);
+  x.strokeStyle = 'rgba(255,255,255,.14)'; x.lineWidth = 1;
+  for (let i = 1; i < 4; i++) { x.beginPath(); x.moveTo(i * W / 4, 0); x.lineTo(i * W / 4, H); x.stroke(); x.beginPath(); x.moveTo(0, i * H / 4); x.lineTo(W, i * H / 4); x.stroke(); }
+  const g = gradeOfSel(); if (!g) return;
+  const pts = (g.curve || []).slice().sort((a, b) => a.x - b.x);
+  x.strokeStyle = '#7fd1ff'; x.lineWidth = 2; x.beginPath();
+  pts.forEach((p, i) => { const px = p.x * W, py = H - p.y * H; i ? x.lineTo(px, py) : x.moveTo(px, py); });
+  x.stroke();
+  pts.forEach(p => { x.fillStyle = '#ffd479'; x.beginPath(); x.arc(p.x * W, H - p.y * H, 4.5, 0, 7); x.fill(); });
+}
+function curvePoint(e) {
+  const cv = curveCv(); const r = cv.getBoundingClientRect();
+  const cx2 = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+  const cy2 = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+  return { x: Math.max(0, Math.min(1, cx2 / r.width)), y: Math.max(0, Math.min(1, 1 - cy2 / r.height)) };
+}
+(function wireCurve() {
+  const cv = curveCv(); if (!cv) return;
+  let drag = -1;
+  const start = e => {
+    const g = gradeOfSel(); if (!g) return;
+    const p = curvePoint(e);
+    let best = -1, bd = 1e9;
+    (g.curve || []).forEach((q, i) => { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; best = i; } });
+    if (bd > 0.08) { g.curve.push({ x: p.x, y: p.y }); drag = g.curve.length - 1; }
+    else drag = best;
+    drawCurve(); drawNow(); e.preventDefault();
+  };
+  const move = e => {
+    if (drag < 0) return;
+    const g = gradeOfSel(); if (!g || !g.curve[drag]) return;
+    const p = curvePoint(e);
+    const isEnd = (drag === 0 && g.curve[drag].x <= 0.001) || (g.curve[drag].x >= 0.999);
+    g.curve[drag].x = isEnd ? g.curve[drag].x : Math.max(0.02, Math.min(0.98, p.x));
+    g.curve[drag].y = p.y;
+    drawCurve(); drawNow(); e.preventDefault();
+  };
+  const end = () => { drag = -1; };
+  cv.addEventListener('mousedown', start); cv.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
+  cv.addEventListener('touchstart', start, { passive: false }); cv.addEventListener('touchmove', move, { passive: false }); cv.addEventListener('touchend', end);
+})();
+$('#eGradeReset').onclick = () => {
+  const c = WE.clip(); if (!c) return;
+  c.grade = WE.gradeDefault();
+  syncGradeFields(); drawNow();
+};
+/* هيستوجرام للفريم الحالي */
+function drawHist() {
+  const cv = $('#eHist'); const src = $('#eCanvas');
+  if (!cv || !src || !src.width) return;
+  const x = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  x.clearRect(0, 0, W, H);
+  const tmp = document.createElement('canvas'); tmp.width = 160; tmp.height = Math.max(1, Math.round(160 * src.height / src.width));
+  const tx = tmp.getContext('2d', { willReadFrequently: true });
+  tx.drawImage(src, 0, 0, tmp.width, tmp.height);
+  let d;
+  try { d = tx.getImageData(0, 0, tmp.width, tmp.height).data; } catch (e) { return; }
+  const R = new Array(64).fill(0), G = new Array(64).fill(0), B = new Array(64).fill(0), L = new Array(64).fill(0);
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], g = d[i + 1], b = d[i + 2];
+    R[r >> 2]++; G[g >> 2]++; B[b >> 2]++;
+    L[Math.round((0.299 * r + 0.587 * g + 0.114 * b) / 4)]++;
+  }
+  let mx = 1; for (let i = 0; i < 64; i++) mx = Math.max(mx, R[i], G[i], B[i]);
+  const line = (arr, col, fill) => {
+    x.beginPath();
+    arr.forEach((v, i) => { const px = i / 63 * W, py = H - (v / mx) * (H - 2); i ? x.lineTo(px, py) : x.moveTo(px, py); });
+    if (fill) { x.lineTo(W, H); x.lineTo(0, H); x.closePath(); x.fillStyle = fill; x.fill(); }
+    x.strokeStyle = col; x.lineWidth = 1.2; x.stroke();
+  };
+  line(L, 'rgba(255,255,255,.55)', 'rgba(255,255,255,.07)');
+  line(R, 'rgba(255,90,90,.9)'); line(G, 'rgba(90,255,140,.9)'); line(B, 'rgba(110,150,255,.9)');
+}
+
 /* ---------- التايم لاين المرئي ---------- */
 function renderTimeline() {
   const box = $('#eTl');
@@ -975,7 +1102,7 @@ function seekTo(T) {
   const t = Math.max(0, Math.min(tot, T));
   const el = $('#eSeek'); if (el) { el.max = tot.toFixed(2); el.value = t.toFixed(2); }
   $('#eTime').textContent = fmtT(t) + ' / ' + fmtT(tot) + ' ث';
-  if (ed.clips.length) WE.drawAt(t);
+  if (ed.clips.length) WE.drawAt(t).then(() => drawHist());
   const tl = $('#eTl');
   if (tl && tl.querySelector('.tlbar')) {
     const bars = tl.querySelectorAll('.tlbar');
