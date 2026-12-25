@@ -5,9 +5,9 @@
    ================================================================= */
 (function () {
   'use strict';
-  var T6 = '?v=6', T7 = '?v=7', T1 = '?v=1', T2 = '?v=2', T4 = '?v=4', TA = '?v=8', TB = '?v=7', TC = '?v=9';
+  var T6 = '?v=6', T7 = '?v=7', T1 = '?v=1', T2 = '?v=2', T4 = '?v=4', TA = '?v=8', TB = '?v=7', TC = '?v=10';
   var S = {
-    version: 18,
+    version: 19,
     /* الأساس اللي index.html بيحمّله دايمًا */
     core: ['intools-tools.js' + TC, 'intools-engine.js' + T2, 'intools-ai.js' + T6, 'intools-smart.js' + T6, 'intools-gen.js' + T2],
     total: 367,
