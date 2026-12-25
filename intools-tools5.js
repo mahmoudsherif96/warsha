@@ -91,7 +91,8 @@
           x.font = `800 ${ns}px ${FONT}`;
           x.fillText(name, bx + bw - 14, by + bh * 0.38);
           if (role) {
-            x.font = `500 ${Math.round(bh * 0.24)}px ${FONT}`;
+            const rs = fit(x, role, bw * 0.88, Math.round(bh * 0.24), FONT);
+            x.font = `500 ${rs}px ${FONT}`;
             x.fillText(role, bx + bw - 14, by + bh * 0.75);
           }
         }
@@ -202,7 +203,7 @@
             const p = easeOut(cl((t - 0.5) / Math.max(0.5, dur - 1.6)));
             const rightEdge = W / 2 + full / 2 - x.measureText(text.slice(0, idx)).width;
             x.fillStyle = ctx.opts.mark || '#ffd54a';
-            x.fillRect(rightEdge - ww * p, H / 2 + fs * 0.16, ww * p, fs * 0.34);
+            x.fillRect(rightEdge - ww * p, H / 2 - fs * 0.02, ww * p, fs * 0.52);
           }
           x.fillStyle = '#fff';
           x.fillText(text, W / 2, H / 2);
