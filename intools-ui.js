@@ -141,17 +141,11 @@
   /* شارة الأدوات الخارجية: بتفتح على موقعها مش جوّه ورشة */
   a.tool::after{content:'يفتح على موقعه ↗';position:absolute;top:8px;inset-inline-start:8px;font-size:.58rem;padding:2px 6px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);opacity:.75;pointer-events:none}
   a.tool{position:relative}
-  .itw-float{position:fixed;inset-inline-end:14px;bottom:calc(88px + env(safe-area-inset-bottom,0px));transition:transform .25s ease,opacity .25s ease;z-index:60;padding:11px 14px;border-radius:99px;border:1px solid #6f8cff66;background:linear-gradient(180deg,rgba(111,140,255,.95),rgba(74,99,216,.95));color:#fff;font:inherit;font-weight:700;font-size:.8rem;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;display:flex;gap:7px;align-items:center}
-  .itw-float b{background:#04150c;color:#2fd07a;border-radius:99px;padding:1px 7px;font-size:.72rem}
-  .itw-float.hide{transform:translateY(180%);opacity:0;pointer-events:none}
-  @media (min-width:900px){.itw-float{bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
-  /* موبايل: أيقونة ٤٤×٤٤ في ركن الهيدر — صفر تقاطع مع أي كارت (الكروت بتبدأ تحت الهيدر) */
-  @media (max-width:479px){
-    .itw-float{right:auto;left:10px;bottom:auto;top:6px;width:44px;height:44px;padding:0;border-radius:50%;gap:0;justify-content:center;font-size:1.05rem;box-shadow:0 6px 18px rgba(0,0,0,.4)}
-    .itw-float .itw-lbl{display:none}
-    .itw-float b{position:absolute;top:-5px;inset-inline-end:-5px;font-size:.6rem;padding:1px 5px;box-shadow:0 2px 6px rgba(0,0,0,.45)}
-    .itw-float.hide{transform:translateY(-160%)}
-  }
+  /* زر الأدوات = عنصر عادي في صف الهيدر (مش عايم) — صفر تقاطع بالتعريف */
+  #itwNav{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#fff;border:1px solid #6f8cff66;background:linear-gradient(180deg,rgba(111,140,255,.95),rgba(74,99,216,.95));box-shadow:0 6px 18px -8px rgba(74,99,216,.9)}
+  #itwNav:hover{filter:brightness(1.06)}
+  #itwNav b{background:#04150c;color:#2fd07a;border-radius:99px;padding:1px 6px;font-size:.72em;border:1px solid #2fd07a55;margin-inline-start:2px}
+  @media (max-width:479px){#itwNav .itw-lbl{display:none}#itwNav{padding:6px 9px}}
   @media (max-width:520px){.itw-grid{grid-template-columns:1fr 1fr}.itw-info{grid-template-columns:1fr}}
   `;
 
@@ -205,31 +199,19 @@
     wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && wrap.classList.contains('on')) close(); });
 
-    /* زر في الهيدر + زر عايم */
+  
+
+  /* زر في الهيدر */
     const nav = document.querySelector('.topnav');
     if (nav) {
       const b = document.createElement('button');
       b.className = 'ghost';
       b.id = 'itwNav';
-      b.innerHTML = `أدوات جوّه <b style="font-size:.68em;background:#2fd07a22;color:#2fd07a;border:1px solid #2fd07a55;border-radius:99px;padding:1px 6px;margin-inline-start:4px">${nf(TOTAL())}</b>`;
+      b.innerHTML = `<span class="itw-ico">⚡</span><span class="itw-lbl">أدوات جوّه</span><b>${nf(TOTAL())}</b>`;
+      b.title = 'أدوات جوّه ورشة';
       b.onclick = open;
       nav.insertBefore(b, nav.firstChild);
     }
-    const float = document.createElement('button');
-    float.className = 'itw-float';
-    float.innerHTML = `<span class="itw-ico">⚡</span><span class="itw-lbl">أدوات جوّه ورشة</span> <b>${nf(TOTAL())}</b>`;
-    float.setAttribute('aria-label', 'أدوات جوّه ورشة');
-    float.onclick = open;
-    document.body.appendChild(float);
-    let lastY = 0;
-    document.addEventListener('scroll', (ev) => {
-      const el = (ev.target && typeof ev.target.scrollTop === 'number' && ev.target !== document) ? ev.target : document.documentElement;
-      const y = el.scrollTop || 0;
-      if (y > 60 && y > lastY + 4) float.classList.add('hide');
-      else if (y < lastY - 4 || y < 60) float.classList.remove('hide');
-      lastY = y;
-    }, { capture: true, passive: true });
-
     /* ملاحظة صريحة في درج الأداة الخارجية */
     const drawer = document.getElementById('drawer');
     if (drawer) {
@@ -281,7 +263,6 @@
     const n = nf(TOTAL());
     const nav = document.getElementById('itwNav');
     if (nav) { const b = nav.querySelector('b'); if (b) b.textContent = n; }
-    const fl = document.querySelector('.itw-float');
     if (fl) { const b = fl.querySelector('b'); if (b) b.textContent = n; }
   }
   T.paintCounts = paintCounts;
