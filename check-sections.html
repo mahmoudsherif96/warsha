@@ -24,13 +24,9 @@
 <div id="status">بيتحقق…</div>
 <div id="out"></div>
 <script>
-/* الخريطة بتتجاب طازة كل مرة (الكاش بقى cache-first، فلازم نكسر العنوان) */
-(async function () {
-  try {
-    var t = await (await fetch('intools-sections.js?t=' + Date.now(), { cache: 'no-store' })).text();
-    (new Function(t))();
-  } catch (e) {}
-})();
+/* الخريطة بتتجاب طازة كل مرة: الكاش بقى cache-first، فبنكسر العنوان بالتاريخ.
+   document.write مقصود — عشان السكربت يتحمّل قبل سكربت الفحص اللي بعده. */
+document.write('<scr' + 'ipt src="intools-sections.js?t=' + Date.now() + '"><\/scr' + 'ipt>');
 </script>
 <script>
 (function () {
