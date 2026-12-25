@@ -145,6 +145,13 @@
   .itw-float b{background:#04150c;color:#2fd07a;border-radius:99px;padding:1px 7px;font-size:.72rem}
   .itw-float.hide{transform:translateY(180%);opacity:0;pointer-events:none}
   @media (min-width:900px){.itw-float{bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
+  /* موبايل: أيقونة ٤٤×٤٤ في ركن الهيدر — صفر تقاطع مع أي كارت (الكروت بتبدأ تحت الهيدر) */
+  @media (max-width:479px){
+    .itw-float{inset-inline-end:auto;inset-inline-start:10px;bottom:auto;top:6px;width:44px;height:44px;padding:0;border-radius:50%;gap:0;justify-content:center;font-size:1.05rem;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+    .itw-float .itw-lbl{display:none}
+    .itw-float b{position:absolute;top:-5px;inset-inline-end:-5px;font-size:.6rem;padding:1px 5px;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+    .itw-float.hide{transform:translateY(-160%)}
+  }
   @media (max-width:520px){.itw-grid{grid-template-columns:1fr 1fr}.itw-info{grid-template-columns:1fr}}
   `;
 
@@ -210,7 +217,8 @@
     }
     const float = document.createElement('button');
     float.className = 'itw-float';
-    float.innerHTML = `⚡ أدوات جوّه ورشة <b>${nf(TOTAL())}</b>`;
+    float.innerHTML = `<span class="itw-ico">⚡</span><span class="itw-lbl">أدوات جوّه ورشة</span> <b>${nf(TOTAL())}</b>`;
+    float.setAttribute('aria-label', 'أدوات جوّه ورشة');
     float.onclick = open;
     document.body.appendChild(float);
     let lastY = 0;
