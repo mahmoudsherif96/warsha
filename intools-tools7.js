@@ -166,10 +166,12 @@
             x.fillStyle = ctx.opts.color || '#6f8cff';
             x.fillRect(bx, baseY - h, bw, h);
             x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'bottom';
-            x.font = `700 ${Math.round(W * 0.03)}px ${FONT}`;
+            const vs = fit(x, String(v), bw * 1.6, Math.round(W * 0.03), FONT);
+            x.font = `700 ${vs}px ${FONT}`;
             x.fillText(String(v), bx + bw / 2, baseY - h - 8);
             if (labels[i]) {
-              x.font = `500 ${Math.round(W * 0.024)}px ${FONT}`;
+              const ls = fit(x, labels[i], slot * 0.94, Math.round(W * 0.024), FONT);
+              x.font = `500 ${ls}px ${FONT}`;
               x.fillStyle = 'rgba(255,255,255,.7)';
               x.textBaseline = 'top';
               x.fillText(labels[i], bx + bw / 2, baseY + 10);
