@@ -10,16 +10,19 @@
     version: 2,
     /* الأساس اللي index.html بيحمّله دايمًا */
     core: ['intools-tools.js' + T7, 'intools-ai.js' + T6, 'intools-smart.js' + T6, 'intools-gen.js' + T2],
-    total: 188,
+    total: 195,
+    totalTools: 188,
     /* أدوات بره الست أقسام: ٧ أدوات توليد أونلاين (بتتسجّل من intools-gen.js) */
     extra: [{ cat: 'gen', ar: 'توليد أونلاين', count: 7, file: 'intools-gen.js?v=2' }],
+    /* أدوات التوليد الأونلاين اللي بتتحسب على قسمين (كروت الأقسام) */
+    gen: { image: 5, audio: 2 },
     sections: {
-      image: { ar: 'صور', count: 28, files: ['intools-tools.js' + T7, 'intools-tools2.js' + T6, 'intools-tools4.js' + T6] },
-      video: { ar: 'فيديو', count: 25, files: ['intools-tools.js' + T7, 'intools-tools2.js' + T6, 'intools-tools4.js' + T6, 'intools-tools8.js' + T6] },
-      editing: { ar: 'مونتاج', count: 60, files: ['intools-tools.js' + T7, 'intools-tools2.js' + T6, 'intools-tools4.js' + T6, 'intools-tools8.js' + T6, 'intools-tools9.js' + T6, 'intools-tools10.js' + T1, 'intools-tools11.js' + T1, 'intools-tools12.js' + T6, 'intools-tools13.js' + T6] },
-      motion: { ar: 'موشن جرافيك', count: 25, files: ['intools-tools3.js' + T6, 'intools-tools5.js' + T6, 'intools-tools7.js' + T6, 'intools-tools9.js' + T6] },
-      anim: { ar: 'أنيميشن', count: 25, files: ['intools-tools3.js' + T6, 'intools-tools5.js' + T6, 'intools-tools7.js' + T6, 'intools-tools9.js' + T6] },
-      audio: { ar: 'صوت', count: 25, files: ['intools-tools.js' + T7, 'intools-tools2.js' + T6, 'intools-tools4.js' + T6, 'intools-tools6.js' + T6, 'intools-tools9.js' + T6] }
+      image: { ar: 'صور', tools: 28, count: 33, files: ['intools-tools.js' + T7, 'intools-tools2.js' + T6, 'intools-tools4.js' + T6] },
+      video: { ar: 'فيديو', tools: 25, count: 25, files: ['intools-tools.js' + T7, 'intools-tools2.js' + T6, 'intools-tools4.js' + T6, 'intools-tools8.js' + T6] },
+      editing: { ar: 'مونتاج', tools: 60, count: 60, files: ['intools-tools.js' + T7, 'intools-tools2.js' + T6, 'intools-tools4.js' + T6, 'intools-tools8.js' + T6, 'intools-tools9.js' + T6, 'intools-tools10.js' + T1, 'intools-tools11.js' + T1, 'intools-tools12.js' + T6, 'intools-tools13.js' + T6] },
+      motion: { ar: 'موشن جرافيك', tools: 25, count: 25, files: ['intools-tools3.js' + T6, 'intools-tools5.js' + T6, 'intools-tools7.js' + T6, 'intools-tools9.js' + T6] },
+      anim: { ar: 'أنيميشن', tools: 25, count: 25, files: ['intools-tools3.js' + T6, 'intools-tools5.js' + T6, 'intools-tools7.js' + T6, 'intools-tools9.js' + T6] },
+      audio: { ar: 'صوت', tools: 25, count: 27, files: ['intools-tools.js' + T7, 'intools-tools2.js' + T6, 'intools-tools4.js' + T6, 'intools-tools6.js' + T6, 'intools-tools9.js' + T6] }
     },
     _files: {},
     _loaded: {},
