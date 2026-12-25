@@ -735,6 +735,10 @@ function syncClipFields() {
   if (!has) { $('#eClipInfo').textContent = 'ارفع فيديو الأول.'; return; }
   $('#eSt').max = fmtT(c.dur); $('#eEn').max = fmtT(c.dur);
   $('#eSt').value = fmtT(c.st); $('#eEn').value = fmtT(c.en); $('#eSpd').value = c.speed;
+  const tot = WE.timeline().total || 0;
+  const sk = $('#eSeek');
+  if (sk) { sk.max = tot.toFixed(2); if (+sk.value > tot) sk.value = tot.toFixed(2); }
+  renderTimeline();
   const outLen = (c.en - c.st) / (c.speed || 1);
   $('#eClipInfo').textContent = 'طول المقطع في الفيلم: ' + fmtT(outLen) + ' ث (' + fmtT(c.st) + '→' + fmtT(c.en) + ' من ' + fmtT(c.dur) + ' ث)' +
     ' · إجمالي الفيلم: ' + fmtT(WE.timeline().total) + ' ث · مقاس المخرج ' + WE.outSize().W + '×' + WE.outSize().H;
@@ -917,6 +921,53 @@ document.addEventListener('click', () => {
   }, 60);
 }, true);
 
+/* ---------- التايم لاين المرئي ---------- */
+function renderTimeline() {
+  const box = $('#eTl');
+  if (!box) return;
+  const { list, total } = WE.timeline();
+  if (!total || !list.length) { box.innerHTML = '<div class="hint" style="padding:6px 2px">ارفع فيديو عشان يظهر التايم لاين.</div>'; return; }
+  const avail = Math.max(160, (box.clientWidth || 340) - 8);
+  const btn = 'background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:inherit;border-radius:6px;font-size:10px;line-height:1;padding:3px 5px;cursor:pointer';
+  let bars = '';
+  list.forEach((s, i) => {
+    const w = Math.max(34, (s.len / total) * (avail - 4 * (list.length - 1)));
+    let marks = '';
+    WE.kf.props.forEach(p => WE.kf.list(i, p).forEach(k => {
+      const x = Math.max(0, Math.min(w - 2, (k.t / Math.max(0.01, s.len)) * w));
+      marks += `<i style="position:absolute;left:${x}px;top:0;width:2px;height:100%;background:#ffd479;opacity:.85;pointer-events:none"></i>`;
+    }));
+    const sel = i === ed.sel;
+    bars += `<div class="tlbar" data-i="${i}" style="position:relative;flex:0 0 ${Math.round(w)}px;height:48px;border:1px solid ${sel ? '#c9a25c' : 'rgba(255,255,255,.15)'};border-radius:8px;background:linear-gradient(180deg,rgba(120,160,255,.20),rgba(120,160,255,.05));overflow:hidden;cursor:pointer">
+      <div dir="rtl" style="font-size:9px;padding:3px 4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.95">${esc(s.c.name)}</div>
+      <div style="font-size:9px;opacity:.65;padding:0 4px">${fmtT(s.len)}s${(s.c.speed || 1) !== 1 ? ' · ' + s.c.speed + '×' : ''}</div>
+      ${marks}
+      <div style="position:absolute;right:2px;bottom:2px;display:flex;gap:2px">
+        <button data-mv="-1" data-i="${i}" style="${btn}">◀</button>
+        <button data-mv="1" data-i="${i}" style="${btn}">▶</button>
+      </div>
+    </div>`;
+  });
+  const ph = (seekT() / total) * 100;
+  box.innerHTML = `<div style="position:relative;display:flex;gap:4px;align-items:stretch;padding:2px 2px 12px;direction:ltr">
+    ${bars}
+    <div style="position:absolute;left:${Math.max(0, Math.min(100, ph)).toFixed(2)}%;top:0;bottom:12px;width:2px;background:#ff6b6b;pointer-events:none"></div>
+  </div>
+  <div style="font-size:9px;opacity:.6;display:flex;justify-content:space-between;padding:0 2px;direction:ltr"><span>0</span><span>${fmtT(total)}s</span></div>`;
+  box.querySelectorAll('.tlbar').forEach(b => {
+    b.onclick = ev => {
+      const mv = ev.target.closest('[data-mv]');
+      const i = +b.dataset.i;
+      if (mv) {
+        ev.stopPropagation();
+        WE.move(i, +mv.dataset.mv);
+        renderClips(); syncClipFields(); seekTo(WE.timeline().list[WE.ED.sel].start); return;
+      }
+      WE.select(i); renderClips(); syncClipFields(); seekTo(WE.timeline().list[i].start);
+    };
+  });
+}
+
 /* ---------- المؤشر (seek) + كي فريمز ---------- */
 function seekT() { return +($('#eSeek').value || 0); }
 function seekTo(T) {
@@ -925,6 +976,13 @@ function seekTo(T) {
   const el = $('#eSeek'); if (el) { el.max = tot.toFixed(2); el.value = t.toFixed(2); }
   $('#eTime').textContent = fmtT(t) + ' / ' + fmtT(tot) + ' ث';
   if (ed.clips.length) WE.drawAt(t);
+  const tl = $('#eTl');
+  if (tl && tl.querySelector('.tlbar')) {
+    const bars = tl.querySelectorAll('.tlbar');
+    const { list, total } = WE.timeline();
+    const line = tl.querySelector('div[style*="ff6b6b"]');
+    if (line && total) line.style.left = (Math.max(0, Math.min(1, t / total)) * 100).toFixed(2) + '%';
+  }
   return t;
 }
 $('#eSeek').oninput = () => seekTo(+$('#eSeek').value);
