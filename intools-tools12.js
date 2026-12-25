@@ -405,7 +405,7 @@
   add({
     id: 'ed-speed-ramp', cat: 'editing', ar: 'سرعة متدرّجة (Speed Ramp)', ico: '📈',
     d: 'الفيديو يبدأ عادي ويبقى أسرع تدريجيًا — أو العكس.',
-    hint: 'بيتقسّم الفيديو ٢٤ جزء، كل جزء سرعته مختلفة شوية عن اللي قبله، فالنعومة تبان في النهاية. الصوت بيتسارع معاه.',
+    hint: 'بيتقسّم الفيديو ٢٤ جزء، كل جزء سرعته مختلفة شوية عن اللي قبله، فالنعومة تبان في النهاية. طول الفيديو بيفضل زي الأصل: السرعات بتتظبط عشان مجموعها يساوي المدة، والسرعة الفعلية بتظهر في النتيجة. الصوت بيتسارع معاه.',
     modes: ['normal'],
     inputs: [
       { k: 'file', t: 'video', label: 'الفيديو' },
@@ -425,11 +425,17 @@
         const r0 = ctx.opts.dir === 'down' ? end - (end - 1) * f : 1 + (end - 1) * f;
         segs.push({ from: i * piece, to: (i + 1) * piece, rate: +r0.toFixed(3) });
       }
+      // نطبّع السرعات: المخرج لازم يفضل بنفس مدة الأصل (زي محررات الفيديو)
+      const natural = segs.reduce((a, s) => a + (s.to - s.from) / s.rate, 0);
+      const k = natural > 0 ? natural / dur : 1;
+      for (const s of segs) s.rate = Math.max(0.1, Math.min(8, +(s.rate * k).toFixed(4)));
+      const rMin = Math.min.apply(null, segs.map(s => s.rate));
+      const rMax = Math.max.apply(null, segs.map(s => s.rate));
       const dec = await audioOf(ctx.files.file);
       const audio = dec ? pcmWarp(dec, segs, dec.sr) : null;
       const sz = fitTo(v.videoWidth, v.videoHeight, 1080);
       const r = await recSegs(ctx, { file: ctx.files.file, W: sz.W, H: sz.H, fps: 30, segs, audio, label: 'تدرّج السرعة' });
-      return { blob: r.blob, name: 'warsha-speedramp.webm', info: Object.assign({}, r.info, { from: ctx.opts.dir === 'down' ? end : 1, to: ctx.opts.dir === 'down' ? 1 : end }) };
+      return { blob: r.blob, name: 'warsha-speedramp.webm', info: Object.assign({}, r.info, { from: ctx.opts.dir === 'down' ? end : 1, to: ctx.opts.dir === 'down' ? 1 : end, rateFrom: +rMin.toFixed(2), rateTo: +rMax.toFixed(2), srcDur: +dur.toFixed(2) }) };
     }
   });
 
