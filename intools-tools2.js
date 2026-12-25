@@ -393,7 +393,7 @@
   add({
     id: 'vid-merge', cat: 'video', ar: 'دمج مقاطع فيديو', ico: '⊞',
     d: 'بيشغّل المقاطع ورا بعض في فيديو واحد.',
-    hint: 'المقاس بياخد أكبر مقطع. الترميز حقيقي وبياخد وقت مجموع مدد المقاطع.',
+    hint: 'المقاس بياخد مقاس أول مقطع، وكل مقطع بيتحط كامل في النص (letterbox) — مش بيتقص ولا يتمطّط. الترميز حقيقي وبياخد وقت مجموع مدد المقاطع.',
     modes: ['normal'],
     inputs: [
       { k: 'files', t: 'videos', label: 'المقاطع (بالترتيب)' },
@@ -406,10 +406,11 @@
       for (const f of list) {
         const v = await videoEl(f);
         metas.push({ f, dur: v.duration || 0, w: v.videoWidth, h: v.videoHeight });
-        W = Math.max(W, v.videoWidth); Hh = Math.max(Hh, v.videoHeight);
+        if (!W || !Hh) { W = v.videoWidth; Hh = v.videoHeight; }   // مقاس المخرج من أول مقطع
         total += v.duration || 0;
         URL.revokeObjectURL(v.src);
       }
+      W = Math.round(W / 2) * 2; Hh = Math.round(Hh / 2) * 2;
       const mime = recMime('webm');
       const canvas = document.createElement('canvas');
       canvas.width = W; canvas.height = Hh;
@@ -436,7 +437,10 @@
           const loop = () => {
             const t = v.currentTime;
             x.fillStyle = '#000'; x.fillRect(0, 0, W, Hh);
-            x.drawImage(v, (W - m.w) / 2, (Hh - m.h) / 2);
+            // contain: المقطع كامل جوه الكادر بنسبته، والباقي أسود
+            const sc = Math.min(W / m.w, Hh / m.h);
+            const dw = m.w * sc, dh = m.h * sc;
+            x.drawImage(v, (W - dw) / 2, (Hh - dh) / 2, dw, dh);
             ctx.progress(Math.min(0.98, (done + t) / Math.max(0.1, total)), `مقطع ${metas.indexOf(m) + 1}/${metas.length}`);
             if (v.ended) return res();
             requestAnimationFrame(loop);
