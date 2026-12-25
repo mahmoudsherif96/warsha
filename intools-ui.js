@@ -238,6 +238,8 @@
       mo.observe(drawer, { attributes: true, attributeFilter: ['class'] });
     }
     renderGrid();
+    paintCounts();
+    setTimeout(paintCounts, 0);
   }
 
   /* كلمات مفتاحية إضافية: البحث بيطابق العربي والإنجليزي والـid والصيغ */
@@ -257,11 +259,24 @@
   /* عدد الأدوات الكلي من خريطة الأقسام (من غير ما نحمّل كل الملفات) */
   function TOTAL() {
     const S = window.WarshaSections;
-    if (!S) return T.TOOLS.length;
-    let n = 0;
-    for (const k of Object.keys(S.sections)) n += S.sections[k].count;
-    return n;
+    if (S && S.total) return S.total;
+    if (S && S.sections) {
+      let n = 0;
+      for (const k of Object.keys(S.sections)) n += (S.sections[k].count || 0);
+      (S.extra || []).forEach(x => { n += x.count || 0; });
+      return n;
+    }
+    return T.TOOLS.length;
   }
+  /* العدّادين بيترسموا وقت الـinit — لازم يتحدّثوا بعد كده وإلا يفضلوا عدد الأدوات المحمّلة بس */
+  function paintCounts() {
+    const n = nf(TOTAL());
+    const nav = document.getElementById('itwNav');
+    if (nav) { const b = nav.querySelector('b'); if (b) b.textContent = n; }
+    const fl = document.querySelector('.itw-float');
+    if (fl) { const b = fl.querySelector('b'); if (b) b.textContent = n; }
+  }
+  T.paintCounts = paintCounts;
   function secOf(key) {
     const S = window.WarshaSections;
     return S && S.sections ? S.sections[key] : null;
@@ -350,6 +365,7 @@
     if (listEl && keepTop) listEl.scrollTop = keepTop;
     if (wrap && wrapTop) wrap.scrollTop = wrapTop;
     $$('.itw-card', grid).forEach(b => b.onclick = () => openTool(b.dataset.t));
+    paintCounts();
     watchSections();
   }
 
