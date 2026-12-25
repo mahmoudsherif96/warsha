@@ -22,6 +22,13 @@
 <link rel="stylesheet" href="styles.css?v=61">
 </head>
 <body>
+<!-- شريط تحميل فوري: بيترسم من الـHTML قبل أي JS، وبيختفي أول ما الصفحة تجهز -->
+<style>#bootBar{position:fixed;inset-inline:0;top:0;height:20px;display:flex;align-items:center;justify-content:center;gap:6px;z-index:9999;font:600 10.5px/1 Tajawal,system-ui,sans-serif;color:#04150c;background:linear-gradient(90deg,#6f8cff,#2fd07a);transition:opacity .25s ease}
+#bootBar.off{opacity:0;pointer-events:none}
+#bootBar i{width:9px;height:9px;border-radius:50%;border:2px solid #04150c;border-top-color:transparent;animation:bootSpin .7s linear infinite;display:inline-block}
+@keyframes bootSpin{to{transform:rotate(360deg)}}</style>
+<div id="bootBar" role="status"><i></i><span>بيتجهّز…</span></div>
+<script>addEventListener('load',function(){var b=document.getElementById('bootBar');if(b){b.classList.add('off');setTimeout(function(){b.remove()},400)}});setTimeout(function(){var b=document.getElementById('bootBar');if(b){b.classList.add('off');setTimeout(function(){b.remove()},400)}},12000);</script>
 <div class="err-bar" id="errBar" title="اضغط تخفيها"></div>
 
 <!-- ================= BOOT / ENTRANCE ================= -->
@@ -470,32 +477,32 @@
   <div class="feat-body" id="featBody"></div>
 </div>
 
-<script src="render_engine.js?v=1"></script>
-<script src="app.js?v=64"></script>
+<script src="render_engine.js?v=1"></script defer>
+<script src="app.js?v=64"></script defer>
 <script src="presets.js?v=3" defer></script>
-<script src="studios.js?v=4"></script>
-<script src="intools-tools.js?v=7"></script>
-<script src="intools-engine.js?v=1"></script>
-<script src="intools-ai.js?v=6"></script>
-<script src="intools-tools2.js?v=6"></script>
-<script src="intools-tools3.js?v=6"></script>
-<script src="intools-tools4.js?v=6"></script>
-<script src="intools-tools5.js?v=6"></script>
-<script src="intools-tools6.js?v=6"></script>
-<script src="intools-tools7.js?v=6"></script>
-<script src="intools-tools8.js?v=6"></script>
-<script src="intools-tools9.js?v=6"></script>
-<script src="intools-tools12.js?v=6"></script>
-<script src="intools-tools13.js?v=6"></script>
-<script src="intools-tools10.js?v=1"></script>
-<script src="intools-tools11.js?v=1"></script>
-<script src="intools-tools14.js?v=1"></script>
-<script src="intools-tools15.js?v=1"></script>
-<script src="intools-tools16.js?v=1"></script>
-<script src="intools-tools17.js?v=1"></script>
-<script src="intools-smart.js?v=6"></script>
-<script src="intools-gen.js?v=2"></script>
-<script src="intools-ui.js?v=18"></script>
+<script src="studios.js?v=4"></script defer>
+<script src="intools-tools.js?v=7"></script defer>
+<script src="intools-engine.js?v=1"></script defer>
+<script src="intools-ai.js?v=6"></script defer>
+<script src="intools-tools2.js?v=6"></script defer>
+<script src="intools-tools3.js?v=6"></script defer>
+<script src="intools-tools4.js?v=6"></script defer>
+<script src="intools-tools5.js?v=6"></script defer>
+<script src="intools-tools6.js?v=6"></script defer>
+<script src="intools-tools7.js?v=6"></script defer>
+<script src="intools-tools8.js?v=6"></script defer>
+<script src="intools-tools9.js?v=6"></script defer>
+<script src="intools-tools12.js?v=6"></script defer>
+<script src="intools-tools13.js?v=6"></script defer>
+<script src="intools-tools10.js?v=1"></script defer>
+<script src="intools-tools11.js?v=1"></script defer>
+<script src="intools-tools14.js?v=1"></script defer>
+<script src="intools-tools15.js?v=1"></script defer>
+<script src="intools-tools16.js?v=1"></script defer>
+<script src="intools-tools17.js?v=1"></script defer>
+<script src="intools-smart.js?v=6"></script defer>
+<script src="intools-gen.js?v=2"></script defer>
+<script src="intools-ui.js?v=18"></script defer>
 <div id="iosHint" class="ios-hint" hidden>
   <b>ثبّت ورشة على الآيفون</b>
   <span>اضغط زر المشاركة في سفاري، وبعدين «إضافة إلى الشاشة الرئيسية».</span>
@@ -511,12 +518,34 @@
         setInterval(function () { reg.update().catch(function () {}); }, 30 * 60 * 1000);
       }).catch(function () {});
     });
-    /* أول ما الـSW الجديد ياخد السيطرة: reload مرة واحدة، فالنسخة الجديدة تشتغل في نفس الفتحة */
-    var swReloaded = false;
-    navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (swReloaded) return;
-      swReloaded = true;
-      location.reload();
+    /* مفيش reload تلقائي: الصفحة اللي فتحت بتكمّل بالنسخة اللي معاها،
+       والتحديث بيتفعّل لوحده في الفتحة الجاية. ولو المستخدم عايز دلوقتي، الشريط بيقوله. */
+    function showUpdateChip(reg) {
+      if (document.getElementById('swChip')) return;
+      var b = document.createElement('button');
+      b.id = 'swChip';
+      b.textContent = 'فيه تحديث — اضغط للتحديث';
+      b.style.cssText = 'position:fixed;inset-inline-end:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:70;padding:9px 14px;border-radius:99px;border:1px solid #2fd07a66;background:#04150c;color:#2fd07a;font:700 12px Tajawal,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.4)';
+      b.onclick = function () {
+        var w = reg.waiting || reg.active;
+        if (w) w.postMessage('SKIP_WAITING');
+        var done = false;
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (done) return; done = true; location.reload();
+        });
+        setTimeout(function () { if (!done) location.reload(); }, 1200);
+      };
+      document.body.appendChild(b);
+    }
+    navigator.serviceWorker.ready.then(function (reg) {
+      if (reg.waiting) showUpdateChip(reg);
+      reg.addEventListener('updatefound', function () {
+        var nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', function () {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdateChip(reg);
+        });
+      });
     });
   }
   var btn = document.getElementById('installBtn');
