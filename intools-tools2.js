@@ -103,7 +103,7 @@
     ],
     async run(ctx) {
       const bm = await bitmap(ctx.files.file);
-      const r = await call('img.round', { bitmap: bm, radiusPct: +ctx.opts.radiusPct, border: +ctx.opts.border, borderColor: ctx.opts.borderColor, mime: ctx.opts.mime }, [bm], ctx.progress);
+      const r = await call('img.round', { bitmap: bm, radiusPct: (isFinite(+ctx.opts.radiusPct) ? +ctx.opts.radiusPct : 12), border: (isFinite(+ctx.opts.border) ? +ctx.opts.border : 0), borderColor: ctx.opts.borderColor || '#ffffff', mime: ctx.opts.mime || 'image/png' }, [bm], ctx.progress);
       return { blob: new Blob([r.buf], { type: r.mime }), name: 'warsha-rounded.' + EXT(r.mime), info: r.info };
     }
   });
