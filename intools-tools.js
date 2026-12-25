@@ -92,12 +92,12 @@
   /* ---------------- إعادة ترميز فيديو (الخيط الرئيسي: فك الترميز لازم عنصر فيديو) ----------------
      الرسم بيحصل في rAF، والتقدّم حقيقي من زمن التشغيل. */
   async function reencode(ctx, o) {
-    const { file, W, H, fps = 30, mime, vbps = 2500000, abps = 128000, draw, tStart = 0, tEnd = 0, rate = 1, withAudio = true, label = 'معالجة' } = o;
+    const { file, W, H, fps = 30, mime, vbps = 2500000, abps = 128000, draw, tStart = 0, tEnd = 0, rate = 1, withAudio = true, label = 'معالجة', holdAt = null, holdSec = 0 } = o;
     const v = await videoEl(file);
     const dur = v.duration || 0;
     if (!dur || !isFinite(dur)) throw new Error('مدة الفيديو مش معروفة.');
     const end = Math.min(dur, tEnd || dur);
-    const span = Math.max(0.05, end - tStart);
+    const span = Math.max(0.05, end - tStart) + Math.max(0, +holdSec || 0);
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(W); canvas.height = Math.round(H);
     const x = canvas.getContext('2d');
@@ -125,10 +125,27 @@
     let raf = 0, cancelled = false;
     ctx.signal.addEventListener('abort', () => { cancelled = true; });
     try { await v.play(); } catch (e) { throw new Error('المتصفح رفض يشغّل الفيديو (' + e.message + ').'); }
+    let held = false;
     await new Promise(resolve => {
       const loop = () => {
         if (cancelled) { try { v.pause(); } catch (e) {} return resolve(); }
         const t = v.currentTime - tStart;
+        // فريز: نوقف التشغيل لمدة محددة ونفضل نرسم نفس الفريم — الفيديو بيطول بالمدة دي
+        if (holdAt != null && !held && t >= holdAt - 0.001) {
+          held = true;
+          const hs = Math.max(0, +holdSec || 0);
+          try { v.pause(); } catch (e) {}
+          const t0 = performance.now();
+          const holdLoop = () => {
+            if (cancelled) return resolve();
+            try { draw(x, v, holdAt, W, H); } catch (e) {}
+            const el = (performance.now() - t0) / 1000;
+            ctx.progress(Math.min(0.99, (holdAt + el) / span), label + ' — فريز ' + el.toFixed(1) + 's من ' + hs.toFixed(1) + 's');
+            if (el >= hs) { try { v.play(); } catch (e) {} return requestAnimationFrame(loop); }
+            requestAnimationFrame(holdLoop);
+          };
+          return requestAnimationFrame(holdLoop);
+        }
         try { draw(x, v, t, W, H); } catch (e) {}
         ctx.progress(Math.min(0.99, t / span), label + ' — ' + t.toFixed(1) + 's من ' + span.toFixed(1) + 's');
         if (v.ended || v.currentTime >= end - 0.001) { try { v.pause(); } catch (e) {} return resolve(); }
