@@ -1,5 +1,5 @@
 /* ورشة — service worker */
-const V = 'warsha-v60';
+const V = 'warsha-v61';
 const SHELL = ['./', './index.html', './styles.css', './ed-engine.js',
   './app.js', './studios.js',
   './catalog.json', './features.json', './manifest.webmanifest',
@@ -11,7 +11,8 @@ const SHELL = ['./', './index.html', './styles.css', './ed-engine.js',
   /* أدوات جوّه التطبيق */
   './intools-tools.js', './intools-tools2.js', './intools-tools3.js', './intools-tools4.js',
   './intools-tools5.js', './intools-tools6.js', './intools-tools7.js', './intools-tools8.js',
-  './intools-tools9.js', './intools-smart.js', './intools-ai.js', './intools-ui.js',
+  './intools-tools9.js', './intools-smart.js', './intools-ai.js', './intools-merge.js',
+  './intools-ui.js',
   './intools-worker.js', './intools-gen.js', './lib/qrcode.js', './lib/lame.min.js',
   './intools-tools10.js', './intools-tools11.js', './intools-tools12.js', './intools-tools13.js',
   './intools-tools14.js', './intools-tools15.js', './intools-tools16.js', './intools-tools17.js', './intools-tools18.js', './intools-tools19.js', './intools-tools20.js',
