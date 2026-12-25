@@ -263,7 +263,6 @@
     const n = nf(TOTAL());
     const nav = document.getElementById('itwNav');
     if (nav) { const b = nav.querySelector('b'); if (b) b.textContent = n; }
-    if (fl) { const b = fl.querySelector('b'); if (b) b.textContent = n; }
   }
   T.paintCounts = paintCounts;
   function secOf(key) {
