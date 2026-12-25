@@ -275,6 +275,12 @@
   }
 
   let secObs = null;
+  /* رسم مجدول: منع تكرار الرسم لما أكتر من قسم يخلص تحميل في نفس اللحظة */
+  let rafId = 0;
+  function scheduleRender() {
+    if (rafId) return;
+    rafId = (window.requestAnimationFrame || setTimeout)(() => { rafId = 0; try { renderGrid(); } catch (e) {} });
+  }
   function watchSections() {
     const S = window.WarshaSections;
     if (!S || typeof IntersectionObserver !== 'function') return;
@@ -284,13 +290,15 @@
         if (!e.isIntersecting) continue;
         const key = e.target.dataset.sec;
         if (!key || secLoaded(key)) continue;
-        S.load(key).then(() => renderGrid()).catch(() => renderGrid());
+        if (S._pending && S._pending[key]) continue;   /* بيتحمّل خلاص — متطلبوش تاني */
+        try { secObs.unobserve(e.target); } catch (err) {}   /* العنصر ده خلص دوره */
+        S.load(key).then(scheduleRender).catch(scheduleRender);
       }
     }, { root: null, rootMargin: '400px 0px' });
     $$('[data-sec]', grid).forEach(el => secObs.observe(el));
   }
 
-  T.onSection = () => { try { renderGrid(); } catch (e) {} };
+  T.onSection = () => { scheduleRender(); };
 
   function renderGrid() {
     const q = (searchInput && searchInput.value || '').trim().toLowerCase();
