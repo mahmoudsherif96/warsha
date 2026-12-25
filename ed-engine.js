@@ -110,6 +110,47 @@
   };
   M.select = (i) => { ED.sel = clamp(i, 0, Math.max(0, ED.clips.length - 1)); };
   M.clip = () => ED.clips[ED.sel] || null;
+  /* ---------- كي فريمز ----------
+     كل مقطع عنده kf = { scale:[{t,v}], x:[], y:[], op:[], vol:[] }
+     t بالثواني من بداية المقطع في الفيلم (0 = أول فريم بيظهر). */
+  const KF_PROPS = ['scale', 'x', 'y', 'op', 'vol'];
+  function kfList(c, p) {
+    if (!c.kf) c.kf = {};
+    if (!c.kf[p]) c.kf[p] = [];
+    return c.kf[p];
+  }
+  function kfValue(c, p, localT, dflt) {
+    const l = c.kf && c.kf[p];
+    if (!l || !l.length) return dflt;
+    if (l.length === 1) return l[0].v;
+    const sorted = l.slice().sort((a, b) => a.t - b.t);
+    if (localT <= sorted[0].t) return sorted[0].v;
+    if (localT >= sorted[sorted.length - 1].t) return sorted[sorted.length - 1].v;
+    for (let i = 0; i < sorted.length - 1; i++) {
+      const a = sorted[i], b = sorted[i + 1];
+      if (localT >= a.t && localT <= b.t) {
+        const p2 = (localT - a.t) / Math.max(1e-6, b.t - a.t);
+        return a.v + (b.v - a.v) * p2;
+      }
+    }
+    return sorted[sorted.length - 1].v;
+  }
+  M.kf = {
+    props: KF_PROPS,
+    add: (i, p, localT, v) => {
+      const c = ED.clips[i]; if (!c || KF_PROPS.indexOf(p) < 0) return;
+      const l = kfList(c, p);
+      const t = Math.max(0, +localT);
+      const ex = l.find(k => Math.abs(k.t - t) < 0.02);
+      if (ex) ex.v = +v; else l.push({ t: t, v: +v });
+      l.sort((a, b) => a.t - b.t);
+    },
+    remove: (i, p, idx) => { const c = ED.clips[i]; if (c && c.kf && c.kf[p]) c.kf[p].splice(idx, 1); },
+    list: (i, p) => { const c = ED.clips[i]; return (c && c.kf && c.kf[p]) ? c.kf[p].slice().sort((a, b) => a.t - b.t) : []; },
+    has: (i) => { const c = ED.clips[i]; return !!(c && c.kf && KF_PROPS.some(p => (c.kf[p] || []).length)); },
+    value: (c, p, localT, dflt) => kfValue(c, p, localT, dflt)
+  };
+
   M.setClip = (i, o) => {
     const c = ED.clips[i]; if (!c) return;
     if (o.st != null) c.st = clamp(+o.st, 0, Math.max(0, c.en - 0.05));
@@ -160,6 +201,16 @@
     ctx.globalAlpha = alpha == null ? 1 : alpha;
     ctx.drawImage(v, (W - w) / 2 + (dx || 0), (H - h) / 2 + (dy || 0), w, h);
     ctx.globalAlpha = 1;
+  }
+
+  /* تحويلات المقطع من الكي فريمز عند زمن محلي معيّن */
+  function clipXform(s, localT) {
+    const c = s.c;
+    const sc = kfValue(c, 'scale', localT, 1);
+    const kx = kfValue(c, 'x', localT, 0);
+    const ky = kfValue(c, 'y', localT, 0);
+    const op = kfValue(c, 'op', localT, 1);
+    return { scale: Math.max(0.05, sc), dx: kx, dy: ky, op: Math.max(0, Math.min(1, op)) };
   }
 
   function applyStyle() {
@@ -221,41 +272,50 @@
     if (!act.length) { applyStyle(); return; }
     const tr = ED.trans.type;
     const S = (s) => s._bm || el(s.c);
+    const X = (s) => clipXform(s, clamp(T - s.start, 0, s.len));
     if (act.length === 1) {
-      drawClipLetterbox(cx, S(act[0]), W, H, 1, 1, 0, 0);
+      const xf = X(act[0]);
+      drawClipLetterbox(cx, S(act[0]), W, H, xf.op, xf.scale, xf.dx, xf.dy);
     } else {
       const a = act[0], b = act[1];
       const ovStart = b.start;
       const ov = Math.max(0.001, (a.start + a.len) - ovStart);
       const p = clamp((T - ovStart) / ov, 0, 1);
       if (tr === 'cross') {
-        drawClipLetterbox(cx, S(a), W, H, 1, 1, 0, 0);
-        drawClipLetterbox(cx, S(b), W, H, p, 1, 0, 0);
+        const xa = X(a), xb = X(b);
+        drawClipLetterbox(cx, S(a), W, H, xa.op, xa.scale, xa.dx, xa.dy);
+        drawClipLetterbox(cx, S(b), W, H, p * xb.op, xb.scale, xb.dx, xb.dy);
       } else if (tr === 'dip') {
         if (p < 0.5) {
-          drawClipLetterbox(cx, S(a), W, H, 1, 1, 0, 0);
+          const xa = X(a);
+          drawClipLetterbox(cx, S(a), W, H, xa.op, xa.scale, xa.dx, xa.dy);
           cx.fillStyle = 'rgba(0,0,0,' + (p * 2).toFixed(3) + ')';
           cx.fillRect(0, 0, W, H);
         } else {
-          drawClipLetterbox(cx, S(b), W, H, 1, 1, 0, 0);
+          const xb = X(b);
+          drawClipLetterbox(cx, S(b), W, H, xb.op, xb.scale, xb.dx, xb.dy);
           cx.fillStyle = 'rgba(0,0,0,' + ((1 - p) * 2).toFixed(3) + ')';
           cx.fillRect(0, 0, W, H);
         }
       } else if (tr === 'dipwhite') {
         if (p < 0.5) {
-          drawClipLetterbox(cx, S(a), W, H, 1, 1, 0, 0);
+          const xa = X(a);
+          drawClipLetterbox(cx, S(a), W, H, xa.op, xa.scale, xa.dx, xa.dy);
           cx.fillStyle = 'rgba(255,255,255,' + (p * 2).toFixed(3) + ')';
           cx.fillRect(0, 0, W, H);
         } else {
-          drawClipLetterbox(cx, S(b), W, H, 1, 1, 0, 0);
+          const xb = X(b);
+          drawClipLetterbox(cx, S(b), W, H, xb.op, xb.scale, xb.dx, xb.dy);
           cx.fillStyle = 'rgba(255,255,255,' + ((1 - p) * 2).toFixed(3) + ')';
           cx.fillRect(0, 0, W, H);
         }
       } else if (tr === 'zoom') {
-        drawClipLetterbox(cx, S(a), W, H, 1, 1 + 0.12 * p, 0, 0);
-        drawClipLetterbox(cx, S(b), W, H, p, 1.12 - 0.12 * p, 0, 0);
+        const xa = X(a), xb = X(b);
+        drawClipLetterbox(cx, S(a), W, H, xa.op, xa.scale * (1 + 0.12 * p), xa.dx, xa.dy);
+        drawClipLetterbox(cx, S(b), W, H, p * xb.op, xb.scale * (1.12 - 0.12 * p), xb.dx, xb.dy);
       } else { /* cut */
-        drawClipLetterbox(cx, S(b), W, H, 1, 1, 0, 0);
+        const xb = X(b);
+        drawClipLetterbox(cx, S(b), W, H, xb.op, xb.scale, xb.dx, xb.dy);
       }
     }
     applyStyle();
@@ -363,6 +423,8 @@
         if (i0 < 0 || i0 >= c0.length - 1) continue;
         const fr = si - i0;
         let g = 1;
+        const volKf = kfValue(s.c, 'vol', i / sr, 1);
+        g *= Math.max(0, volKf);
         if (fadeIn > 0 && i < fadeIn) g = Math.min(g, i / fadeIn);
         if (fadeOut > 0 && i > lenOut - fadeOut) g = Math.min(g, (lenOut - i) / fadeOut);
         // تداخل ناعم (جذر) للانتقالات الناعمة، خطّي للـdip
