@@ -1,5 +1,5 @@
 /* ورشة — service worker */
-const V = 'warsha-v30';
+const V = 'warsha-v31';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './studios.js',
   './catalog.json', './features.json', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png',
