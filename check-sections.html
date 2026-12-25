@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فحص خريطة أدوات ورشة</title>
+<style>
+  body{background:#0f1424;color:#e8ecf8;font:15px/1.7 system-ui,"Segoe UI",Tahoma,sans-serif;margin:0;padding:18px}
+  h1{font-size:1.15rem;margin:0 0 4px}
+  p.sub{opacity:.65;font-size:.8rem;margin:0 0 16px}
+  table{width:100%;border-collapse:collapse;font-size:.8rem;margin:10px 0 20px}
+  th,td{border:1px solid #263050;padding:6px 8px;text-align:right;vertical-align:top}
+  th{background:#182140;font-weight:700}
+  td.ok{color:#3ddc84}td.bad{color:#ff6b6b}
+  .box{border:1px solid #263050;border-radius:12px;padding:12px 14px;margin:12px 0;background:#141a2e}
+  .big{font-size:1rem;font-weight:700}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:.78rem;opacity:.85;direction:ltr;display:inline-block}
+  #status{position:sticky;top:0;background:#0f1424;padding:8px 0;font-weight:700;z-index:2}
+</style>
+</head>
+<body>
+<h1>فحص خريطة أدوات ورشة</h1>
+<p class="sub">بيتأكد من ٣ حاجات: كل ملف في الخريطة بيرجّع 200 · مجموع أدوات الملفات = مجموع الخريطة · مفيش id مكرر ولا اسم فاضي. ارفع الصفحة على نفس مسار الموقع وافتحها.</p>
+<div id="status">بيتحقق…</div>
+<div id="out"></div>
+<script src="intools-sections.js?v=2"></script>
+<script>
+(function () {
+  var S = window.WarshaSections;
+  var out = document.getElementById('out');
+  var st = document.getElementById('status');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function say(t) { st.textContent = t; }
+
+  function addScript(src) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = src; s.async = false;
+      s.onload = function () { res(); };
+      s.onerror = function () { rej(new Error('فشل تحميل ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+
+  (async function () {
+    if (!S) { st.innerHTML = '<span style="color:#ff6b6b">intools-sections.js مش موجود — مفيش خريطة أفحصها.</span>'; return; }
+
+    /* ١) نجمع كل المسارات من الخريطة (الأساس + الأقسام) */
+    var all = (S.core || []).slice();
+    Object.keys(S.sections).forEach(function (k) {
+      S.sections[k].files.forEach(function (f) { if (all.indexOf(f) < 0) all.push(f); });
+    });
+
+    /* ٢) كل مسار: بيرجّع 200؟ */
+    var http = {};
+    for (var i = 0; i < all.length; i++) {
+      say('بيفحص الملف ' + (i + 1) + ' من ' + all.length + ' — ' + all[i]);
+      try {
+        var r = await fetch(all[i], { cache: 'no-store' });
+        http[all[i]] = r.status;
+      } catch (e) { http[all[i]] = 0; }
+    }
+
+    /* ٣) تحميل فعلي بالترتيب + عدّ الأدوات في كل ملف */
+    var per = [], prev = 0, loadErr = {};
+    for (var j = 0; j < all.length; j++) {
+      var f = all[j];
+      if (http[f] !== 200) { per.push({ f: f, added: 0, first: '', last: '', skipped: true }); continue; }
+      say('بيحمّل ' + (j + 1) + ' من ' + all.length + ' — ' + f);
+      try { await addScript(f); } catch (e) { loadErr[f] = e.message; per.push({ f: f, added: 0, first: '', last: '', skipped: true }); continue; }
+      var T = window.WarshaInTools || { TOOLS: [] };
+      var d = T.TOOLS.slice(prev);
+      per.push({ f: f, added: d.length, first: d[0] ? d[0].id : '—', last: d.length ? d[d.length - 1].id : '—' });
+      prev = T.TOOLS.length;
+    }
+
+    var T = window.WarshaInTools || { TOOLS: [] };
+    var tools = T.TOOLS || [];
+
+    /* ٤) مقارنة الأعداد */
+    var sumMap = 0;
+    var perCat = {};
+    Object.keys(S.sections).forEach(function (k) { sumMap += S.sections[k].count; });
+    (S.extra || []).forEach(function (x) { sumMap += x.count; });
+    tools.forEach(function (t) { perCat[t.cat] = (perCat[t.cat] || 0) + 1; });
+
+    var ids = {}, dup = [], empty = [];
+    tools.forEach(function (t) {
+      if (!t.id) empty.push('id فاضي');
+      if (ids[t.id]) dup.push(t.id); else ids[t.id] = 1;
+      if (!t.ar || !String(t.ar).trim()) empty.push('اسم فاضي: ' + t.id);
+    });
+
+    var missing = all.filter(function (f) { return http[f] !== 200; });
+    var sumFiles = per.reduce(function (a, x) { return a + x.added; }, 0);
+
+    /* ٥) العرض */
+    var okAll = missing.length === 0 && dup.length === 0 && empty.length === 0 && sumFiles === sumMap;
+    st.innerHTML = okAll
+      ? '<span style="color:#3ddc84">كله تمام — ' + tools.length + ' أداة · ' + all.length + ' ملف · مفيش ملف ناقص</span>'
+      : '<span style="color:#ff6b6b">فيه مشكلة ✗ — شوف الجدول تحت</span>';
+
+    var h = '';
+    h += '<div class="box"><div class="big">الخلاصة</div>' +
+      '<div>مجموع الخريطة: <b>' + sumMap + '</b> · مجموع الملفات: <b>' + sumFiles + '</b> ' + (sumFiles === sumMap ? '✅' : '❌') + '</div>' +
+      '<div>أدوات متسجّلة فعلًا: <b>' + tools.length + '</b> · ملفات: <b>' + all.length + '</b> · ملفات ناقصة: <b>' + missing.length + '</b> ' + (missing.length ? '❌' : '✅') + '</div>' +
+      '<div>id مكرر: <b>' + (dup.length ? dup.join(', ') : 'مفيش') + '</b> ' + (dup.length ? '❌' : '✅') + ' · أسماء/ids فاضية: <b>' + (empty.length ? empty.join(', ') : 'مفيش') + '</b> ' + (empty.length ? '❌' : '✅') + '</div>' +
+      '</div>';
+
+    h += '<table><tr><th>الملف</th><th>HTTP</th><th>عدد الأدوات</th><th>أول id</th><th>آخر id</th></tr>';
+    per.forEach(function (x) {
+      var st2 = http[x.f];
+      h += '<tr><td><code>' + esc(x.f) + '</code></td>' +
+        '<td class="' + (st2 === 200 ? 'ok' : 'bad') + '">' + (st2 || 'فشل') + '</td>' +
+        '<td>' + (x.skipped ? '—' : x.added) + '</td>' +
+        '<td><code>' + esc(x.first) + '</code></td><td><code>' + esc(x.last) + '</code></td></tr>';
+    });
+    h += '</table>';
+
+    h += '<table><tr><th>القسم</th><th>في الخريطة</th><th>متسجّل فعلًا</th><th>الحالة</th></tr>';
+    Object.keys(S.sections).forEach(function (k) {
+      var s = S.sections[k], got = perCat[k] || 0;
+      h += '<tr><td>' + esc(s.ar || k) + ' <code>' + k + '</code></td><td>' + s.count + '</td><td>' + got + '</td>' +
+        '<td class="' + (got === s.count ? 'ok' : 'bad') + '">' + (got === s.count ? 'تمام' : 'ناقص ' + (s.count - got)) + '</td></tr>';
+    });
+
+    (S.extra || []).forEach(function (x) {
+      var got = perCat[x.cat] || 0;
+      h += '<tr><td>' + esc(x.ar || x.cat) + ' <code>' + x.cat + '</code></td><td>' + x.count + '</td><td>' + got + '</td>' +
+        '<td class="' + (got === x.count ? 'ok' : 'bad') + '">' + (got === x.count ? 'تمام' : 'مختلف') + '</td></tr>';
+    });
+    h += '</table>';
+    var extra = Object.keys(perCat).filter(function (k) { return !S.sections[k] && !(S.extra || []).some(function (x) { return x.cat === k; }); });
+    if (extra.length) h += '<p class="sub">أقسام خارج الخريطة: ' + extra.map(function (k) { return k + ' (' + perCat[k] + ')'; }).join(' · ') + '</p>';
+
+    out.innerHTML = h;
+    window.__check = { ok: okAll, sumMap: sumMap, sumFiles: sumFiles, tools: tools.length, missing: missing, dup: dup, empty: empty, per: per, perCat: perCat };
+  })().catch(function (e) {
+    st.innerHTML = '<span style="color:#ff6b6b">الفحص وقع: ' + esc(e.message) + '</span>';
+  });
+})();
+</script>
+</body>
+</html>
