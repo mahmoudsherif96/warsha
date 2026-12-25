@@ -337,6 +337,14 @@
     inRender = true;
     try { return renderGridInner(); } finally { inRender = false; }
   }
+  /* الأدوات اللي اتقفلت في أداة أم (intools-merge.js) مش بتتعرض ككارت لوحدها */
+  function isMerged(id) {
+    const M = window.WARSHA_MERGED;
+    if (!M) return false;
+    for (const k in M) { if (M[k] && M[k].ids && M[k].ids.indexOf(id) >= 0) return true; }
+    return false;
+  }
+
   function renderGridInner() {
     const q = (searchInput && searchInput.value || '').trim().toLowerCase();
     const cats = T.CATS;
@@ -345,7 +353,7 @@
     for (const key of Object.keys(cats)) {
       const meta = secOf(key);
       const loaded = secLoaded(key);
-      const all = T.TOOLS.filter(t => t.cat === key);
+      const all = T.TOOLS.filter(t => t.cat === key && !t.hidden && !isMerged(t.id));
       const items = all.filter(t => !q || hay(t).includes(q)).sort((a, b) => (a.pin ? 0 : 1) - (b.pin ? 0 : 1));
       const count = loaded || !meta ? items.length : meta.count;
       if (!loaded && !q) {
@@ -698,7 +706,8 @@
   T.close = close;
   T.openTool = id => { open(); openTool(id); };
   T.counts = () => ({
-    tools: T.TOOLS.length,
+    tools: T.TOOLS.filter(t => !t.hidden && !isMerged(t.id)).length,
+    allRegistered: T.TOOLS.length,
     twoModes: T.TOOLS.filter(t => (t.modes || []).length > 1).length,
     aiOnly: T.TOOLS.filter(t => (t.modes || []).length === 1 && t.modes[0] === 'ai').length,
     normalOnly: T.TOOLS.filter(t => (t.modes || ['normal']).length === 1 && (t.modes || ['normal'])[0] === 'normal').length
