@@ -1,7 +1,7 @@
-/* ================= ورشة — محرّك الفيديو المشترك =================
-   مساعدات المونتاج اللي أكتر من قسم بيستخدمها (تسجيل مقاطع، صوت على تايم لاين، فريمات).
-   بيتحمّل مع الأساس دايمًا عشان أي قسم فيديو يلاقيه.
-   ================================================================ */
+/* ================= ورشة — محرّك الفيديو والأنيميشن المشترك =================
+   مساعدات بيستخدمها أكتر من قسم: تسجيل مقاطع، صوت على تايم لاين، فريمات، ورندر أنيميشن على الكانفس.
+   بيتحمّل مع الأساس دايمًا عشان أي قسم يلاقيه.
+   ========================================================================== */
 (function () {
   'use strict';
   const T = window.WarshaInTools;
@@ -238,5 +238,61 @@
   }
 
 
-  T.helpers = Object.assign(T.helpers || {}, { recSegs, recFrames, framesOf, pcmWarp, speechRanges, mixCh, loopTo, fitTo, audioOf, fromF32, even });
+  async function recordFrames(ctx, o) {
+    const { W, H, fps = 30, dur, mime, draw, label = 'رندر' } = o;
+    if (!W || !H || !isFinite(W) || !isFinite(H)) throw new Error('مقاس الرندر غلط — اختار مقاس من القائمة.');
+    let drawErr = null;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const x = canvas.getContext('2d');
+    const stream = canvas.captureStream(fps);
+    const track = stream.getVideoTracks()[0];
+    // كانفس من غير صوت: VP8 أثبت من VP9 في التسجيل اللحظي على الموبايل
+    let useMime = 'video/webm;codecs=vp8';
+    if (!(window.MediaRecorder && MediaRecorder.isTypeSupported(useMime))) useMime = 'video/webm';
+    if (!(window.MediaRecorder && MediaRecorder.isTypeSupported(useMime))) useMime = mime;
+    const rec = new MediaRecorder(stream, { mimeType: useMime, videoBitsPerSecond: 4e6 });
+    const chunks = [];
+    rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    const stopped = new Promise(r => { rec.onstop = r; });
+    rec.start(200);
+    const fallback = [];
+    let lastCap = -1;
+    const t0 = performance.now();
+    while (true) {
+      const t = (performance.now() - t0) / 1000;
+      try { draw(x, Math.min(t, dur), t); } catch (e) { if (!drawErr) drawErr = e.message; }
+      try { if (track && track.requestFrame) track.requestFrame(); } catch (e) {}
+      if (t - lastCap >= 0.1) {
+        lastCap = t;
+        try {
+          const fc = document.createElement('canvas');
+          const fw = 480, fh = Math.max(2, Math.round(H * fw / W / 2) * 2);
+          fc.width = fw; fc.height = fh;
+          fc.getContext('2d').drawImage(canvas, 0, 0, fw, fh);
+          fallback.push(await createImageBitmap(fc));
+        } catch (e) {}
+      }
+      ctx.progress(Math.min(0.98, t / dur), label + ' ' + t.toFixed(1) + '/' + dur + 'ث');
+      if (t >= dur) break;
+      await new Promise(r => setTimeout(r, 33));
+    }
+    await new Promise(r => setTimeout(r, 180));
+    rec.stop();
+    await stopped;
+    try { track.stop(); } catch (e) {}
+    canvas.remove();
+    const blob = new Blob(chunks, { type: useMime.split(';')[0] });
+    if (!blob.size) {
+      if (fallback.length >= 2) {
+        ctx.progress(0.9, 'المتصفح مقدرش يسجّل فيديو — بنصدّر GIF');
+        const g = await WH.call('img.gif', { bitmaps: fallback, delayMs: 100, width: fallback[0].width }, fallback, ctx.progress);
+        return { blob: new Blob([g.buf], { type: 'image/gif' }), info: { dur, w: fallback[0].width, h: fallback[0].height, bytes: g.info.bytes, fps: 10, fallback: 'gif' } };
+      }
+      throw new Error('الرندر طلع فاضي' + (drawErr ? ' — سبب الرسم: ' + drawErr : ' — المتصفح مسجّلش فريمات من الكانفس.'));
+    }
+    return { blob, info: { dur, w: W, h: H, bytes: blob.size, fps } };
+  }
+  
+  T.helpers = Object.assign(T.helpers || {}, { recSegs, recFrames, framesOf, pcmWarp, speechRanges, mixCh, loopTo, fitTo, audioOf, fromF32, even, recordFrames });
 })();
