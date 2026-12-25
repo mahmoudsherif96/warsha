@@ -339,7 +339,8 @@
       html += `<div class="itw-cat">${esc(cats[key].ico)} ${esc(cats[key].ar)} — ${nf(items.length)}</div><div class="itw-grid">`;
       for (const t of items) {
         const modes = toolModes(t);
-        const tag = modes.length > 1 ? `<span class="itw-tag ai">${modes.includes('ai') ? 'عادي + ذكي' : 'عادي + تلقائي'}</span>` : (modes[0] === 'ai' ? '<span class="itw-tag ai">محتاج موديل AI</span>' : '<span class="itw-tag">جوّه ورشة</span>');
+        const online = isOnline(t);
+        const tag = modes.length > 1 ? `<span class="itw-tag ai">${modes.includes('ai') ? 'عادي + ذكي' : 'عادي + تلقائي'}</span>` : (modes[0] === 'ai' ? (online ? '<span class="itw-tag ai">بيشتغل أونلاين</span>' : '<span class="itw-tag ai">محتاج موديل AI</span>') : '<span class="itw-tag">جوّه ورشة</span>');
         html += `<button class="itw-card" data-t="${t.id}"><i>${esc(t.ico || '•')}</i>${tag}<b>${esc(t.ar)}</b><span>${esc(t.d)}</span></button>`;
       }
       html += '</div>';
@@ -355,6 +356,11 @@
     $$('.itw-card', grid).forEach(b => b.onclick = () => openTool(b.dataset.t));
     paintCounts();
     watchSections();
+  }
+
+  /* الأدوات اللي بتشتغل على خدمة مجانية أونلاين — مش موديل بيتنزّل */
+  function isOnline(t) {
+    return !!(t && (t.online === true || t.cat === 'gen'));
   }
 
   function open() {
@@ -397,7 +403,11 @@
         </button>`).join('') + `</div>`;
       if (state.mode === 'auto' && t.autoWhy) html += `<div class="itw-note">${esc(t.autoWhy)}</div>`;
     } else if (modes[0] === 'ai') {
-      html += `<div class="itw-note"><b>محتاج موديل AI</b> — بيشتغل لما الموديل يبقى متاح (أول مرة بينزّله وبعدها بيشتغل أوفلاين). ${esc(t.why || 'مفيش نسخة بدون موديل بتعمل نفس الشغل بجد.')}</div>`;
+      if (isOnline(t)) {
+        html += `<div class="itw-note"><b>بيشتغل أونلاين</b> — خدمة مجانية على النت، محتاجة اتصال بس: مفيش تحميل، مفيش حساب، ومفيش مفتاح. بيشتغل من أول مرة. لما الخدمة تكون مزحومة ممكن ياخد من ثواني لعشرات الثواني، والتوليد الثقيل (زي الترميم) ممكن يوصل دقيقتين.</div>`;
+      } else {
+        html += `<div class="itw-note"><b>محتاج موديل AI</b> — بيشتغل لما الموديل يبقى متاح (أول مرة بينزّله وبعدها بيشتغل أوفلاين). ${esc(t.why || 'مفيش نسخة بدون موديل بتعمل نفس الشغل بجد.')}</div>`;
+      }
     } else {
       html += `<div class="itw-note">وضع عادي بس — ${esc(t.why || 'مفيش موديل في المتصفح بيعمل الحاجة دي بجد، فمفيش زرار ذكي وهمي.')}</div>`;
     }
