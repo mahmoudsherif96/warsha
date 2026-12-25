@@ -20,29 +20,65 @@
     });
   }
 
+  // هل المتصفح ده يقدر يرمّز AAC؟ لو لأ، مفيش MP4 بصوت تقبله المنصات
+  async function aacSupport() {
+    try {
+      if (typeof window.AudioEncoder === 'function') {
+        const s = await AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 });
+        if (s && s.supported) return true;
+      }
+    } catch (e) {}
+    try {
+      if (!window.MediaRecorder) return false;
+      return ['video/mp4;codecs=avc1.4D401F,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=h264,aac']
+        .some(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } });
+    } catch (e) { return false; }
+  }
+
   /* ١) تصدير MP4 H.264 بمحرّك WebCodecs */
   add({
     id: 'ed-export-mp4', cat: 'editing', ar: 'تصدير MP4 (H.264)', ico: '▤',
     d: 'بيصدّر الفيديو MP4 بترميز H.264 — الصيغة اللي ريلز وتيك توك وواتساب بيقبلوها.',
-    hint: 'الترميز بيحصل في المتصفح بمحرّك WebCodecs (مش MediaRecorder)، فالمخرج MP4 حقيقي بترميز H.264، والصوت بيتحول معاه. لو المتصفح مش بيدعم AAC بيستخدم Opus ويقولك كده في النتيجة.',
+    hint: 'الترميز بيحصل في المتصفح بمحرّك WebCodecs، فالمخرج MP4 حقيقي H.264. الصوت: AAC لو المتصفح يقدر يرمّزه، ولو ما يقدرش الأداة مش بتكتب Opus جوه MP4 — بتصدّر MP4 (H.264) + WAV في ZIP وبتقولك. الارتفاع بيصغّر بس مش بيكبّر فوق دقة الأصل.',
     inputs: [
       { k: 'file', t: 'video', label: 'الفيديو' },
-      { k: 'height', t: 'select', label: 'الارتفاع', opts: [['1080', '١٠٨٠ (ريلز)'], ['720', '٧٢٠'], ['480', '٤٨٠'], ['0', 'نفس الأصل']], val: '1080' },
+      { k: 'note', t: 'note', label: '', dyn: async files => {
+          const bits = [];
+          const fl = files && files.file;
+          if (fl) {
+            try {
+              const vv = await videoEl(fl);
+              bits.push('المصدر <b>' + vv.videoWidth + '×' + vv.videoHeight + '</b> — ' + (vv.duration || 0).toFixed(1) + ' ث');
+              URL.revokeObjectURL(vv.src);
+            } catch (e) {}
+          }
+          const aac = await aacSupport();
+          bits.push(aac ? 'المتصفح ده بيرمّز <b>AAC</b> ✓ — MP4 هيطلع بصوت AAC تقبله المنصات.' : 'المتصفح ده <b>مش بيرمّز AAC</b> — لو اخترت MP4، المخرج هيبقى MP4 (H.264) + WAV في ZIP؛ مش بنكتب صوت Opus جوه MP4.');
+          return bits.join(' · ');
+        } },
+      { k: 'height', t: 'select', label: 'الارتفاع (بيصغّر بس — مش بيكبّر فوق الأصل)', opts: [['1080', '١٠٨٠ (ريلز)'], ['720', '٧٢٠'], ['480', '٤٨٠'], ['0', 'نفس الأصل']], val: '1080' },
       { k: 'fps', t: 'select', label: 'الإطارات', opts: [['30', '٣٠'], ['24', '٢٤'], ['60', '٦٠']], val: '30' },
       { k: 'mbps', t: 'range', label: 'الجودة (ميجابت/ث)', min: 1, max: 12, val: 4, step: 0.5 },
-      { k: 'fmt', t: 'select', label: 'الصيغة النهائية', opts: [['mp4', 'MP4 بصوت (H.264 + Opus)'], ['mp4wav', 'MP4 + ملف WAV منفصل (ZIP)'], ['webm', 'WebM بصوت (مضمون في كل حاجة)']], val: 'mp4' },
+      { k: 'fmt', t: 'select', label: 'الصيغة النهائية', opts: [['mp4', 'MP4 (H.264 + AAC) — للمنصات'], ['mp4wav', 'MP4 (H.264) + WAV في ZIP'], ['webm', 'WebM (VP9 + Opus)']], val: 'mp4' },
     ],
     async run(ctx) {
       if (typeof window.VideoEncoder !== 'function') {
         throw new Error('المتصفح ده مش بيدعم WebCodecs، فمش ممكن يصدّر MP4 H.264. جرّب كروم حديث أو صدّر WebM.');
       }
+      const f = ctx.files.file;
       if (!window.Mp4Muxer) await loadScript('lib/mp4-muxer.min.js?v=1');
+      const aacOk = await aacSupport();
+      const wantFmt = ctx.opts.fmt || 'mp4';
+      // لو AAC مش متاح، مفيش MP4 بصوت تقبله المنصات — بنحوّل لـMP4 + WAV في ZIP بدل ما نكتب Opus جوه MP4
+      const zipFallback = wantFmt === 'mp4wav' || (wantFmt === 'mp4' && !aacOk);
 
       // لو المتصفح بيدعم MP4 بترميز H.264 + AAC عن طريق المسجّل (زي كروم أندرويد وSafari)
       // بنستخدمه مباشرة: ده بيطلع ملف تقبله كل المنصات.
-      const aacMime = ['video/mp4;codecs=avc1.4D401F,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=h264,aac']
-        .find(m => { try { return window.MediaRecorder && MediaRecorder.isTypeSupported(m); } catch (e) { return false; } });
-      if (aacMime && ctx.opts.fmt !== 'webm') {
+      const aacMime = wantFmt !== 'webm' && aacOk
+        ? ['video/mp4;codecs=avc1.4D401F,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=h264,aac']
+          .find(m => { try { return window.MediaRecorder && MediaRecorder.isTypeSupported(m); } catch (e) { return false; } })
+        : null;
+      if (aacMime && !zipFallback) {
         const vv = await videoEl(f);
         const vw0 = vv.videoWidth, vh0 = vv.videoHeight, d0 = vv.duration || 0;
         URL.revokeObjectURL(vv.src);
@@ -61,11 +97,10 @@
       }
       if (!window.Mp4Muxer) throw new Error('مكتبة MP4 مش موجودة في التطبيق (lib/mp4-muxer.min.js).');
 
-      const f = ctx.files.file;
       const v = await videoEl(f);
       const vw = v.videoWidth, vh = v.videoHeight, dur = v.duration || 0;
       const fps = +ctx.opts.fps || 30;
-      if (ctx.opts.fmt === 'webm') {
+      if (wantFmt === 'webm') {
         const hh = +ctx.opts.height || 0;
         const H2 = hh ? Math.min(hh, vh) : vh;
         const W2 = Math.round(H2 * vw / vh / 2) * 2;
@@ -80,6 +115,7 @@
       const W = Math.round(H * vw / vh / 2) * 2;
       if (!W || !H) throw new Error('مقاس الفيديو مش معروف.');
       const bps = Math.round((+ctx.opts.mbps || 4) * 1000000);
+      const clamped = !!wantH && wantH > vh;
 
       const cfgs = ['avc1.640028', 'avc1.4D401F', 'avc1.42E01E'];
       let codec = null;
@@ -100,25 +136,28 @@
         try { actx.close(); } catch (e) {}
         sr = audioBuf.sampleRate; chN = Math.min(2, audioBuf.numberOfChannels);
       } catch (e) { audioBuf = null; }
-      if (audioBuf && typeof window.AudioEncoder === 'function') {
-        for (const cand of ['mp4a.40.2', 'mp4a.40.5', 'opus']) {
+      const hasAudio = !!(audioBuf && audioBuf.length);
+      // في مسار MP4 بنقبل AAC بس — Opus جوه MP4 مش مقبول على المنصات
+      if (hasAudio && !zipFallback) {
+        if (typeof window.AudioEncoder === 'function') {
           try {
-            const s2 = await AudioEncoder.isConfigSupported({ codec: cand, sampleRate: sr, numberOfChannels: chN, bitrate: 128000 });
-            if (s2 && s2.supported) { aCodecName = cand; break; }
+            const s2 = await AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: sr, numberOfChannels: chN, bitrate: 128000 });
+            if (s2 && s2.supported) aCodecName = 'mp4a.40.2';
           } catch (e) {}
         }
-        if (!aCodecName) { audioBuf = null; }
-      } else { audioBuf = null; }
+        if (!aCodecName) throw new Error('الصوت مش قادر يتحوّل لـAAC على المتصفح ده — اختار «MP4 + WAV في ZIP» أو WebM.');
+      }
+      if (zipFallback) aCodecName = null;
 
       const muxCfg = {
         target: new Mp4Muxer.ArrayBufferTarget(),
         video: { codec: 'avc', width: W, height: H },
         fastStart: 'in-memory'
       };
-      if (audioBuf) muxCfg.audio = { codec: aCodecName === 'opus' ? 'opus' : 'aac', numberOfChannels: chN, sampleRate: sr };
+      if (hasAudio && !zipFallback) muxCfg.audio = { codec: 'aac', numberOfChannels: chN, sampleRate: sr };
       const muxer = new Mp4Muxer.Muxer(muxCfg);
 
-      if (audioBuf) {
+      if (hasAudio && !zipFallback) {
         aEnc = new AudioEncoder({
           output: (chunk, meta) => { try { muxer.addAudioChunk(chunk, meta); } catch (e) {} },
           error: () => {}
@@ -147,7 +186,7 @@
         if (encErr) throw new Error('الترميز وقف: ' + (encErr.message || encErr));
       }
       await enc.flush();
-      if (aEnc && audioBuf) {
+      if (aEnc && hasAudio) {
         const frames = 1024;
         const totalFrames = audioBuf.length;
         const chans = [];
@@ -172,21 +211,28 @@
       muxer.finalize();
       const buf = muxer.target.buffer;
       if (!buf || !buf.byteLength) throw new Error('الملف طلع فاضي — جرّب إعدادات أقل.');
-      if (ctx.opts.fmt === 'mp4wav') {
+      if (zipFallback) {
         const items = [{ name: 'warsha-h264.mp4', bytes: new Uint8Array(buf) }];
-        if (audioBuf) {
+        if (hasAudio) {
           const chs = [];
           for (let c = 0; c < audioBuf.numberOfChannels; c++) chs.push(audioBuf.getChannelData(c).slice());
           const w = await WH.call('aud.wav', { channels: chs, sr: audioBuf.sampleRate }, chs.map(c => c.buffer), ctx.progress);
           items.push({ name: 'warsha-audio.wav', bytes: new Uint8Array(w.buf) });
         }
         const z = await WH.call('zip.make', { items }, [], ctx.progress);
-        return { blob: new Blob([z.buf], { type: 'application/zip' }), name: 'warsha-mp4-with-audio.zip', info: { codec, w: W, h: H, files: items.length, bytes: z.info.bytes, audio: audioBuf ? 'WAV منفصل' : 'مفيش صوت في الأصل' } };
+        const why = wantFmt === 'mp4' && !aacOk ? 'المتصفح مش بيدعم AAC — MP4 من غير صوت + WAV' : 'MP4 + WAV منفصل';
+        return { blob: new Blob([z.buf], { type: 'application/zip' }), name: 'warsha-mp4-audio.zip', info: { codec: 'H.264 (MP4) + WAV', w: W, h: H, files: items.length, bytes: z.info.bytes, audio: why } };
       }
+      const actualMbps = +(buf.byteLength * 8 / Math.max(0.1, dur) / 1e6).toFixed(2);
       return {
         blob: new Blob([buf], { type: 'video/mp4' }),
-        name: 'warsha-h264.mp4',
-        info: { codec, w: W, h: H, fps, dur: +dur.toFixed(2), bytes: buf.byteLength, audio: aEnc ? (aCodecName === 'opus' ? 'Opus' : 'AAC') + ' ' + chN + 'ch ' + sr + 'Hz' : 'بدون صوت' }
+        name: 'warsha-h264-aac.mp4',
+        info: {
+          codec: 'H.264 + AAC', w: W, h: H, fps, dur: +dur.toFixed(2), bytes: buf.byteLength,
+          res: clamped ? ('المصدر ' + vw + '×' + vh + ' — مش بنكبّر، فالمخرج ' + W + '×' + H) : (W + '×' + H),
+          quality: (+ctx.opts.mbps || 4) + ' ميجابت مطلوبة · ' + actualMbps + ' فعلي',
+          audio: aEnc ? 'AAC ' + chN + 'ch ' + sr + 'Hz' : 'بدون صوت'
+        }
       };
     }
   });
