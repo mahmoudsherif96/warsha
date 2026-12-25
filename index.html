@@ -416,15 +416,45 @@
         </div>
         <div class="edit-right">
           <div class="frame"><canvas id="eCanvas" width="640" height="360"></canvas></div>
+          <div class="row">
+            <button class="ghost" id="ePlay">▶ معاينة</button>
+            <button class="ghost" id="eStop" hidden>⏹ وقف</button>
+            <span class="hint" id="eTime">0.0 / 0.0 ث</span>
+          </div>
           <div class="frame fit" id="eOutFrame" hidden><video id="eOut" controls playsinline></video></div>
           <div class="row"><a id="eDl" class="ghost" hidden download="warsha-edit.mp4">نزّل الملف</a><span class="hint" id="eOutInfo"></span></div>
           <div class="ctrls">
-            <div class="ctl"><label>قص: من <b id="tStartLbl">0.0</b>s إلى <b id="tEndLbl">0.0</b>s</label>
-              <input type="range" id="tStart" min="0" max="100" value="0">
-              <input type="range" id="tEnd" min="0" max="100" value="100">
+            <div class="ctl">
+              <label>المقطع المختار: <b id="eSelName">—</b></label>
+              <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px">
+                <label>من <input type="number" id="eSt" min="0" step="0.1" value="0" style="width:76px"> ث</label>
+                <label>إلى <input type="number" id="eEn" min="0" step="0.1" value="0" style="width:76px"> ث</label>
+                <label>السرعة <input type="number" id="eSpd" min="0.25" max="4" step="0.05" value="1" style="width:70px"> ×</label>
+              </div>
+              <div class="hint" id="eClipInfo">—</div>
             </div>
-            <div class="ctl"><label>السرعة: <b id="spdLbl">1</b>×</label>
-              <input type="range" id="spd" min="25" max="300" value="100"></div>
+            <div class="ctl">
+              <label>الانتقال بين المقاطع</label>
+              <select id="eTrans">
+                <option value="cut">قطع مباشر</option>
+                <option value="cross">تلاشي بين المقطعين</option>
+                <option value="dip">تلاشي للأسود</option>
+                <option value="dipwhite">تلاشي للأبيض</option>
+                <option value="zoom">زووم</option>
+              </select>
+              <label style="margin-top:6px;display:block">مدة الانتقال <input type="number" id="eTransDur" min="0.1" max="2" step="0.1" value="0.6" style="width:70px"> ث</label>
+            </div>
+            <div class="ctl">
+              <label>مقاس المخرج</label>
+              <select id="eOutMode">
+                <option value="auto">نفس أول مقطع</option>
+                <option value="9:16">٩:١٦ (ريلز)</option>
+                <option value="1:1">١:١</option>
+                <option value="16:9">١٦:٩</option>
+                <option value="4:5">٤:٥</option>
+              </select>
+              <label style="margin-top:6px;display:block">الإطارات <select id="eFps" style="width:90px"><option value="24">٢٤</option><option value="30" selected>٣٠</option><option value="60">٦٠</option></select></label>
+            </div>
             <div class="ctl row">
               <label class="switch"><input type="checkbox" id="ckOn"> كروما كي</label>
               <input type="color" id="ckColor" value="#00b140">
@@ -435,15 +465,6 @@
               <label>اللوك (LUT مجاني جوّه المتصفح)</label>
               <input id="lutQ" class="lut-q" type="search" placeholder="دوّر على فلتر…" hidden autocomplete="off">
               <div class="luts" id="luts"></div>
-            </div>
-            <div class="ctl">
-              <label>الانتقال بين المقاطع</label>
-              <select id="eTrans">
-                <option value="cut">قطع مباشر</option>
-                <option value="fade">تلاشي للأسود</option>
-                <option value="fadein">ظهور تدريجي</option>
-                <option value="zoom">زووم خفيف</option>
-              </select>
             </div>
             <button class="cta wide" id="eGo">صدّر الفيديو</button>
             <div class="hint" id="eStatus">التصدير بيتم في المتصفح — مفيش رفع ولا حساب.</div>
