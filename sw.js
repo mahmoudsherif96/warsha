@@ -1,5 +1,5 @@
 /* ورشة — service worker */
-const V = 'warsha-v45';
+const V = 'warsha-v46';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './studios.js',
   './catalog.json', './features.json', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png',
@@ -13,7 +13,7 @@ const SHELL = ['./', './index.html', './styles.css', './app.js', './studios.js',
   './intools-tools9.js', './intools-smart.js', './intools-ai.js', './intools-ui.js',
   './intools-worker.js', './intools-gen.js', './lib/qrcode.js', './lib/lame.min.js',
   './intools-tools10.js', './intools-tools11.js', './intools-tools12.js', './intools-tools13.js',
-  './intools-tools14.js', './intools-tools15.js', './intools-tools16.js', './intools-tools17.js', './intools-engine.js', './intools-sections.js'];
+  './intools-tools14.js', './intools-tools15.js', './intools-tools16.js', './intools-tools17.js', './intools-tools18.js', './intools-engine.js', './intools-sections.js'];
 
 /* نستلم فورًا: التثبيت مبيستناش تحميل أي ملف — النسخة الجديدة تاخد السيطرة أول ما التطبيق يتفتح */
 /* كاش وقت الاستخدام لملفات lib/ (محرّكات كبيرة زي pdf.js): تتخزّن أول ما تتطلب، وبعدها تفتح أوفلاين */
