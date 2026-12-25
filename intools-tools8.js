@@ -79,7 +79,10 @@
       { k: 'second', t: 'file', label: 'الملف التاني' },
     ],
     async run(ctx) {
+      if (!ctx.files.file) throw new Error('ارفع ملف الترجمة الأول.');
+      if (!ctx.files.second) throw new Error('ارفع ملف الترجمة التاني كمان — الأداة دي بتدمج ملفين، مش واحد.');
       const a = await readSrt(ctx.files.file), b = await readSrt(ctx.files.second);
+      if (!a.length && !b.length) throw new Error('مفيش توقيتات في الملفين — اتأكد إنهم SRT.');
       const all = a.concat(b).sort((p, q) => p.start - q.start);
       const seen = new Set(), out = [];
       for (const c of all) {
