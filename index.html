@@ -421,7 +421,8 @@
             <button class="ghost" id="eStop" hidden>⏹ وقف</button>
             <span class="hint" id="eTime">0.0 / 0.0 ث</span>
           </div>
-          <div class="row"><input type="range" id="eSeek" min="0" max="100" step="0.05" value="0" style="flex:1" title="حرّك المؤشر على الفيلم"></div>
+          <div class="row"><input type="range" id="eSeek" min="0" max="100" step="0.05" value="0" style="flex:1;direction:ltr" title="حرّك المؤشر على الفيلم"></div>
+          <div id="eTl" class="tl-strip" style="margin:6px 0 10px;min-height:52px"></div>
           <div class="frame fit" id="eOutFrame" hidden><video id="eOut" controls playsinline></video></div>
           <div class="row"><a id="eDl" class="ghost" hidden download="warsha-edit.mp4">نزّل الملف</a><span class="hint" id="eOutInfo"></span></div>
           <div class="ctrls">
@@ -516,8 +517,8 @@
 </div>
 
 <script src="render_engine.js?v=1" defer></script>
-<script src="ed-engine.js?v=2" defer></script>
-<script src="app.js?v=66" defer></script>
+<script src="ed-engine.js?v=3" defer></script>
+<script src="app.js?v=68" defer></script>
 <script src="presets.js?v=3" defer></script>
 <script src="studios.js?v=4" defer></script>
 <script src="intools-tools.js?v=9" defer></script>
