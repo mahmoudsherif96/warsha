@@ -13,7 +13,7 @@
   const waiting = new Map();
   function worker() {
     if (wk) return wk;
-    wk = new Worker('intools-worker.js?v=5');
+    wk = new Worker('intools-worker.js?v=6');
     wk.onmessage = e => {
       const m = e.data || {};
       const w = waiting.get(m.id);
