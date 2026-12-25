@@ -1,19 +1,25 @@
 /* ================= ورشة — تحميل الأقسام عند فتحها =================
-   كل قسم ملفات مستقلة بتتحمّل أول ما القسم يبان في الشاشة أو يتطلب.
-   الأساس (intools-tools.js) فيه المساعدات ومحمّل مع الصفحة دايمًا.
+   الأساس بيتحمّل مع الصفحة: tools.js (المساعدات) + ai + smart + gen + الملف ده.
+   باقي الملفات بتتحمّل أول ما القسم يبان في الشاشة أو يتطلب.
+   كل مسار هنا متأكد منه بـcheck-sections.html — لو ملف ناقص الفحص بيقوله.
    ================================================================= */
 (function () {
   'use strict';
-  var V = '?v=6', V1 = '?v=1';
+  var T6 = '?v=6', T7 = '?v=7', T1 = '?v=1', T2 = '?v=2';
   var S = {
+    version: 2,
+    /* الأساس اللي index.html بيحمّله دايمًا */
+    core: ['intools-tools.js' + T7, 'intools-ai.js' + T6, 'intools-smart.js' + T6, 'intools-gen.js' + T2],
     total: 188,
+    /* أدوات بره الست أقسام: ٧ أدوات توليد أونلاين (بتتسجّل من intools-gen.js) */
+    extra: [{ cat: 'gen', ar: 'توليد أونلاين', count: 7, file: 'intools-gen.js?v=2' }],
     sections: {
-      image: { ar: 'صور', count: 28, files: ['intools-tools.js' + V, 'intools-tools2.js' + V, 'intools-tools4.js' + V] },
-      video: { ar: 'فيديو', count: 25, files: ['intools-tools.js' + V, 'intools-tools2.js' + V, 'intools-tools4.js' + V, 'intools-tools8.js' + V] },
-      editing: { ar: 'مونتاج', count: 60, files: ['intools-tools.js' + V, 'intools-tools2.js' + V, 'intools-tools4.js' + V, 'intools-tools8.js' + V, 'intools-tools9.js' + V, 'intools-tools10.js' + V, 'intools-tools11.js' + V, 'intools-tools12.js' + V1, 'intools-tools13.js' + V1] },
-      motion: { ar: 'موشن جرافيك', count: 25, files: ['intools-tools3.js' + V, 'intools-tools5.js' + V, 'intools-tools7.js' + V, 'intools-tools9.js' + V] },
-      anim: { ar: 'أنيميشن', count: 25, files: ['intools-tools3.js' + V, 'intools-tools5.js' + V, 'intools-tools7.js' + V, 'intools-tools9.js' + V] },
-      audio: { ar: 'صوت', count: 25, files: ['intools-tools.js' + V, 'intools-tools2.js' + V, 'intools-tools4.js' + V, 'intools-tools6.js' + V, 'intools-tools9.js' + V] }
+      image: { ar: 'صور', count: 28, files: ['intools-tools.js' + T7, 'intools-tools2.js' + T6, 'intools-tools4.js' + T6] },
+      video: { ar: 'فيديو', count: 25, files: ['intools-tools.js' + T7, 'intools-tools2.js' + T6, 'intools-tools4.js' + T6, 'intools-tools8.js' + T6] },
+      editing: { ar: 'مونتاج', count: 60, files: ['intools-tools.js' + T7, 'intools-tools2.js' + T6, 'intools-tools4.js' + T6, 'intools-tools8.js' + T6, 'intools-tools9.js' + T6, 'intools-tools10.js' + T1, 'intools-tools11.js' + T1, 'intools-tools12.js' + T6, 'intools-tools13.js' + T6] },
+      motion: { ar: 'موشن جرافيك', count: 25, files: ['intools-tools3.js' + T6, 'intools-tools5.js' + T6, 'intools-tools7.js' + T6, 'intools-tools9.js' + T6] },
+      anim: { ar: 'أنيميشن', count: 25, files: ['intools-tools3.js' + T6, 'intools-tools5.js' + T6, 'intools-tools7.js' + T6, 'intools-tools9.js' + T6] },
+      audio: { ar: 'صوت', count: 25, files: ['intools-tools.js' + T7, 'intools-tools2.js' + T6, 'intools-tools4.js' + T6, 'intools-tools6.js' + T6, 'intools-tools9.js' + T6] }
     },
     _files: {},
     _loaded: {},
@@ -23,6 +29,9 @@
     _file: function (src) {
       var self = this;
       if (this._files[src]) return this._files[src];
+      // لو السكربت متحمّل أصلًا (ملف أساس) منحاولش نحقنه تاني — كان هيسجّل الأدوات مرتين
+      var already = document.querySelector('script[src="' + src + '"]');
+      if (already) { this._files[src] = Promise.resolve(src); return this._files[src]; }
       this._files[src] = new Promise(function (res, rej) {
         var sc = document.createElement('script');
         sc.src = src; sc.async = false;
