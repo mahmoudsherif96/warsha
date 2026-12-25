@@ -437,7 +437,7 @@
     modes: ['normal'],
     inputs: [
       { k: 'file', t: 'video', label: 'الفيديو' },
-      { k: 'text', t: 'text', label: 'النص', val: 'warsha' },
+      { k: 'text', t: 'text', label: 'النص', val: '', ph: 'اكتب اللي انت عايزه — مفيش اسم افتراضي' },
       { k: 'logo', t: 'file', label: 'لوجو (اختياري)', accept: 'image/*', optional: true },
       { k: 'pos', t: 'select', label: 'المكان', opts: [['br', 'تحت يمين'], ['bl', 'تحت شمال'], ['tr', 'فوق يمين'], ['tl', 'فوق شمال'], ['c', 'في النص']], val: 'br' },
       { k: 'op', t: 'range', label: 'الشفافية', min: 0.1, max: 1, step: 0.05, val: 0.7 },
