@@ -755,6 +755,7 @@ $('#eTrans').onchange = e => { ed.trans.type = e.target.value; renderClips(); sy
 $('#eTransDur').oninput = e => { ed.trans.dur = Math.max(0.1, Math.min(2, +e.target.value || 0.6)); syncClipFields(); drawNow(); };
 $('#eOutMode').onchange = e => { ed.out.mode = e.target.value; WE.resize(); syncClipFields(); drawNow(); };
 $('#eFps').onchange = e => { ed.out.fps = +e.target.value || 30; syncClipFields(); };
+setTimeout(() => { try { $('#eSeek').max = (WE.timeline().total || 0).toFixed(2); renderKf(); } catch (e) {} }, 0);
 ['ckOn', 'ckColor', 'ckTol', 'ckBg'].forEach(id => $('#' + id).oninput = () => { syncChroma(); drawNow(); });
 function syncChroma() {
   ed.chroma = { on: $('#ckOn').checked, color: $('#ckColor').value, tol: +$('#ckTol').value, bg: $('#ckBg').value };
@@ -906,9 +907,61 @@ WE.init({
 });
 syncChroma();
 
+/* أول ما تاب المونتاج يفتح: نرسم الفريم الحالي (الكادر كان فاضي قبل كده) */
+let _editActive = false;
+document.addEventListener('click', () => {
+  setTimeout(() => {
+    const on = !!($('#pane-edit') && $('#pane-edit').classList.contains('active'));
+    if (on && !_editActive && ed.clips.length) { WE.resize(); drawNow(); syncClipFields(); }
+    _editActive = on;
+  }, 60);
+}, true);
+
+/* ---------- المؤشر (seek) + كي فريمز ---------- */
+function seekT() { return +($('#eSeek').value || 0); }
+function seekTo(T) {
+  const tot = WE.timeline().total || 0;
+  const t = Math.max(0, Math.min(tot, T));
+  const el = $('#eSeek'); if (el) { el.max = tot.toFixed(2); el.value = t.toFixed(2); }
+  $('#eTime').textContent = fmtT(t) + ' / ' + fmtT(tot) + ' ث';
+  if (ed.clips.length) WE.drawAt(t);
+  return t;
+}
+$('#eSeek').oninput = () => seekTo(+$('#eSeek').value);
+function localTForSel() {
+  const list = WE.timeline().list;
+  const s = list[ed.sel];
+  return s ? Math.max(0, Math.min(s.len, seekT() - s.start)) : 0;
+}
+function renderKf() {
+  const box = $('#eKfList');
+  if (!box) return;
+  const names = { scale: 'مقاس', x: 'أفقي', y: 'رأسي', op: 'شفافية', vol: 'صوت' };
+  let html = '';
+  WE.kf.props.forEach(p => {
+    const l = WE.kf.list(ed.sel, p);
+    if (!l.length) return;
+    html += '<div><b>' + names[p] + '</b>: ' + l.map((k, i) =>
+      `<span style="display:inline-block;margin:2px 4px;padding:1px 6px;border:1px solid rgba(255,255,255,.18);border-radius:8px">${fmtT(k.t)}s = ${k.v}` +
+      ` <a href="#" data-kfp="${p}" data-kfi="${i}" style="color:#ff9a9a;text-decoration:none">✕</a></span>`).join('') + '</div>';
+  });
+  box.innerHTML = html || 'مفيش كي فريمز — حرّك المؤشر وحدد القيمة واضغط إضافة.';
+  box.querySelectorAll('a[data-kfp]').forEach(a => a.onclick = ev => {
+    ev.preventDefault();
+    WE.kf.remove(ed.sel, a.dataset.kfp, +a.dataset.kfi);
+    renderKf(); seekTo(seekT());
+  });
+}
+$('#eKfAdd').onclick = () => {
+  if (!ed.clips.length) return;
+  WE.kf.add(ed.sel, $('#eKfProp').value, localTForSel(), +$('#eKfVal').value);
+  renderKf(); seekTo(seekT());
+};
+
 $('#ePlay').onclick = async () => {
   if (!ed.clips.length) { $('#eStatus').textContent = 'ارفع فيديو الأول.'; return; }
   $('#ePlay').hidden = true; $('#eStop').hidden = false;
+  renderKf();
   try { await WE.preview(); }
   catch (e) { $('#ePlay').hidden = false; $('#eStop').hidden = true; $('#eStatus').textContent = 'المعاينة وقفت: ' + e.message; }
 };
