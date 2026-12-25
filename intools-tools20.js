@@ -25,6 +25,28 @@
     }
     return out;
   }
+  /* بيصغّر الخط لحد ما النص يدخل، ولو لسه طويل بيلفّه على سطرين */
+  function fitLines(x, text, maxW, size, weight) {
+    const w = weight || 800;
+    let s = size;
+    x.font = w + ' ' + s + 'px ' + FONT;
+    while (x.measureText(text).width > maxW && s > 16) { s -= 2; x.font = w + ' ' + s + 'px ' + FONT; }
+    if (x.measureText(text).width <= maxW) return { size: s, lines: [text] };
+    const words = String(text).split(/\s+/).filter(Boolean);
+    if (words.length > 1) {
+      let best = null;
+      for (let k = 1; k < words.length; k++) {
+        const a = words.slice(0, k).join(' '), b = words.slice(k).join(' ');
+        const need = Math.max(x.measureText(a).width, x.measureText(b).width);
+        if (!best || need < best.need) best = { a, b, need };
+      }
+      let s2 = s;
+      x.font = w + ' ' + s2 + 'px ' + FONT;
+      while (Math.max(x.measureText(best.a).width, x.measureText(best.b).width) > maxW && s2 > 16) { s2 -= 2; x.font = w + ' ' + s2 + 'px ' + FONT; }
+      return { size: s2, lines: [best.a, best.b] };
+    }
+    return { size: s, lines: [text] };
+  }
   function fitFont(x, text, maxW, size, weight) {
     let s = size;
     x.font = (weight || 800) + ' ' + s + 'px ' + FONT;
@@ -57,16 +79,21 @@
         const p = clamp01(t / (dur * 0.55));
         const e = ease(p);
         const rotY = (1 - e) * 1.2;
-        const size = Math.round(H * 0.13);
+        const fl = fitLines(x, text, W * 0.8, Math.round(H * 0.13), 800);
+        const size = fl.size;
+        const lh = size * 1.2;
         x.save();
         x.translate(W / 2, H / 2);
-        x.transform(Math.cos(rotY), 0, 0, 1, 0, 0);
+        // النص بيلف حوالين محوره — بنحسب أوسع عرض بعد التحويل عشان ما يطلعش برّه
+        const shrink = Math.abs(Math.cos(rotY)) || 0.35;
+        x.scale(Math.max(0.35, shrink), 1);
+        x.transform(1, 0, 0, 1, 0, 0);
         x.globalAlpha = clamp01(p * 1.6);
         x.font = '800 ' + size + 'px ' + FONT;
         x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
         x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = size * 0.4;
         x.fillStyle = ctx.opts.fg || '#fff';
-        x.fillText(text, 0, 0);
+        fl.lines.forEach((l, i) => x.fillText(l, 0, (i - (fl.lines.length - 1) / 2) * lh));
         x.restore();
       };
       const r = await rec(ctx, { W, H, dur, fps: 30, mime: 'video/webm;codecs=vp9', label: 'عنوان 3D', draw });
@@ -96,15 +123,19 @@
       const text = (ctx.opts.text || 'ورشة');
       const draw = (x, t) => {
         x.fillStyle = ctx.opts.bg || '#0f1424'; x.fillRect(0, 0, W, H);
-        const size = Math.round(H * 0.12);
+        const size = fitLines(x, text, W * 0.84, Math.round(H * 0.12), 800).size;
         x.font = '800 ' + size + 'px ' + FONT;
         x.textBaseline = 'middle'; x.textAlign = 'center'; x.direction = 'rtl';
         x.fillStyle = ctx.opts.fg || '#fff';
         const chars = [...text];
         const totalW = x.measureText(text).width;
+        // الحروف المنفصلة أعرض من الكلمة المتصلة — بنسوّي التقدّم على العرض المقيس
+        const ws = chars.map(ch => x.measureText(ch).width);
+        const sum = ws.reduce((a, b) => a + b, 0) || 1;
+        const unit = Math.min(1, totalW / sum);
         let cx = W / 2 + totalW / 2;
         chars.forEach((ch, i) => {
-          const w = x.measureText(ch).width;
+          const w = ws[i] * unit;
           const y = H / 2 + Math.sin(t * sp * 3 + i * 0.6) * amp;
           x.fillText(ch, cx - w / 2, y);
           cx -= w;
@@ -145,7 +176,8 @@
           const s = Math.min(W / bm.width, H * 0.8 / bm.height) * scale;
           x.drawImage(bm, (W - bm.width * s) / 2, (H - bm.height * s) / 2, bm.width * s, bm.height * s);
         } else {
-          const size = Math.round(H * 0.12 * scale);
+          const base = fitFont(x, ctx.opts.text || 'ورشة', W * 0.72, Math.round(H * 0.12), 800);
+          const size = Math.round(base * scale);
           x.font = '800 ' + size + 'px ' + FONT;
           x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
           x.fillStyle = ctx.opts.fg || '#fff';
@@ -181,7 +213,7 @@
         const s = Math.max(W / bm.width, H / bm.height) * (1.05 + 0.05 * p);
         const ox = (W - bm.width * s) / 2, oy = (H - bm.height * s) / 2;
         const text = ctx.opts.text || 'ورشة';
-        const size = fitFont(x, text, W * 0.86, Math.round(H * 0.28));
+        const size = fitFont(x, text, W * 0.82, Math.round(H * 0.28), 900);
         x.save();
         x.font = '900 ' + size + 'px ' + FONT;
         x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
@@ -228,9 +260,9 @@
       const text = ctx.opts.text || 'ورشة';
       const draw = (x, t) => {
         x.fillStyle = ctx.opts.bg || '#111827'; x.fillRect(0, 0, W, H);
-        const size = fitFont(x, text, W * 0.8, Math.round(H * 0.16));
+        const size = fitFont(x, text, W * 0.72, Math.round(H * 0.16), 900);
         const cyc = (t % (dur / 2)) / (dur / 2);
-        const off = Math.sin(cyc * Math.PI) * W * 0.35;
+        const off = Math.sin(cyc * Math.PI) * W * 0.08;
         x.font = '900 ' + size + 'px ' + FONT;
         x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
         x.fillStyle = ctx.opts.fg || '#f9fafb';
@@ -268,7 +300,7 @@
       const text = ctx.opts.text || 'ورشة';
       const draw = (x, t) => {
         x.fillStyle = ctx.opts.bg || '#000'; x.fillRect(0, 0, W, H);
-        const size = fitFont(x, text, W * 0.86, Math.round(H * 0.15));
+        const size = fitFont(x, text, W * 0.74, Math.round(H * 0.15), 900);
         x.font = '900 ' + size + 'px ' + FONT;
         x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
         const jitter = () => (Math.random() - 0.5) * amt * 2;
@@ -311,7 +343,7 @@
         const idx = Math.min(words.length - 1, Math.floor(t / per));
         const local = (t % per) / per;
         const w = words[idx];
-        const size = fitFont(x, w, W * 0.86, Math.round(H * 0.16));
+        const size = fitFont(x, w, W * 0.8, Math.round(H * 0.16), 900);
         const rot = (local < 0.25 ? (1 - local / 0.25) * -0.5 : local > 0.85 ? (local - 0.85) / 0.15 * 0.5 : 0);
         const alpha = local < 0.2 ? local / 0.2 : local > 0.85 ? (1 - local) / 0.15 : 1;
         x.save();
@@ -350,7 +382,7 @@
       const delays = chars.map((_, i) => 0.06 * i + Math.random() * 0.05);
       const draw = (x, t) => {
         x.fillStyle = ctx.opts.bg || '#111827'; x.fillRect(0, 0, W, H);
-        const size = fitFont(x, text, W * 0.86, Math.round(H * 0.16));
+        const size = fitFont(x, text, W * 0.84, Math.round(H * 0.16), 900);
         x.font = '900 ' + size + 'px ' + FONT;
         x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
         x.fillStyle = ctx.opts.fg || '#fff';
@@ -396,8 +428,10 @@
         const p = ease(clamp01(t / (dur * 0.8)));
         const val = Math.round(from + (to - from) * p);
         const str = val.toLocaleString('en-US');
-        const size = Math.round(H * 0.14);
+        const widest = Math.max(from, to).toLocaleString('en-US');
+        let size = Math.round(H * 0.14);
         x.font = '900 ' + size + 'px ui-monospace, Consolas, monospace';
+        while (x.measureText(widest).width > W * 0.82 && size > 18) { size -= 2; x.font = '900 ' + size + 'px ui-monospace, Consolas, monospace'; }
         x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'ltr';
         x.fillStyle = ctx.opts.fg || '#2fd07a';
         const w = x.measureText(str).width;
@@ -408,8 +442,8 @@
           cx += cw;
         });
         if ((ctx.opts.label || '').trim()) {
-          const fs = Math.round(H * 0.035);
-          x.font = '600 ' + fs + 'px ' + FONT;
+          const lf = fitFont(x, ctx.opts.label.trim(), W * 0.8, Math.round(H * 0.035), 600);
+          x.font = '600 ' + lf + 'px ' + FONT;
           x.direction = 'rtl';
           x.fillStyle = 'rgba(255,255,255,.7)';
           x.fillText(ctx.opts.label.trim(), W / 2, H / 2 + size * 0.85);
@@ -445,7 +479,9 @@
         const p = clamp01(t / (dur * 0.35));
         x.strokeStyle = col; x.lineWidth = Math.max(3, W * 0.008);
         x.beginPath(); x.moveTo(x0, y); x.lineTo(x0 + (x1 - x0) * ease(p), y); x.stroke();
-        const fs = Math.round(H * 0.03);
+        const slot = (x1 - x0) / pts.length;
+        let fs = Math.round(H * 0.03);
+        for (const pt of pts) fs = Math.min(fs, fitFont(x, pt, slot * 0.92, Math.round(H * 0.03), 700));
         x.font = '700 ' + fs + 'px ' + FONT;
         x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
         pts.forEach((pt, i) => {
@@ -503,7 +539,8 @@
           x.fillStyle = r.c;
           x.fillRect(W * 0.14, r.y, w, barH);
           const fs = Math.round(H * 0.032);
-          x.font = '700 ' + fs + 'px ' + FONT;
+          const nfs = fitFont(x, r.d.name, maxW * 0.9, fs, 700);
+          x.font = '700 ' + nfs + 'px ' + FONT;
           x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'middle';
           x.fillStyle = '#fff';
           x.fillText(r.d.name, W * 0.86, r.y - fs * 0.9);
@@ -550,10 +587,11 @@
         x.fillStyle = '#fff';
         x.fillText(Math.round(pct * p) + '%', W / 2, H / 2);
         if ((ctx.opts.label || '').trim()) {
-          x.font = '600 ' + Math.round(H * 0.03) + 'px ' + FONT;
+          const lf = fitFont(x, ctx.opts.label.trim(), W * 0.8, Math.round(H * 0.03), 600);
+          x.font = '600 ' + lf + 'px ' + FONT;
           x.direction = 'rtl';
           x.fillStyle = 'rgba(255,255,255,.75)';
-          x.fillText(ctx.opts.label.trim(), W / 2, H / 2 + R * 0.9);
+          x.fillText(ctx.opts.label.trim(), W / 2, H / 2 + R + lw * 0.7 + lf * 1.1);
         }
       };
       const r = await rec(ctx, { W, H, dur, fps: 30, mime: 'video/webm;codecs=vp9', label: 'دونات', draw });
@@ -597,7 +635,8 @@
         x.fillStyle = '#fff';
         x.fillText(Math.round(val * p).toString(), cx, cy - fs * 0.2);
         if ((ctx.opts.unit || '').trim()) {
-          x.font = '600 ' + Math.round(fs * 0.4) + 'px ' + FONT;
+          const uf = fitFont(x, ctx.opts.unit.trim(), R * 1.7, Math.round(fs * 0.4), 600);
+          x.font = '600 ' + uf + 'px ' + FONT;
           x.fillStyle = 'rgba(255,255,255,.7)';
           x.fillText(ctx.opts.unit.trim(), cx, cy + fs * 0.5);
         }
@@ -636,21 +675,28 @@
         x.beginPath(); x.arc(tx, ty, Math.max(6, W * 0.014) * (1 + Math.sin(t * 6) * 0.15), 0, Math.PI * 2); x.fill();
         x.strokeStyle = '#ff3b30'; x.lineWidth = Math.max(3, W * 0.008);
         x.beginPath(); x.arc(tx, ty, Math.max(12, W * 0.03) * (0.6 + 0.4 * p1), 0, Math.PI * 2 * p1); x.stroke();
-        // سهم للكارت
-        const cardX = tx > W / 2 ? W * 0.12 : W * 0.88;
-        const cardY = ty > H / 2 ? H * 0.12 : H * 0.88;
+        // سهم للكارت — الكارت بيتثبّت جوه الكادر
+        const hasTxt = !!(ctx.opts.text || '').trim();
+        const fs = Math.round(H * 0.028);
+        let lines = [], bw = 0, bh = 0;
+        if (hasTxt) {
+          x.font = '700 ' + fs + 'px ' + FONT;
+          x.direction = 'rtl';
+          lines = wrapText(x, ctx.opts.text.trim(), W * 0.34);
+          bw = Math.min(W * 0.5, Math.max(...lines.map(l => x.measureText(l).width)) + fs * 1.6);
+          bh = lines.length * fs * 1.4 + fs;
+        }
+        const mgx = bw / 2 + W * 0.03, mgy = bh / 2 + H * 0.02;
+        const cardX = Math.min(W - mgx, Math.max(mgx, tx > W / 2 ? W * 0.2 : W * 0.8));
+        const cardY = Math.min(H - mgy, Math.max(mgy, ty > H / 2 ? H * 0.16 : H * 0.84));
         x.strokeStyle = '#fff'; x.lineWidth = Math.max(3, W * 0.006);
         x.beginPath();
         x.moveTo(tx, ty);
         x.lineTo(tx + (cardX - tx) * ease(p1), ty + (cardY - ty) * ease(p1));
         x.stroke();
-        if (p2 > 0 && (ctx.opts.text || '').trim()) {
-          const fs = Math.round(H * 0.028);
+        if (p2 > 0 && hasTxt) {
           x.font = '700 ' + fs + 'px ' + FONT;
           x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle';
-          const lines = wrapText(x, ctx.opts.text.trim(), W * 0.34);
-          const bw = Math.min(W * 0.4, Math.max(...lines.map(l => x.measureText(l).width)) + fs * 1.6);
-          const bh = lines.length * fs * 1.4 + fs;
           x.globalAlpha = p2;
           x.fillStyle = 'rgba(0,0,0,.72)';
           x.fillRect(cardX - bw / 2, cardY - bh / 2, bw, bh);
@@ -726,7 +772,9 @@
       const sp = +ctx.opts.speed || 60;
       const draw = (x, t) => {
         x.fillStyle = ctx.opts.bg || '#0b1020'; x.fillRect(0, 0, W, H);
-        const fs = Math.round(H * 0.045);
+        const fs0 = Math.round(H * 0.045);
+        let fs = fs0;
+        for (const it of items) fs = Math.min(fs, fitFont(x, it, W * 0.88, fs0, 700));
         x.font = '700 ' + fs + 'px ' + FONT;
         x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle';
         const gap = fs * 2.2;
@@ -763,7 +811,7 @@
       const text = ctx.opts.text || 'ورشة';
       const draw = (x, t) => {
         x.fillStyle = ctx.opts.bg || '#05070f'; x.fillRect(0, 0, W, H);
-        const size = fitFont(x, text, W * 0.8, Math.round(H * 0.14));
+        const size = fitFont(x, text, W * 0.76, Math.round(H * 0.14), 900);
         const p = (Math.sin((t / dur) * Math.PI * 2 - Math.PI / 2) + 1) / 2;
         const cx = W * 0.15 + W * 0.7 * p;
         const R = Math.min(W, H) * 0.28;
@@ -804,7 +852,9 @@
       const lines = String(ctx.opts.lines || '').split('\n').map(s => s.trim()).filter(Boolean);
       const draw = (x, t) => {
         x.fillStyle = ctx.opts.bg || '#000'; x.fillRect(0, 0, W, H);
-        const fs = Math.round(H * 0.045);
+        const fs0 = Math.round(H * 0.045);
+        let fs = fs0;
+        for (const l of lines) fs = Math.min(fs, fitFont(x, l, W * 0.86, fs0, 600));
         x.font = '600 ' + fs + 'px ' + FONT;
         x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
         const gap = fs * 2;
@@ -897,7 +947,8 @@
           x.fillStyle = ctx.opts.fg || '#6f8cff';
           x.fillRect(bx, bottom - hgt, bw * 0.7, hgt);
           x.fillStyle = '#fff';
-          x.font = '700 ' + fs + 'px ' + FONT;
+          const nfs = fitFont(x, r.name, bw * 0.9, fs, 700);
+          x.font = '700 ' + nfs + 'px ' + FONT;
           x.textAlign = 'center'; x.textBaseline = 'bottom'; x.direction = 'rtl';
           x.fillText(r.name, bx + bw * 0.35, bottom + fs * 1.4);
           x.direction = 'ltr';
