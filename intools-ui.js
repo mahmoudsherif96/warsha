@@ -213,7 +213,6 @@
     float.innerHTML = `⚡ أدوات جوّه ورشة <b>${nf(TOTAL())}</b>`;
     float.onclick = open;
     document.body.appendChild(float);
-    /* يختفي مع السكرول لتحت ويرجع لما تطلع — الصفحة بتسكرول جوه div مش على window */
     let lastY = 0;
     document.addEventListener('scroll', (ev) => {
       const el = (ev.target && typeof ev.target.scrollTop === 'number' && ev.target !== document) ? ev.target : document.documentElement;
@@ -274,33 +273,50 @@
     return S.isLoaded(key) || S.allLoaded();
   }
 
+  /* مراقب واحد بس — بنضيف عليه العناصر الجديدة ومش بنعيد إنشاءه جوه الرسم
+     (إعادة إنشائه كل رسم كانت بتعمل حلقة: عنصر جديد → مراقب جديد → load → رسم → عنصر جديد) */
   let secObs = null;
-  /* رسم مجدول: منع تكرار الرسم لما أكتر من قسم يخلص تحميل في نفس اللحظة */
-  let rafId = 0;
-  function scheduleRender() {
-    if (rafId) return;
-    rafId = (window.requestAnimationFrame || setTimeout)(() => { rafId = 0; try { renderGrid(); } catch (e) {} });
-  }
+  const secSeen = new WeakSet();
+  const secBusy = {};
   function watchSections() {
     const S = window.WarshaSections;
     if (!S || typeof IntersectionObserver !== 'function') return;
-    if (secObs) secObs.disconnect();
-    secObs = new IntersectionObserver(entries => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        const key = e.target.dataset.sec;
-        if (!key || secLoaded(key)) continue;
-        if (S._pending && S._pending[key]) continue;   /* بيتحمّل خلاص — متطلبوش تاني */
-        try { secObs.unobserve(e.target); } catch (err) {}   /* العنصر ده خلص دوره */
-        S.load(key).then(scheduleRender).catch(scheduleRender);
-      }
-    }, { root: null, rootMargin: '400px 0px' });
-    $$('[data-sec]', grid).forEach(el => secObs.observe(el));
+    if (!secObs) {
+      secObs = new IntersectionObserver(entries => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const key = e.target.dataset.sec;
+          if (!key || secLoaded(key) || secBusy[key]) continue;
+          secBusy[key] = 1;
+          try { secObs.unobserve(e.target); } catch (err) {}
+          S.load(key).catch(() => {}).then(() => { secBusy[key] = 0; scheduleRender(); });
+        }
+      }, { root: null, rootMargin: '400px 0px' });
+    }
+    $$('[data-sec]', grid).forEach(el => {
+      if (secSeen.has(el)) return;
+      secSeen.add(el);
+      secObs.observe(el);
+    });
+  }
+
+  /* رسم مجمّع: أي تغيير كتير في نفس اللحظة بيتنفّذ مرة واحدة */
+  let renderQueued = false;
+  function scheduleRender() {
+    if (renderQueued) return;
+    renderQueued = true;
+    setTimeout(() => { renderQueued = false; try { renderGrid(); } catch (e) {} }, 0);
   }
 
   T.onSection = () => { scheduleRender(); };
 
+  let inRender = false;
   function renderGrid() {
+    if (inRender) return;
+    inRender = true;
+    try { return renderGridInner(); } finally { inRender = false; }
+  }
+  function renderGridInner() {
     const q = (searchInput && searchInput.value || '').trim().toLowerCase();
     const cats = T.CATS;
     const S = window.WarshaSections;
@@ -326,7 +342,13 @@
       html += '</div>';
     }
     if (!html) html = '<p style="opacity:.6;font-size:.85rem">مفيش أداة بالاسم ده.</p>';
+    // نحافظ على مكان السكرول — إعادة الرسم كانت بترجّعه لفوق فما بتحمّلش الأقسام اللي تحت
+    const listEl = document.getElementById('itwList');
+    const keepTop = listEl ? listEl.scrollTop : 0;
+    const wrapTop = wrap ? wrap.scrollTop : 0;
     grid.innerHTML = html;
+    if (listEl && keepTop) listEl.scrollTop = keepTop;
+    if (wrap && wrapTop) wrap.scrollTop = wrapTop;
     $$('.itw-card', grid).forEach(b => b.onclick = () => openTool(b.dataset.t));
     watchSections();
   }
