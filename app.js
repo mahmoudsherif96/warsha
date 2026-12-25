@@ -249,14 +249,37 @@ const GROUPS = [
   { id: 'audio', ar: 'صوت', ico: '♪', secs: ['audio'], inapp: ['audio'], inappIds: ['gen-tts', 'gen-denoise'],
     d: 'نطق · تنقية · مؤثرات · موسيقى' }
 ];
+/* قسم الرئيسية ← مفتاح خريطة الأقسام (التحميل الكسول) */
+const SECKEY = { image: 'image', video: 'video', edit: 'editing', motion: 'motion', anim: 'anim', audio: 'audio' };
+function secMap(key) {
+  const S = window.WarshaSections;
+  return (S && S.sections && S.sections[key]) ? S : null;
+}
 function groupTools(g) {
   const ext = CAT.filter(t => g.secs.indexOf(t.sec) >= 0);
   const ids = g.inappIds || [];
   const inapp = (window.WarshaInTools && window.WarshaInTools.TOOLS)
     ? window.WarshaInTools.TOOLS.filter(t => g.inapp.indexOf(t.cat) >= 0 || ids.indexOf(t.id) >= 0).sort((a, b) => (a.pin ? 0 : 1) - (b.pin ? 0 : 1)) : [];
-  return { ext: ext, inapp: inapp, total: ext.length + inapp.length };
+  /* لو القسم لسه ماتحمّلش، العدد من الخريطة — عشان الكارت يبان صح من أول فتحة */
+  const S = secMap(SECKEY[g.id]);
+  const inappCount = (S && !S.isLoaded(SECKEY[g.id])) ? S.sections[SECKEY[g.id]].count : inapp.length;
+  return { ext: ext, inapp: inapp, inappCount: inappCount, total: ext.length + inappCount };
 }
 function openGroup(g) {
+  const S = secMap(SECKEY[g.id]);
+  if (S && !S.isLoaded(SECKEY[g.id])) {
+    /* القسم بيتحمّل أول ما يتفتح — بنعرض حالة تحميل بدل ما نعرضه ناقص */
+    $('#secTitle').textContent = g.ar;
+    $('#secCount').textContent = 'بيحمّل…';
+    $('#secPanel').classList.add('on');
+    $('#secPanel').setAttribute('aria-hidden', 'false');
+    $('#wall').innerHTML = '<p class="hint">بيحمّل أدوات القسم…</p>';
+    S.load(SECKEY[g.id]).then(() => openGroup(g)).catch(() => {
+      $('#wall').innerHTML = '<p class="hint">مش قادر أحمّل أدوات القسم. اتأكد من النت وجرّب تحديث الصفحة.</p>';
+      $('#secCount').textContent = '—';
+    });
+    return;
+  }
   const { ext, inapp } = groupTools(g);
   $('#secTitle').textContent = g.ar;
   $('#secCount').textContent = (ext.length + inapp.length) + ' أداة';
@@ -297,7 +320,7 @@ function renderFallback() {
   box.innerHTML = `<div class="fb-note">ستة أقسام — كل كارت بيفتح أدواته هو بس. القوالب ليها مدخلها لوحدها.</div>` +
     GROUPS.map(g => {
       const t = groupTools(g);
-      const inN = t.inapp.length;
+      const inN = t.inappCount;
       return `<button class="fb-card" data-group="${g.id}"><i>${g.ico}</i><b>${g.ar}</b>` +
         `<span>${n(t.total)} أداة${inN ? ' · ' + n(inN) + ' جوّه ورشة' : ''}</span><em>${g.d}</em></button>`;
     }).join('') +
