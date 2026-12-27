@@ -164,6 +164,38 @@
     if (o.st != null) c.st = clamp(+o.st, 0, Math.max(0, c.en - 0.05));
     if (o.en != null) c.en = clamp(+o.en, c.st + 0.05, c.dur);
     if (o.speed != null) c.speed = clamp(+o.speed, 0.25, 4);
+    if (o.lane != null) c.lane = Math.max(0, Math.min(2, +o.lane | 0));
+    if (o.at != null) c.at = Math.max(0, +o.at);
+  };
+  /* مسار التراكب: مقاطع فوق المسار الأساسي بوقت بداية خاص بيها */
+  M.overlays = () => {
+    const out = [];
+    ED.clips.forEach((c, i) => {
+      if (!c.lane) return;
+      const len = Math.max(0.05, (c.en - c.st) / (c.speed || 1));
+      out.push({ c, i, start: Math.max(0, c.at || 0), len });
+    });
+    return out;
+  };
+  M.splitAt = (T) => {
+    const { list } = M.timeline();
+    for (const s of list) {
+      if (T > s.start + 0.08 && T < s.start + s.len - 0.08) {
+        const c = s.c, idx = s.i;
+        const local = T - s.start;
+        const srcCut = c.st + local * (c.speed || 1);
+        const second = Object.assign({}, c, {
+          st: srcCut, en: c.en, lane: c.lane || 0, at: (c.at || 0) + local,
+          kf: c.kf ? JSON.parse(JSON.stringify(c.kf)) : undefined,
+          _v: null, _bm: null, _audio: c._audio
+        });
+        c.en = srcCut;
+        c._v = c._v;
+        ED.clips.splice(idx + 1, 0, second);
+        return idx + 1;
+      }
+    }
+    return -1;
   };
 
   /* ---------- التايم لاين ---------- */
@@ -171,14 +203,27 @@
     const list = [];
     let t = 0;
     ED.clips.forEach((c, i) => {
+      if (c.lane) return;                       /* مقاطع التراكب ليها مسارها ووقتها */
       const len = Math.max(0.05, (c.en - c.st) / (c.speed || 1));
       let ov = 0;
-      if (i > 0 && ED.trans.type !== 'cut') ov = Math.min(ED.trans.dur, len * 0.5, list[i - 1].len * 0.5);
-      const start = i === 0 ? 0 : t - ov;
+      const prev = list[list.length - 1];
+      if (prev && ED.trans.type !== 'cut') ov = Math.min(ED.trans.dur, len * 0.5, prev.len * 0.5);
+      const start = list.length === 0 ? 0 : t - ov;
       list.push({ c, i, start, len, ov });
       t = start + len;
     });
-    return { list, total: t };
+    /* المدة الحقيقية = آخر نقطة في أي مسار (أساسي/تراكب/صوت) */
+    let end = t;
+    (ED.clips || []).forEach((c) => {
+      if (!c.lane) return;
+      const len = Math.max(0.05, (c.en - c.st) / (c.speed || 1));
+      end = Math.max(end, Math.max(0, c.at || 0) + len);
+    });
+    (ED.audio || []).forEach((a) => {
+      const d = a.dur || (a.buffer ? a.buffer.duration : 0) || 0;
+      end = Math.max(end, Math.max(0, a.start || 0) + d);
+    });
+    return { list, total: end, mainEnd: t };
   };
 
   /* ---------- مقاس المخرج ---------- */
@@ -439,13 +484,197 @@
     ctx.restore();
   }
   M.applyMask = applyMask;
+  M.elOf = (c) => el(c);
 
   const _gCan = document.createElement('canvas');
+
+  /* ---------- مكتبة التأثيرات (بتتطبق على المقطع نفسه، في المعاينة والتصدير) ---------- */
+  const FX_LIST = [
+    { k: 'blur', ar: 'تمويه', d: 'ضبابية ناعمة' },
+    { k: 'sharpen', ar: 'زيادة حدة', d: 'تفاصيل أوضح' },
+    { k: 'glow', ar: 'توهج', d: 'إضاءة بتفوح' },
+    { k: 'rgb', ar: 'انفصال الألوان', d: 'RGB split' },
+    { k: 'posterize', ar: 'تقليل الألوان', d: 'Posterize' },
+    { k: 'threshold', ar: 'أبيض وأسود حاد', d: 'Threshold' },
+    { k: 'duotone', ar: 'لونين', d: 'Duotone' },
+    { k: 'pixel', ar: 'تبكسل', d: 'Pixelate' },
+    { k: 'scan', ar: 'خطوط تلفزيون', d: 'Scanlines' },
+    { k: 'grain', ar: 'حبيبات فيلم', d: 'Grain' },
+    { k: 'vignette', ar: 'إضاءة محيطية', d: 'Vignette' },
+    { k: 'mirror', ar: 'مرايا', d: 'Mirror' },
+    { k: 'edges', ar: 'حواف', d: 'Edge detect' },
+    { k: 'tilt', ar: 'عمق الميدان', d: 'Tilt-shift' }
+  ];
+  M.fxList = FX_LIST;
+  M.fxDefault = () => ({ on: false, k: 'blur', amt: 0.6 });
+  const _fxCan = document.createElement('canvas');
+  const _fxCan2 = document.createElement('canvas');
+  function fxCtx(cv, W, H) {
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const c = cv.getContext('2d', { willReadFrequently: true });
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalAlpha = 1; c.filter = 'none'; c.globalCompositeOperation = 'source-over';
+    c.clearRect(0, 0, W, H);
+    return c;
+  }
+  function blurCopy(src, W, H, px) {
+    const c = fxCtx(_fxCan2, W, H);
+    c.filter = 'blur(' + px.toFixed(2) + 'px)';
+    c.drawImage(src, 0, 0, W, H);
+    c.filter = 'none';
+    return _fxCan2;
+  }
+  function convolve(d, W, H, kern, mix) {
+    const src = new Uint8ClampedArray(d);
+    for (let y = 1; y < H - 1; y++) {
+      for (let x = 1; x < W - 1; x++) {
+        const i = (y * W + x) * 4;
+        for (let ch = 0; ch < 3; ch++) {
+          let v = 0;
+          for (let ky = -1; ky <= 1; ky++) {
+            for (let kx = -1; kx <= 1; kx++) {
+              v += src[((y + ky) * W + (x + kx)) * 4 + ch] * kern[(ky + 1) * 3 + (kx + 1)];
+            }
+          }
+          d[i + ch] = src[i + ch] * (1 - mix) + Math.max(0, Math.min(255, v)) * mix;
+        }
+      }
+    }
+  }
+  function applyFx(canvas, ctx, W, H, fx) {
+    const k = fx.k, a = Math.max(0, Math.min(1, +fx.amt || 0));
+    if (!a) return;
+    if (k === 'blur') {
+      const b = blurCopy(canvas, W, H, 1 + a * 11);
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(b, 0, 0);
+      return;
+    }
+    if (k === 'glow') {
+      const b = blurCopy(canvas, W, H, 2 + a * 16);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.min(1, 0.35 + a * 0.65);
+      ctx.drawImage(b, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+      return;
+    }
+    if (k === 'pixel') {
+      const block = Math.max(2, Math.round(2 + a * 26));
+      const small = fxCtx(_fxCan2, Math.max(1, Math.round(W / block)), Math.max(1, Math.round(H / block)));
+      small.imageSmoothingEnabled = true;
+      small.drawImage(canvas, 0, 0, small.canvas.width, small.canvas.height);
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(small.canvas, 0, 0, small.canvas.width, small.canvas.height, 0, 0, W, H);
+      ctx.imageSmoothingEnabled = true;
+      return;
+    }
+    if (k === 'scan') {
+      ctx.fillStyle = 'rgba(0,0,0,' + (0.15 + a * 0.5).toFixed(3) + ')';
+      const step = Math.max(2, Math.round(4 - a * 2));
+      for (let y = 0; y < H; y += step) ctx.fillRect(0, y, W, 1);
+      return;
+    }
+    if (k === 'vignette') {
+      const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * (0.5 - a * 0.18), W / 2, H / 2, Math.max(W, H) * 0.72);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(1, 'rgba(0,0,0,' + (0.25 + a * 0.7).toFixed(3) + ')');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+      return;
+    }
+    if (k === 'mirror') {
+      const half = Math.round(W / 2);
+      const tmp = fxCtx(_fxCan2, half, H);
+      tmp.drawImage(canvas, 0, 0, half, H, 0, 0, half, H);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.translate(W, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(_fxCan2, 0, 0, half, H, 0, 0, half, H);
+      ctx.restore();
+      return;
+    }
+    if (k === 'tilt') {
+      const band = Math.round(H * (0.14 + a * 0.16));
+      const b = blurCopy(canvas, W, H, 4 + a * 14);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, W, band);
+      ctx.rect(0, H - band, W, band);
+      ctx.clip();
+      ctx.drawImage(b, 0, 0);
+      ctx.restore();
+      return;
+    }
+    /* تأثيرات بالبكسل */
+    const img = ctx.getImageData(0, 0, W, H), d = img.data;
+    if (k === 'sharpen') { convolve(d, W, H, [-1, -1, -1, -1, 9, -1, -1, -1, -1], 0.2 + a * 0.6); }
+    else if (k === 'edges') {
+      const src = new Uint8ClampedArray(d);
+      for (let y = 1; y < H - 1; y++) {
+        for (let x = 1; x < W - 1; x++) {
+          const i = (y * W + x) * 4;
+          const gx = -src[i - 4] + src[i + 4] - 2 * src[i - 4 - W * 4] + 2 * src[i + 4 - W * 4] - src[i - 4 + W * 4] + src[i + 4 + W * 4];
+          const gy = -src[i - W * 4] + src[i + W * 4] - 2 * src[i - W * 4 - 4] + 2 * src[i + W * 4 - 4] - src[i - W * 4 + 4] + src[i + W * 4 + 4];
+          const m = Math.min(255, Math.hypot(gx, gy));
+          d[i] = src[i] * (1 - a) + m * a;
+          d[i + 1] = src[i + 1] * (1 - a) + m * a;
+          d[i + 2] = src[i + 2] * (1 - a) + m * a;
+        }
+      }
+    } else if (k === 'posterize') {
+      const L = Math.max(2, Math.round(16 - a * 14));
+      const q = 255 / (L - 1);
+      for (let i = 0; i < d.length; i += 4) {
+        d[i] = Math.round(d[i] / q) * q; d[i + 1] = Math.round(d[i + 1] / q) * q; d[i + 2] = Math.round(d[i + 2] / q) * q;
+      }
+    } else if (k === 'threshold') {
+      const t = 40 + a * 150;
+      for (let i = 0; i < d.length; i += 4) {
+        const l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        const v = l >= t ? 255 : 0;
+        d[i] = v; d[i + 1] = v; d[i + 2] = v;
+      }
+    } else if (k === 'duotone') {
+      for (let i = 0; i < d.length; i += 4) {
+        const l = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+        const r = 27 + l * (245 - 27), g = 42 + l * (199 - 42), b2 = 94 + l * (106 - 94);
+        d[i] = d[i] * (1 - a) + r * a;
+        d[i + 1] = d[i + 1] * (1 - a) + g * a;
+        d[i + 2] = d[i + 2] * (1 - a) + b2 * a;
+      }
+    } else if (k === 'grain') {
+      const amt = a * 70;
+      for (let i = 0; i < d.length; i += 4) {
+        const n = (Math.random() - 0.5) * 2 * amt;
+        d[i] += n; d[i + 1] += n; d[i + 2] += n;
+      }
+    } else if (k === 'rgb') {
+      const off = Math.max(1, Math.round(1 + a * 14));
+      const src = new Uint8ClampedArray(d);
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const i = (y * W + x) * 4;
+          const xr = Math.min(W - 1, Math.max(0, x - off));
+          const xb = Math.min(W - 1, Math.max(0, x + off));
+          d[i] = src[(y * W + xr) * 4];
+          d[i + 2] = src[(y * W + xb) * 4 + 2];
+        }
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  M.applyFx = applyFx;
+
+  let _noMask = false;
   function drawGraded(ctx, s, W, H, alpha, scale, dx, dy) {
     const G = s.c.grade ? gradeOf(s.c) : null;
-    const m = s.c.mask && s.c.mask.on ? s.c.mask : null;
-    if (!G && !m) { drawClipLetterbox(ctx, s._bm || el(s.c), W, H, alpha, scale, dx, dy); return; }
-    if (!G && m) {
+    const m = (!_noMask && s.c.mask && s.c.mask.on) ? s.c.mask : null;
+    const F = (!_noMask && s.c.fx && s.c.fx.on && s.c.fx.amt > 0) ? s.c.fx : null;
+    if (!G && !m && !F) { drawClipLetterbox(ctx, s._bm || el(s.c), W, H, alpha, scale, dx, dy); return; }
+    if (!G && m && !F) {
       // ماسك من غير درجة: نرسم في كانفس مؤقت ونقصّ
       if (_gCan.width !== W || _gCan.height !== H) { _gCan.width = W; _gCan.height = H; }
       const mx = _gCan.getContext('2d', { willReadFrequently: true });
@@ -463,15 +692,21 @@
     gx.setTransform(1, 0, 0, 1, 0, 0);
     gx.clearRect(0, 0, W, H);
     drawClipLetterbox(gx, s._bm || el(s.c), W, H, 1, scale, dx, dy);
-    const img = gx.getImageData(0, 0, W, H);
-    gradePixels(img.data, G);
-    gx.putImageData(img, 0, 0);
+    if (G) {
+      const img = gx.getImageData(0, 0, W, H);
+      gradePixels(img.data, G);
+      gx.putImageData(img, 0, 0);
+    }
+    if (F) applyFx(_gCan, gx, W, H, F);
     if (m) applyMask(_gCan, gx, W, H, m, m.track ? (dx || 0) / W : 0, m.track ? (dy || 0) / H : 0);
     ctx.globalAlpha = alpha == null ? 1 : alpha;
     ctx.drawImage(_gCan, 0, 0);
     ctx.globalAlpha = 1;
   }
   M.drawGraded = drawGraded;
+  /* الهيستوجرام بيقرا الفريم من غير الماسك: الماسك اختيار تكوين مش تصحيح لون */
+  M.noMask = (v) => { _noMask = !!v; };
+  M.lastT = () => _T;
   M.gradePixels = gradePixels;
 
   /* المقطعين النشطين عند زمن T */
@@ -491,9 +726,21 @@
     cx.globalAlpha = 1; cx.filter = 'none'; cx.globalCompositeOperation = 'source-over';
     cx.fillStyle = '#000';
     cx.fillRect(0, 0, W, H);
-    if (!act.length) { applyStyle(); return; }
+    if (!act.length && !M.overlays().some(o => T >= o.start - 1e-6 && T < o.start + o.len + 1e-6)) { applyStyle(); return; }
     const tr = ED.trans.type;
     const S = (s) => s._bm || el(s.c);
+    /* التراكبات بتترسم بعد المسار الأساسي */
+    const drawOverlays = () => {
+      M.overlays().forEach(o => {
+        if (T < o.start - 1e-6 || T >= o.start + o.len + 1e-6) return;
+        const local = clamp(T - o.start, 0, o.len);
+        const sc = kfValue(o.c, 'scale', local, 1);
+        const ox = kfValue(o.c, 'x', local, 0);
+        const oy = kfValue(o.c, 'y', local, 0);
+        const op = kfValue(o.c, 'op', local, 1);
+        drawGraded(cx, o, W, H, op, sc, ox, oy);
+      });
+    };
     const X = (s) => clipXform(s, clamp(T - s.start, 0, s.len));
     if (act.length === 1) {
       const xf = X(act[0]);
@@ -540,6 +787,7 @@
         drawGraded(cx, b, W, H, xb.op, xb.scale, xb.dx, xb.dy);
       }
     }
+    drawOverlays();
     applyStyle();
   }
   M.compose = compose;
@@ -585,6 +833,12 @@
       const srcT = s.c.st + clamp(T - s.start, 0, s.len) * (s.c.speed || 1);
       await seekTo(v, srcT);
     }
+    for (const o of M.overlays()) {
+      if (T < o.start - 1e-6 || T >= o.start + o.len + 1e-6) continue;
+      const v = el(o.c);
+      const srcT = o.c.st + clamp(T - o.start, 0, o.len) * (o.c.speed || 1);
+      await seekTo(v, srcT);
+    }
     compose(T, act);
     return act;
   };
@@ -602,6 +856,33 @@
   M.resetEls = resetEls;
 
   /* ---------- الصوت ---------- */
+  /* مسارات صوت مستقلة: موسيقى/تعليق فوق صوت المقاطع، بمستوى وبداية لكل مسار */
+  ED.audio = ED.audio || [];
+  M.audioList = () => ED.audio.map(t => ({ name: t.name, start: t.start, dur: t.dur, vol: t.vol, fadeIn: t.fadeIn, fadeOut: t.fadeOut, offset: t.offset, duck: !!t.duck }));
+  M.addAudioFile = async (file) => {
+    const buf = await file.arrayBuffer();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ac = new AC();
+    let ab = null;
+    try { ab = await ac.decodeAudioData(buf); } catch (e) { ab = null; }
+    try { ac.close(); } catch (e) {}
+    if (!ab) throw new Error('الملف ده مش صوت مقروء: ' + (file.name || ''));
+    const t = { id: 'a' + Date.now().toString(36), name: file.name || 'صوت', buffer: ab, start: 0, offset: 0, dur: ab.duration, vol: 1, fadeIn: 0, fadeOut: 0, file: file };
+    ED.audio.push(t);
+    return t;
+  };
+  M.removeAudio = (i) => { if (ED.audio[i]) ED.audio.splice(i, 1); };
+  M.setAudio = (i, o) => {
+    const t = ED.audio[i];
+    if (!t) return;
+    if (o.vol != null) t.vol = clamp(+o.vol, 0, 2);
+    if (o.start != null) t.start = Math.max(0, +o.start);
+    if (o.offset != null) t.offset = Math.max(0, +o.offset);
+    if (o.dur != null) t.dur = Math.max(0.05, +o.dur);
+    if (o.fadeIn != null) t.fadeIn = Math.max(0, +o.fadeIn);
+    if (o.fadeOut != null) t.fadeOut = Math.max(0, +o.fadeOut);
+    if (o.duck != null) t.duck = !!o.duck;
+  };
   async function clipAudio(c) {
     if (c._audio !== undefined) return c._audio;
     try {
@@ -654,6 +935,79 @@
         const a0 = c0[i0] * (1 - fr) + c0[i0 + 1] * fr;
         const a1 = c1[i0] * (1 - fr) + c1[i0 + 1] * fr;
         L[o] += a0 * g; R[o] += a1 * g;
+      }
+    }
+    /* صوت مقاطع التراكب */
+    for (const o of M.overlays()) {
+      const ab = o.c._audio;
+      if (!ab || !ab.length) continue;
+      any = true;
+      const c0 = ab.getChannelData(0);
+      const c1 = ab.numberOfChannels > 1 ? ab.getChannelData(1) : c0;
+      const rate = ab.sampleRate, sp = o.c.speed || 1;
+      const startOut = Math.round(o.start * sr), lenOut = Math.round(o.len * sr);
+      for (let i = 0; i < lenOut; i++) {
+        const out2 = startOut + i;
+        if (out2 < 0 || out2 >= n) continue;
+        const si = (o.c.st + (i / sr) * sp) * rate;
+        const i0 = Math.floor(si);
+        if (i0 < 0 || i0 >= c0.length - 1) continue;
+        const fr = si - i0;
+        const g = Math.max(0, kfValue(o.c, 'vol', i / sr, 1));
+        L[out2] += (c0[i0] * (1 - fr) + c0[i0 + 1] * fr) * g;
+        R[out2] += (c1[i0] * (1 - fr) + c1[i0 + 1] * fr) * g;
+      }
+    }
+    /* مغلف صوت المقاطع (الكلام) — الموسيقى بتوطى تحته وبترجع في الفراغ */
+    let duckEnv = null, duckBlk = Math.max(1, Math.round(sr * 0.02));
+    if ((ED.audio || []).some(t => t.duck)) {
+      const nb = Math.ceil(n / duckBlk);
+      const raw = new Float32Array(nb);
+      for (let b2 = 0; b2 < nb; b2++) {
+        let acc = 0, c2 = 0;
+        const s0 = b2 * duckBlk, e0 = Math.min(n, s0 + duckBlk);
+        for (let i = s0; i < e0; i++) { acc += L[i] * L[i]; c2++; }
+        raw[b2] = Math.sqrt(acc / Math.max(1, c2));
+      }
+      /* نعومة: هجوم سريع وارتخاء بطيء (~120ms) */
+      duckEnv = new Float32Array(nb);
+      let g2 = 0;
+      for (let b2 = 0; b2 < nb; b2++) {
+        const v = raw[b2];
+        g2 = v > g2 ? v : g2 * 0.78 + v * 0.22;
+        duckEnv[b2] = g2;
+      }
+    }
+    for (const t of (ED.audio || [])) {
+      const ab = t.buffer;
+      if (!ab || !ab.length) continue;
+      any = true;
+      const c0 = ab.getChannelData(0);
+      const c1 = ab.numberOfChannels > 1 ? ab.getChannelData(1) : c0;
+      const rate = ab.sampleRate;
+      const startOut = Math.round((t.start || 0) * sr);
+      const dur = Math.max(0.02, t.dur || ab.duration);
+      const n0 = Math.round(dur * sr);
+      const off = Math.max(0, t.offset || 0);
+      const vol = t.vol == null ? 1 : Math.max(0, t.vol);
+      const fi = Math.round((t.fadeIn || 0) * sr), fo = Math.round((t.fadeOut || 0) * sr);
+      for (let i = 0; i < n0; i++) {
+        const o = startOut + i;
+        if (o < 0 || o >= n) continue;
+        const si = (off + i / sr) * rate;
+        const i0 = Math.floor(si);
+        if (i0 < 0 || i0 >= c0.length - 1) continue;
+        const fr = si - i0;
+        let g = vol;
+        if (fi > 0 && i < fi) g *= i / fi;
+        if (fo > 0 && i > n0 - fo) g *= Math.max(0, (n0 - i) / fo);
+        if (t.duck && duckEnv) {
+          const e = duckEnv[Math.min(duckEnv.length - 1, Math.floor(o / duckBlk))] || 0;
+          const depth = Math.min(1, e / 0.12);            /* الكلام بيبدأ يخفض من عنده */
+          g *= 1 - 0.85 * depth;                          /* لحد ١٥٪ من مستوى الموسيقى */
+        }
+        L[o] += (c0[i0] * (1 - fr) + c0[i0 + 1] * fr) * g;
+        R[o] += (c1[i0] * (1 - fr) + c1[i0 + 1] * fr) * g;
       }
     }
     if (!any) return null;
@@ -746,6 +1100,13 @@
     } catch (e) { return false; }
   }
   M.canAAC = aacOK;
+  /* إيه الملف اللي هيطلع؟ بيتقال للمستخدم قبل ما يدوس تصدير، مش بعده */
+  M.exportPlan = async () => {
+    const a = await aacOK();
+    return a
+      ? { kind: 'mp4', line: 'هينزل ملف MP4 واحد بصوت.' }
+      : { kind: 'zip', line: 'هينزل ملف MP4 وصوت منفصل (ZIP).' };
+  };
 
   function loadScript(src) {
     return new Promise((res, rej) => {
@@ -874,20 +1235,22 @@
       if (!WH) throw new Error('مش قادر أوصل لمحرّك الملفات.');
       const chs = [audio.channels[0].slice(), audio.channels[1].slice()];
       const w = await WH.call('aud.wav', { channels: chs, sr: audio.sr }, chs.map(c => c.buffer), () => {});
-      const items = [{ name: 'warsha-edit.mp4', bytes: new Uint8Array(buf) }, { name: 'warsha-edit.wav', bytes: new Uint8Array(w.buf) }];
+      const items = [{ name: 'video.mp4', bytes: new Uint8Array(buf) }, { name: 'audio.wav', bytes: new Uint8Array(w.buf) }];
       const z = await WH.call('zip.make', { items }, [], () => {});
+      try { window.__warshaExportLog = (window.__warshaExportLog || []).concat([{ at: Date.now(), path: 'zip', w: W, h: H, fps: fps, dur: +total.toFixed(2), bytes: z.info.bytes }]); } catch (e) {}
       return {
         blob: new Blob([z.buf], { type: 'application/zip' }),
         name: 'warsha-edit-audio.zip',
-        info: { codec: 'H.264 + WAV', w: W, h: H, fps, dur: +total.toFixed(2), frames, bytes: z.info.bytes, audio: 'WAV منفصل — المتصفح مش بيدعم AAC' }
+        info: { codec: 'H.264 + WAV', w: W, h: H, fps, dur: +total.toFixed(2), frames, bytes: z.info.bytes, path: 'zip', audio: 'WAV منفصل — المتصفح مش بيدعم AAC' }
       };
     }
+    try { window.__warshaExportLog = (window.__warshaExportLog || []).concat([{ at: Date.now(), path: 'aac', w: W, h: H, fps: fps, dur: +total.toFixed(2), bytes: buf.byteLength }]); } catch (e) {}
     return {
       blob: new Blob([buf], { type: 'video/mp4' }),
       name: 'warsha-edit.mp4',
       info: {
         codec: withAAC && wantAudio ? 'H.264 + AAC' : 'H.264 (بدون صوت)',
-        w: W, h: H, fps, dur: +total.toFixed(2), frames, bytes: buf.byteLength,
+        w: W, h: H, fps, dur: +total.toFixed(2), frames, bytes: buf.byteLength, path: 'aac',
         audio: !wantAudio ? 'المقاطع ملهاش صوت' : (withAAC ? 'AAC 48kHz ستيريو' : 'بدون صوت')
       }
     };
