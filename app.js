@@ -537,6 +537,14 @@ function openDrawer(t) {
   };
   $('#dLimit').textContent = (t.mode === 'open' ? 'مفتوح بلا حدود — ' : 'رصيد مجاني — ') + (t.lim || '') +
     (t.mode === 'open' ? '. مش محتاج كارت ولا اشتراك.' : '. الحدود بتتغير من وقت للتاني — اتأكد من صفحة الأداة.');
+  /* علامة صريحة: المدخل ده بيفتح موقع تاني مش أداة جوّه ورشة */
+  /* كل مدخل في الكتالوج هو برنامج/خدمة برّه — مفيش ولا واحد بيشتغل جوّه ورشة.
+     اللي بنقوله كمان: هل نفس الوظيفة موجودة جوّه التطبيق؟ */
+  $('#dBadges').insertAdjacentHTML('afterbegin', '<span class="badge ext">بيفتح موقع تاني ↗</span>');
+  if (t.impl === 'in-app') {
+    $('#dBadges').insertAdjacentHTML('beforeend', '<span class="badge ok">نفس الوظيفة موجودة جوّه ورشة</span>');
+  }
+  $('#dLink').textContent = 'افتح الموقع في تاب جديد ↗';
   $('#dLink').href = t.url;
   $('#drawer').classList.add('on');
   $('#drawer').setAttribute('aria-hidden', 'false');
@@ -693,6 +701,8 @@ window.__warshaAddClip = async (url, name) => {
 };
 window.__warshaClips = () => ed.clips.map(c => ({ name: c.name, dur: c.dur, st: c.st, en: c.en, speed: c.speed, w: c.w, h: c.h }));
 window.__warshaExport = () => WE.export();
+window.__warshaCat = () => CAT;
+window.__openDrawer = (t) => openDrawer(t);
 
 $('#eFiles').onchange = e => addFiles([...e.target.files]);
 $('#drop').addEventListener('dragover', e => { e.preventDefault(); });
@@ -734,16 +744,41 @@ function syncClipFields() {
   $('#eSelName').textContent = has ? c.name : '—';
   if (!has) { $('#eClipInfo').textContent = 'ارفع فيديو الأول.'; return; }
   $('#eSt').max = fmtT(c.dur); $('#eEn').max = fmtT(c.dur);
-  $('#eSt').value = fmtT(c.st); $('#eEn').value = fmtT(c.en); $('#eSpd').value = c.speed;
+  /* الحقل type=number بيرفض الأرقام العربية ويفضى — فبنكتب لاتيني لغاية ما cap-shell يحوّله لنص عربي */
+  const setNum = (el, v) => {
+    if (!el) return;
+    const s = String(v);
+    el.value = el.type === 'number'
+      ? s.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+      : s.replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+  };
+  setNum($('#eSt'), fmtT(c.st)); setNum($('#eEn'), fmtT(c.en)); setNum($('#eSpd'), c.speed);
   const tot = WE.timeline().total || 0;
   const sk = $('#eSeek');
   if (sk) { sk.max = tot.toFixed(2); if (+sk.value > tot) sk.value = tot.toFixed(2); }
   renderTimeline();
   syncGradeFields();
+  syncMaskFields();
   const outLen = (c.en - c.st) / (c.speed || 1);
-  $('#eClipInfo').textContent = 'طول المقطع في الفيلم: ' + fmtT(outLen) + ' ث (' + fmtT(c.st) + '→' + fmtT(c.en) + ' من ' + fmtT(c.dur) + ' ث)' +
-    ' · إجمالي الفيلم: ' + fmtT(WE.timeline().total) + ' ث · مقاس المخرج ' + WE.outSize().W + '×' + WE.outSize().H;
+  syncClipInfo();
 }
+/* سطر معلومات المقطع: بيقرا المدة من نفس المصدر الواحد (آخر نقطة في أي مسار)
+   وبيتعرض بأرقام عربية زي باقي الواجهة. */
+function clipInfoText() {
+  const c = WE.clip();
+  if (!c) return 'ارفع فيديو الأول.';
+  const ar = s => String(s).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+  const outLen = Math.max(0.05, (c.en - c.st) / (c.speed || 1));
+  const tot = (WE.timeline() || {}).total || 0;
+  const os = WE.outSize();
+  return 'طول المقطع في الفيلم: ' + ar(fmtT(outLen)) + ' ث (' + ar(fmtT(c.st)) + '→' + ar(fmtT(c.en)) +
+    ' من ' + ar(fmtT(c.dur)) + ' ث) · إجمالي الفيلم: ' + ar(fmtT(tot)) + ' ث · مقاس المخرج ' + ar(os.W) + '×' + ar(os.H);
+}
+function syncClipInfo() {
+  const el = $('#eClipInfo');
+  if (el) el.textContent = clipInfoText();
+}
+window.__warshaSyncClipInfo = syncClipInfo;
 ['eSt', 'eEn'].forEach(id => {
   $('#' + id).oninput = e => {
     const c = WE.clip(); if (!c) return;
@@ -760,7 +795,7 @@ $('#eTrans').onchange = e => { ed.trans.type = e.target.value; renderClips(); sy
 $('#eTransDur').oninput = e => { ed.trans.dur = Math.max(0.1, Math.min(2, +e.target.value || 0.6)); syncClipFields(); drawNow(); };
 $('#eOutMode').onchange = e => { ed.out.mode = e.target.value; WE.resize(); syncClipFields(); drawNow(); };
 $('#eFps').onchange = e => { ed.out.fps = +e.target.value || 30; syncClipFields(); };
-setTimeout(() => { try { $('#eSeek').max = (WE.timeline().total || 0).toFixed(2); renderKf(); buildGradeFields(); syncGradeFields(); drawHist(); } catch (e) {} }, 0);
+setTimeout(() => { try { $('#eSeek').max = (WE.timeline().total || 0).toFixed(2); renderKf(); buildGradeFields(); syncGradeFields(); buildMaskFields(); syncMaskFields(); drawHist(); } catch (e) {} }, 0);
 ['ckOn', 'ckColor', 'ckTol', 'ckBg'].forEach(id => $('#' + id).oninput = () => { syncChroma(); drawNow(); });
 function syncChroma() {
   ed.chroma = { on: $('#ckOn').checked, color: $('#ckColor').value, tol: +$('#ckTol').value, bg: $('#ckBg').value };
@@ -923,6 +958,39 @@ document.addEventListener('click', () => {
 }, true);
 
 
+
+/* ---------- الماسك ---------- */
+const MASK_FIELDS = [['x', 'المكان الأفقي', 0, 1, 0.01], ['y', 'المكان الرأسي', 0, 1, 0.01], ['w', 'العرض', 0.05, 1, 0.01], ['h', 'الارتفاع', 0.05, 1, 0.01], ['feather', 'نعومة الحافة', 0, 1, 0.02]];
+function maskOfSel() {
+  const c = WE.clip();
+  if (!c) return null;
+  if (!c.mask) c.mask = WE.maskDefault();
+  return c.mask;
+}
+function buildMaskFields() {
+  const box = $('#eMaskFields');
+  if (!box) return;
+  box.innerHTML = MASK_FIELDS.map(([k, ar, mn, mx, st]) =>
+    `<label style="font-size:.64rem">${ar}<input type="range" id="m_${k}" min="${mn}" max="${mx}" step="${st}" value="0" style="width:100%"></label>`).join('');
+  MASK_FIELDS.forEach(([k]) => {
+    const el = $('#m_' + k);
+    if (el) el.oninput = () => { const m = maskOfSel(); if (!m) return; m[k] = +el.value; m.on = true; $('#mOn').checked = true; drawNow(); };
+  });
+  $('#mOn').onchange = () => { const m = maskOfSel(); if (!m) return; m.on = $('#mOn').checked; drawNow(); };
+  $('#mShape').onchange = () => { const m = maskOfSel(); if (!m) return; m.shape = $('#mShape').value; drawNow(); };
+  $('#mInvert').onchange = () => { const m = maskOfSel(); if (!m) return; m.invert = $('#mInvert').checked; drawNow(); };
+  $('#mTrack').onchange = () => { const m = maskOfSel(); if (!m) return; m.track = $('#mTrack').checked; drawNow(); };
+}
+function syncMaskFields() {
+  const m = maskOfSel();
+  if (!m) return;
+  MASK_FIELDS.forEach(([k]) => { const el = $('#m_' + k); if (el) el.value = m[k]; });
+  if ($('#mOn')) $('#mOn').checked = !!m.on;
+  if ($('#mShape')) $('#mShape').value = m.shape || 'ellipse';
+  if ($('#mInvert')) $('#mInvert').checked = !!m.invert;
+  if ($('#mTrack')) $('#mTrack').checked = m.track !== false;
+}
+
 /* ---------- ضبط الألوان ---------- */
 const GRADE_FIELDS = [
   ['exposure', 'التعريض', -2, 2, 0.05],
@@ -1028,9 +1096,17 @@ function drawHist() {
   x.clearRect(0, 0, W, H);
   const tmp = document.createElement('canvas'); tmp.width = 160; tmp.height = Math.max(1, Math.round(160 * src.height / src.width));
   const tx = tmp.getContext('2d', { willReadFrequently: true });
-  tx.drawImage(src, 0, 0, tmp.width, tmp.height);
+  /* لو في ماسك شغال: نعيد تركيب الفريم من غيره عشان الهيستوجرام يبان على الصورة الحقيقية */
+  const sel = WE.clip();
+  const hid = !!(sel && sel.mask && sel.mask.on);
+  if (hid) { try { WE.noMask(true); WE.compose(WE.lastT(), WE.activeAt(WE.lastT())); } catch (e) {} }
   let d;
-  try { d = tx.getImageData(0, 0, tmp.width, tmp.height).data; } catch (e) { return; }
+  try {
+    tx.drawImage(src, 0, 0, tmp.width, tmp.height);
+    d = tx.getImageData(0, 0, tmp.width, tmp.height).data;
+  } catch (e) { d = null; }
+  if (hid) { try { WE.noMask(false); WE.compose(WE.lastT(), WE.activeAt(WE.lastT())); } catch (e) {} }
+  if (!d) return;
   const R = new Array(64).fill(0), G = new Array(64).fill(0), B = new Array(64).fill(0), L = new Array(64).fill(0);
   for (let i = 0; i < d.length; i += 4) {
     const r = d[i], g = d[i + 1], b = d[i + 2];
@@ -1078,7 +1154,7 @@ function renderTimeline() {
   const ph = (seekT() / total) * 100;
   box.innerHTML = `<div style="position:relative;display:flex;gap:4px;align-items:stretch;padding:2px 2px 12px;direction:ltr">
     ${bars}
-    <div style="position:absolute;left:${Math.max(0, Math.min(100, ph)).toFixed(2)}%;top:0;bottom:12px;width:2px;background:#ff6b6b;pointer-events:none"></div>
+    <div id="ePh" style="position:absolute;left:${Math.max(0, Math.min(100, ph)).toFixed(2)}%;top:0;bottom:12px;width:2px;background:#ff6b6b;pointer-events:none"></div>
   </div>
   <div style="font-size:9px;opacity:.6;display:flex;justify-content:space-between;padding:0 2px;direction:ltr"><span>0</span><span>${fmtT(total)}s</span></div>`;
   box.querySelectorAll('.tlbar').forEach(b => {
@@ -1107,7 +1183,7 @@ function seekTo(T) {
   if (tl && tl.querySelector('.tlbar')) {
     const bars = tl.querySelectorAll('.tlbar');
     const { list, total } = WE.timeline();
-    const line = tl.querySelector('div[style*="ff6b6b"]');
+    const line = tl.querySelector('#ePh');
     if (line && total) line.style.left = (Math.max(0, Math.min(1, t / total)) * 100).toFixed(2) + '%';
   }
   return t;
@@ -1140,7 +1216,7 @@ function renderKf() {
 $('#eKfAdd').onclick = () => {
   if (!ed.clips.length) return;
   WE.kf.add(ed.sel, $('#eKfProp').value, localTForSel(), +$('#eKfVal').value);
-  renderKf(); seekTo(seekT());
+  renderKf(); renderTimeline(); seekTo(seekT());
 };
 
 $('#ePlay').onclick = async () => {
@@ -1169,7 +1245,8 @@ $('#eGo').onclick = async () => {
     const i = r.info || {};
     $('#eStatus').textContent = 'خلص — ' + (i.codec || '') + ' · ' + (i.w || '') + '×' + (i.h || '') + ' · ' +
       (i.fps || '') + ' إطار/ث · ' + fmtT(i.dur || 0) + ' ث · ' + Math.round(r.blob.size / 1024) + ' كيلوبايت' +
-      (i.audio ? ' · ' + i.audio : '');
+      (i.audio ? ' · ' + i.audio : '') +
+      (i.path ? ' · المسار: ' + (i.path === 'aac' ? 'AAC' : 'ZIP') : '');
   } catch (err) {
     $('#eStatus').textContent = 'حصل خطأ: ' + (err && err.message ? err.message : err);
   }
