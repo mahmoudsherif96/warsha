@@ -1,7 +1,9 @@
 /* ورشة — service worker */
-const V = 'warsha-v63';
-const SHELL = ['./', './index.html', './styles.css', './ed-engine.js',
+const V = 'warsha-v64';
+const SHELL = ['./', './index.html', './styles.css',
+  './cap-shell.css', './ed-engine.js',
   './app.js', './studios.js',
+  './cap-shell.js',
   './catalog.json', './features.json', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png',
   './apple-touch-icon.png', './favicon.ico',
