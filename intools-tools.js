@@ -103,16 +103,26 @@
     const x = canvas.getContext('2d');
     const stream = canvas.captureStream(fps);
     let ac = null;
+    /* جسر الصوت: لو المصدر اتربط قبل كده أو الكونtekست اتقفل، منكملش بملف بلا صوت —
+       بنكتم العنصر ونرجّع صوت:false في المعلومات عشان الواجهة تقول الحقيقة. */
+    let audioOK = false;
     if (withAudio) {
       try {
         ac = audioCtx();
         const src = ac.createMediaElementSource(v);
         const dest = ac.createMediaStreamDestination();
         src.connect(dest);
+        src.connect(ac.destination);
         for (const t of dest.stream.getAudioTracks()) stream.addTrack(t);
         if (ac.state === 'suspended') await ac.resume();
         v.volume = 1;
-      } catch (e) { ac = null; }
+        audioOK = true;
+      } catch (e) {
+        audioOK = false;
+        try { v.muted = true; } catch (ee) {}
+        try { if (ac) ac.close(); } catch (ee) {}
+        ac = null;
+      }
     } else { v.muted = true; }
     if (!mime) throw new Error('المتصفح ده مش بيدعم الترميز المطلوب.');
     const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: vbps, audioBitsPerSecond: abps });
@@ -120,8 +130,10 @@
     rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
     const stopped = new Promise(res => { rec.onstop = res; });
     await seek(v, tStart);
+    try { v.playbackRate = rate; v.defaultPlaybackRate = rate; } catch (e) {}
+    /* فريم أول مضمون قبل التسجيل: كان بيطلع ملف بفريم أو فريمين لو التشغيل اتأخر */
+    try { draw(x, v, 0, W, H); } catch (e) {}
     rec.start(200);
-    v.playbackRate = rate;
     let raf = 0, cancelled = false;
     ctx.signal.addEventListener('abort', () => { cancelled = true; });
     try { await v.play(); } catch (e) { throw new Error('المتصفح رفض يشغّل الفيديو (' + e.message + ').'); }
@@ -162,7 +174,8 @@
     try { URL.revokeObjectURL(v.src); } catch (e) {}
     const blob = new Blob(chunks, { type: mime.split(';')[0] });
     if (!blob.size) throw new Error('المخرج فاضي — الترميز فشل على الجهاز ده.');
-    const out = { blob, mime: mime.split(';')[0], info: { dur: span / rate, w: canvas.width, h: canvas.height, bytes: blob.size, fps, vbps } };
+    if (blob.size < 2000) throw new Error('المخرج صغير أوي (' + blob.size + ' بايت) — التسجيل مكمّلش. جرّب تاني.');
+    const out = { blob, mime: mime.split(';')[0], info: { dur: span / rate, w: canvas.width, h: canvas.height, bytes: blob.size, fps, vbps, rate, audio: audioOK } };
     // نقيس المدة الحقيقية للملف الناتج
     try {
       const v2 = await videoEl(new File([blob], 'probe.' + extOf(mime), { type: blob.type }));
@@ -182,7 +195,9 @@
       const s = Math.max(W / sw, H / sh);
       x.drawImage(v, (W - sw * s) / 2, (H - sh * s) / 2, sw * s, sh * s);
     } else {
-      x.drawImage(v, 0, 0, W, H);
+      /* stretch اتشالت: أي مقاس مختلف عن المصدر بيتحط letterbox بنسبته، مش يتمطّ */
+      const s2 = Math.min(W / sw, H / sh);
+      x.drawImage(v, (W - sw * s2) / 2, (H - sh * s2) / 2, sw * s2, sh * s2);
     }
   };
 
@@ -536,7 +551,7 @@
       const vbps = ctx.opts.quality === 'high' ? 4000000 : 2000000;
       let r;
       try {
-        r = await reencode(ctx, { file: f, W: vw, H: vh, fps: 30, mime, vbps, draw: drawFit('stretch'), label: 'تحويل' });
+        r = await reencode(ctx, { file: f, W: vw, H: vh, fps: 30, mime, vbps, draw: drawFit('contain'), label: 'تحويل' });
       } catch (e) {
         const msg = String(e && e.message || e);
         if (want === 'mp4' || /mp4|H\.?264|avc/i.test(msg)) {
