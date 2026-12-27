@@ -312,7 +312,7 @@
       URL.revokeObjectURL(v.src);
       const rate = +ctx.opts.rate || 2;
       const mime = recMime('webm');
-      const r = await WH.reencode(ctx, { file: f, W, H, fps: 30, mime, vbps: 3000000, rate, draw: WH.drawFit('stretch'), label: 'سرعة' });
+      const r = await WH.reencode(ctx, { file: f, W, H, fps: 30, mime, vbps: 3000000, rate, draw: WH.drawFit('contain'), label: 'سرعة' });
       return { blob: r.blob, name: 'warsha-speed.webm', info: { ...r.info, rate } };
     }
   });
@@ -331,7 +331,7 @@
       const W = v.videoWidth, H = v.videoHeight;
       URL.revokeObjectURL(v.src);
       const mime = recMime('webm');
-      const r = await WH.reencode(ctx, { file: f, W, H, fps: 30, mime, vbps: 3000000, withAudio: false, draw: WH.drawFit('stretch'), label: 'بدون صوت' });
+      const r = await WH.reencode(ctx, { file: f, W, H, fps: 30, mime, vbps: 3000000, withAudio: false, draw: WH.drawFit('contain'), label: 'بدون صوت' });
       return { blob: r.blob, name: 'warsha-mute.webm', info: { ...r.info, audio: false } };
     }
   });
