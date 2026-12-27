@@ -589,5 +589,54 @@
     }
   });
 
+
+  /* ---------- تسجيل الشاشة ---------- */
+  add({
+    id: 'vid-screen-rec', cat: 'editing', ico: '⏺',
+    ar: 'تسجيل الشاشة', d: 'سجّل شاشتك أو نافذة → ملف فيديو جوّه المتصفح',
+    inputs: [], modes: ['normal'],
+    run: async (ctx) => {
+      const opt = ctx.opts || {};
+      const secs = Math.max(1, Math.min(1800, +(opt.seconds || 60)));
+      let stream = opt.testStream || null;
+      if (!stream) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) throw new Error('المتصفح ده مش بيدعم تسجيل الشاشة.');
+        stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: true });
+      }
+      const mimes = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+      let mime = '';
+      if (window.MediaRecorder) mime = mimes.find(m => MediaRecorder.isTypeSupported(m)) || '';
+      const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 4000000 } : undefined);
+      const chunks = [];
+      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      const stopped = new Promise(res => { rec.onstop = res; });
+      rec.start(500);
+      const t0 = performance.now();
+      await new Promise(res => {
+        let done = false;
+        const stop = () => { if (done) return; done = true; clearInterval(tick); try { if (rec.state !== 'inactive') rec.stop(); } catch (e) {} res(); };
+        const tick = setInterval(() => {
+          const el = (performance.now() - t0) / 1000;
+          try { ctx.progress(Math.min(1, el / secs), 'بيسجّل… ' + el.toFixed(1) + ' ث'); } catch (e) {}
+          if (el >= secs) stop();
+        }, 200);
+        if (ctx.signal) ctx.signal.addEventListener('abort', stop, { once: true });
+        stream.getVideoTracks().forEach(tr => tr.addEventListener('ended', stop, { once: true }));
+      });
+      await stopped;
+      stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+      const blob = new Blob(chunks, { type: (chunks[0] && chunks[0].type) || 'video/webm' });
+      if (!blob.size) throw new Error('التسجيل طلع فاضي — جرّب تختار الشاشة تاني.');
+      const url = URL.createObjectURL(blob);
+      let w = 0, h = 0, dur = 0;
+      try {
+        const v = await WH.videoEl(url);
+        if (!v.videoWidth) await new Promise(res => { v.onloadedmetadata = res; setTimeout(res, 1500); });
+        w = v.videoWidth; h = v.videoHeight; dur = v.duration || 0;
+      } catch (e) {}
+      return { blob, name: 'warsha-screen.webm', info: { seconds: secs, w, h, dur: Math.round(dur * 100) / 100, size: blob.size } };
+    }
+  });
+
   T.TOOLS.push(...OUT);
 })();
