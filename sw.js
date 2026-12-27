@@ -1,5 +1,5 @@
 /* ورشة — service worker */
-const V = 'warsha-v64';
+const V = 'warsha-v65';
 const SHELL = ['./', './index.html', './styles.css',
   './cap-shell.css', './ed-engine.js',
   './app.js', './studios.js',
