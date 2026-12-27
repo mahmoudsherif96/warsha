@@ -1088,8 +1088,17 @@
         $$('.cp-tabbar button').forEach(function (x) { x.classList.toggle('on', x === b); });
         if (b.dataset.h === 'tools') { if (T && T.open) T.open(); return; }
         if (b.dataset.h === 'edit') {
-          if (WE && WE.ED.clips.length) { openEditor(); }
-          else { proj.id = null; proj.name = '\u0645\u0634\u0631\u0648\u0639 \u062c\u062f\u064a\u062f'; var fi = $('#eFiles'); if (fi) fi.click(); }
+          /* «تعديل» بيفتح المحرر: اللي في الذاكرة، وإلا آخر مشروع محفوظ، وإلا اختيار فيديو */
+          if (WE && WE.ED.clips.length) { openEditor(); return; }
+          listProjects().then(function (list) {
+            list.sort(function (a, b2) { return (b2.updated || 0) - (a.updated || 0); });
+            if (list.length) { openDraft(list[0].id, list); return; }
+            proj.id = null; proj.name = '\u0645\u0634\u0631\u0648\u0639 \u062c\u062f\u064a\u062f';
+            var fi = $('#eFiles'); if (fi) fi.click();
+          }).catch(function () {
+            proj.id = null; proj.name = '\u0645\u0634\u0631\u0648\u0639 \u062c\u062f\u064a\u062f';
+            var fi2 = $('#eFiles'); if (fi2) fi2.click();
+          });
           return;
         }
         if (b.dataset.h === 'templates') { location.href = 'templates.html'; return; }
