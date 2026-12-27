@@ -404,3 +404,15 @@ svg.ic.fill { stroke: none; }
 @media (prefers-reduced-motion: reduce) {
   .itw-wrap.on, .itw-tool.on { animation: none !important; }
 }
+
+/* ===== الشاشات الكبيرة: عمود بعرض التليفون في النص بدل ما الصفحة تتمدد ===== */
+@media (min-width: 780px) {
+  .cp-h-scroll { width: 100%; max-width: 560px; margin-inline: auto; }
+  .cp-tabbar { width: 100%; max-width: 560px; margin-inline: auto; }
+  .cp-hero { height: 300px; }
+  .cp-hero.has .cp-hero-cta { inset-inline-end: 16px; }
+}
+
+/* الهيرو الفاضي: البلوك في النص مش ملزوق تحت وبفراغ فوقه */
+.cp-hero:not(.has) { height: 220px; justify-content: center; }
+.cp-hero:not(.has) .cp-hero-foot { padding-bottom: 0; }
