@@ -5,26 +5,28 @@
    ================================================================= */
 (function () {
   'use strict';
-  var T6 = '?v=6', T7 = '?v=7', T1 = '?v=1', T2 = '?v=2', T4 = '?v=4', TA = '?v=8', TB = '?v=7', TC = '?v=10';
+  var T6 = '?v=6', T7 = '?v=7', T1 = '?v=1', T2 = '?v=2', T4 = '?v=4', TA = '?v=11', TB = '?v=7', T13 = '?v=10', TG = '?v=5', T2N = '?v=9', T4N = '?v=7';
   var S = {
-    version: 20,
+    version: 23,
     /* الأساس اللي index.html بيحمّله دايمًا */
-    core: ['intools-tools.js' + TC, 'intools-engine.js' + T2, 'intools-ai.js' + T6, 'intools-smart.js' + T6, 'intools-gen.js' + T2],
-    total: 367,
+    core: ['intools-tools.js' + TA, 'intools-engine.js' + T2, 'intools-ai.js' + T6, 'intools-smart.js' + T6, 'intools-gen.js' + TG],
+    total: 368,
     totalTools: 360,
     /* الأدوات اللي بتتعرض بعد دمج المكرر (intools-merge.js) */
     visible: 304,
     /* أدوات بره الست أقسام: ٧ أدوات توليد أونلاين (بتتسجّل من intools-gen.js) */
-    extra: [{ cat: 'gen', ar: 'توليد أونلاين', count: 7, file: 'intools-gen.js?v=2' }],
+    extra: [{ cat: 'gen', ar: 'توليد أونلاين', count: 7, file: 'intools-gen.js' + TG }],
+    /* أدوات أم بتتقفل فيها الأدوات المكررة (بتتسجّل من intools-merge.js بعد الأقسام) */
+    merge: { count: 26, file: 'intools-merge.js?v=5' },
     /* أدوات التوليد الأونلاين اللي بتتحسب على قسمين (كروت الأقسام) */
     gen: { image: 5, audio: 2 },
     sections: {
-      image: { ar: 'صور', tools: 60, count: 65, files: ['intools-tools.js' + TC, 'intools-tools2.js' + TA, 'intools-tools4.js' + T6, 'intools-tools14.js' + T1, 'intools-tools15.js' + T1] },
-      video: { ar: 'فيديو', tools: 60, count: 60, files: ['intools-tools.js' + TC, 'intools-tools2.js' + TA, 'intools-tools4.js' + T6, 'intools-tools8.js' + TB, 'intools-tools16.js' + T1, 'intools-tools17.js' + T1] },
-      editing: { ar: 'مونتاج', tools: 60, count: 60, files: ['intools-tools.js' + TC, 'intools-tools2.js' + TA, 'intools-tools4.js' + T6, 'intools-tools8.js' + TB, 'intools-tools9.js' + T6, 'intools-tools10.js' + T2, 'intools-tools11.js' + T2, 'intools-tools12.js' + T7, 'intools-tools13.js' + T7] },
+      image: { ar: 'صور', tools: 60, count: 65, files: ['intools-tools.js' + TA, 'intools-tools2.js' + T2N, 'intools-tools4.js' + T4N, 'intools-tools14.js' + T1, 'intools-tools15.js' + T1] },
+      video: { ar: 'فيديو', tools: 60, count: 60, files: ['intools-tools.js' + TA, 'intools-tools2.js' + T2N, 'intools-tools4.js' + T4N, 'intools-tools8.js' + TB, 'intools-tools16.js' + T1, 'intools-tools17.js' + T1] },
+      editing: { ar: 'مونتاج', tools: 61, count: 61, files: ['intools-tools.js' + TA, 'intools-tools2.js' + T2N, 'intools-tools4.js' + T4N, 'intools-tools8.js' + TB, 'intools-tools9.js' + T6, 'intools-tools10.js' + T2, 'intools-tools11.js' + T2, 'intools-tools12.js' + T7, 'intools-tools13.js' + T13] },
       motion: { ar: 'موشن جرافيك', tools: 60, count: 60, files: ['intools-tools3.js' + T6, 'intools-tools5.js' + T7, 'intools-tools7.js' + T7, 'intools-tools9.js' + T6, 'intools-tools20.js' + T2, 'intools-tools21.js' + T1] },
       anim: { ar: 'أنيميشن', tools: 60, count: 60, files: ['intools-tools3.js' + T6, 'intools-tools5.js' + T7, 'intools-tools7.js' + T7, 'intools-tools9.js' + T6, 'intools-tools22.js' + T1, 'intools-tools23.js' + T1] },
-      audio: { ar: 'صوت', tools: 60, count: 62, files: ['intools-tools.js' + TC, 'intools-tools2.js' + TA, 'intools-tools4.js' + T6, 'intools-tools6.js' + T6, 'intools-tools9.js' + T6, 'intools-tools18.js' + T1, 'intools-tools19.js' + T1] }
+      audio: { ar: 'صوت', tools: 60, count: 62, files: ['intools-tools.js' + TA, 'intools-tools2.js' + T2N, 'intools-tools4.js' + T4N, 'intools-tools6.js' + T6, 'intools-tools9.js' + T6, 'intools-tools18.js' + T1, 'intools-tools19.js' + T1] }
     },
     _files: {},
     _loaded: {},
