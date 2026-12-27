@@ -416,12 +416,19 @@
   /* ---------------- لمسات الواجهة: عدّاد صح + شارة صادقة للأدوات الأونلاين ---------------- */
   function patch() {
     try {
+      /* الإجمالي المُعلن في intools-sections (٣٦٨ + ٢٦ أداة أم) — مش العدّاد الجزئي وقت التحميل */
+      /* الأرضية المُعلنة: ٣٦٨ أداة في الأقسام + ٢٦ أداة أم (intools-sections.js v19) = ٣٩٤.
+         index.html بيحمّل كل ملفات الأدوات، فالسجل بيوصل ٣٩٤ — بس لو الكود ده اشتغل قبل ما آخر ملف يخلص،
+         T.TOOLS.length بيبقى ناقص (٣٧٨ مرة). عشان كده بناخد الأكبر، مش السجل لوحده. */
+      const S = window.WarshaSections;
+      const manifest = (S && S.total) ? S.total + ((S.merge && S.merge.count) || 0) : 394;
+      const declared = Math.max(manifest, T.TOOLS.length);
       const nav = document.querySelector('#itwNav b');
-      if (nav) nav.textContent = T.TOOLS.length.toLocaleString('ar-EG');
+      if (nav) nav.textContent = declared.toLocaleString('ar-EG');
       const fl = document.querySelector('.itw-float b');
-      if (fl) fl.textContent = T.TOOLS.length.toLocaleString('ar-EG');
+      if (fl) fl.textContent = declared.toLocaleString('ar-EG');
       const sub = document.querySelector('#itwWrap .itw-top h2 span');
-      if (sub) sub.textContent = '— ' + (T.TOOLS.length - 7).toLocaleString('ar-EG') + ' أداة محلية بدون رفع، و٧ أدوات توليد بتنده خدمات مجانية على النت';
+      if (sub) sub.textContent = (declared - 7).toLocaleString('ar-EG') + ' أداة محلية بدون رفع، و٧ أدوات توليد بتنده خدمات مجانية على النت';
       const grid = document.getElementById('itwGrid');
       if (grid) {
         const fix = () => {
