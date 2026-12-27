@@ -219,7 +219,7 @@
       const s0 = +ctx.opts.start || 0, e0 = +ctx.opts.end || dur;
       if (e0 <= s0) throw new Error('نهاية القص لازم تكون بعد بدايته.');
       const mime = recMime('webm');
-      const r = await WH.reencode(ctx, { file: f, W, H: Hh, fps: 30, mime, vbps: 3000000, tStart: s0, tEnd: Math.min(e0, dur), draw: WH.drawFit('stretch'), label: 'قص' });
+      const r = await WH.reencode(ctx, { file: f, W, H: Hh, fps: 30, mime, vbps: 3000000, tStart: s0, tEnd: Math.min(e0, dur), draw: WH.drawFit('contain'), label: 'قص' });
       return { blob: r.blob, name: 'warsha-trim.webm', info: { ...r.info, from: s0, to: Math.min(e0, dur) } };
     }
   });
