@@ -867,3 +867,5 @@ html[data-theme="light"] .tool.inapp{background:#F3FBF6;border-color:rgba(21,128
     box-shadow:0 -10px 30px rgba(0,0,0,.35)}
   .studios.hide{transform:translate(-50%,110%)}
 }
+
+.badge.ext{background:rgba(255,154,154,.16);border:1px solid rgba(255,154,154,.5);color:#ffb3b3}
